@@ -1,0 +1,22 @@
+{
+  "name": "bettercallclaude-international",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "markdownlint-cli2 && node scripts/lint-frontmatter.mjs",
+    "validate": "node scripts/validate.mjs",
+    "sync:mcp": "node scripts/sync-mcp.mjs",
+    "test": "node --test tests/scripts/*.test.mjs",
+    "test:hermes": "python3 -m unittest discover -s tests/hermes -v",
+    "check": "npm run lint && npm run validate && npm test && npm run test:hermes"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.24.2",
+    "yaml": "2.9.1"
+  }
+}

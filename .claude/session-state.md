@@ -1,0 +1,57 @@
+# Session State
+
+Auto-maintained during conversation. Do not delete.
+
+## Decisions & Architecture
+
+- 2026-12-06: proposed a native Hermes plugin (`plugin.yaml` + `register(ctx)`) over shared skills, country packs, contracts and MCP configuration. Pure Agent Plugins v1 remains a reduced portable package because it cannot carry native agents or privacy hooks. Awaiting user approval before implementation.
+- 2026-12-06: user approved the seven-sprint plan and M9.1 was executed. Native Hermes and Agent Plugins v1 must be separate distribution artifacts because Hermes v0.21.6 gives `plugin.yaml` precedence over a sibling `plugin.json`. Canonical native commands use hyphens (`/intl-legal`); Telegram menus use underscores (`/intl_legal`).
+- 2026-12-06: M9.2 uses shared root sources with `npm run build` generating isolated `dist/hermes-native/` and `dist/agent-plugins-v1/` artifacts. The root native entry point uses a package-relative import (`.hermes_bcc.registration`) because Hermes does not add the plugin directory to `sys.path`.
+- 2026-12-06: user requested Git activation and an initial baseline commit containing the completed and verified M9.1–M9.2 work.
+
+## Key Context
+
+- The workspace currently contains documentation only: no implementation, package manifest, tests or Git metadata. Actual document paths are `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md` and `docs/agent-contracts.md`, while `docs/AGENTS.md` references the future `docs/spec/` layout.
+- Official Hermes documentation confirms Agent Plugins v1 loads skills plus stdio/Streamable HTTP MCP entries. Native Hermes plugins additionally support skill/command registration and blocking `pre_tool_call` hooks.
+- Hermes `delegate_task` supports JSON Schema `output_schema`; children start with fresh context, inherit parent toolsets, and cannot ask the user for clarification. Main-session orchestration can keep the default flat delegation depth.
+- M9.1 aligned all product/contract references to the actual `docs/` paths and recorded M9.1–M9.7 in `docs/AGENTS.md`. Native and portable spikes passed `hermes plugins doctor --ci` and `hermes plugins validate`; command registration was verified on Hermes v0.21.6. Markdown/npm project checks were unavailable because tooling is not implemented.
+- M9.2 added native manifests/registration, installation-only `intl-legal` and `intl-jurisdiction` skills, empty canonical MCP configuration, isolated builds, lint/frontmatter/manifest validation and unit tests. Fresh verification passed: 7 Node tests, 2 Python tests, `npm run check`, and Hermes doctor/validate on both generated artifacts.
+- `npm audit` reports four low-severity development-only transitive advisories through KaTeX; npm proposes a markdownlint-cli2 downgrade, which was not applied. Hermes `--install-deps` also emits a pre-existing bundled `solstice`/`httpx` warning while returning successful validation with zero plugin warnings.
+
+## Modified Files
+<!-- Files touched this session -->
+- `.gitignore` (2026-12-06 17:17:24)
+- `__init__.py` (2026-12-06 15:32:15)
+- `.mcp.json` (2026-12-06 15:28:58)
+- `plugin.json` (2026-12-06 15:28:58)
+- `scripts/lib/skills.mjs` (2026-12-06 15:28:17)
+- `tests/scripts/validation.test.mjs` (2026-12-06 15:27:47)
+- `hermes_bcc/__init__.py` (2026-12-06 15:26:55)
+- `hermes_bcc/registration.py` (2026-12-06 15:26:55)
+- `hermes_bcc/skills.py` (2026-12-06 15:26:55)
+- `tests/hermes/test_registration.py` (2026-12-06 15:26:31)
+- `scripts/build.mjs` (2026-12-06 15:25:43)
+- `tests/scripts/build.test.mjs` (2026-12-06 15:25:16)
+- `scripts/sync-mcp.mjs` (2026-12-06 15:24:49)
+- `tests/scripts/sync-mcp.test.mjs` (2026-12-06 15:24:08)
+- `.markdownlint-cli2.jsonc` (2026-12-06 15:23:14)
+- `CHANGELOG.md` (2026-12-06 14:56:53)
+- `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md` (2026-12-06 14:49:56)
+- `docs/agent-contracts.md` (2026-12-06 14:49:47)
+- `docs/AGENTS.md` (2026-12-06 14:49:47)
+- `/tmp/bcc-hermes-m91-command-probe.py` (2026-12-06 14:48:20)
+- `/tmp/bcc-hermes-m91-spike/skills/intl-legal/SKILL.md` (2026-12-06 14:46:14)
+- `/tmp/bcc-hermes-m91-spike/plugin.yaml` (2026-12-06 14:46:14)
+- `.claude/session-state.md` (2026-12-06 14:37:36)
+
+## Current Focus
+
+- Proposed implementation plan for the Hermes Agents version of BetterCallClaude International; no source implementation has started.
+- M9.1 documentation alignment and runtime spike completed; M9.2 scaffold has not started.
+- M9.2 native and portable scaffolds, build toolchain and runtime verification completed. No legal orchestration or live MCP source is enabled.
+
+## Next Steps
+
+- Obtain approval for the native-Hermes/shared-core design, then align documentation paths and verify dual native/portable package discovery with `hermes plugins doctor . --ci` before building the scaffold.
+- Start M9.2: define separate native and portable source/build layouts, add minimal manifests and registration, then wire the project validation commands.
+- Start M9.3: generate the contract JSON Schemas, bridge them to `delegate_task.output_schema`, and replace installation-only skills with the first orchestrator/resolver role workflows. Keep live MCP disabled until the M9.5 privacy hook is complete.

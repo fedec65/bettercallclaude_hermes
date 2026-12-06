@@ -1,0 +1,5 @@
+name: bettercallclaude-international
+version: 0.1.0
+description: International legal research agent team with explicit source coverage. M9.2 installation scaffold.
+author: BetterCallClaude Associazione
+requires_hermes: ">=0.21.6"

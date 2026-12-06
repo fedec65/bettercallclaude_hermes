@@ -1,0 +1,69 @@
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+class RecordingContext:
+    def __init__(self):
+        self.commands = {}
+        self.skills = {}
+
+    def register_command(self, name, handler, description="", args_hint=""):
+        self.commands[name] = {
+            "handler": handler,
+            "description": description,
+            "args_hint": args_hint,
+        }
+
+    def register_skill(self, name, path):
+        self.skills[name] = Path(path)
+
+
+class RegistrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "bcc_hermes_plugin",
+            PROJECT_ROOT / "__init__.py",
+            submodule_search_locations=[str(PROJECT_ROOT)],
+        )
+        cls.plugin = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = cls.plugin
+        original_path = sys.path[:]
+        sys.path[:] = [
+            path for path in sys.path
+            if Path(path or ".").resolve() != PROJECT_ROOT
+        ]
+        try:
+            spec.loader.exec_module(cls.plugin)
+        finally:
+            sys.path[:] = original_path
+
+    def test_register_loads_shared_skills_and_hyphenated_commands(self):
+        context = RecordingContext()
+
+        self.plugin.register(context)
+
+        self.assertEqual(set(context.commands), {"intl-legal", "intl-jurisdiction"})
+        self.assertEqual(set(context.skills), {"intl-legal", "intl-jurisdiction"})
+        self.assertNotIn("intl:legal", context.commands)
+        for name, path in context.skills.items():
+            self.assertTrue(path.is_file(), path)
+            self.assertEqual(path, PROJECT_ROOT / "skills" / name / "SKILL.md")
+
+    def test_commands_do_not_claim_legal_work_is_available(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+
+        for command in context.commands.values():
+            message = command["handler"]("example question")
+            self.assertIn("not available", message)
+            self.assertIn("No legal analysis was performed", message)
+
+
+if __name__ == "__main__":
+    unittest.main()

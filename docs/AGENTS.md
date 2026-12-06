@@ -1,0 +1,235 @@
+# AGENTS.md — BetterCallClaude International
+
+Guidance for AI coding agents (Kimi Code, Claude Code, Codex, others) working in this repository.
+Read this file fully before making changes. Subdirectories may contain their own AGENTS.md with narrower rules; the nearest one wins.
+
+## 1. What this project is
+
+`bettercallclaude-international` is an open-source **legal AI plugin**: a team of agents, skills and MCP connections that answers legal questions across jurisdictions worldwide, always stating how well each jurisdiction is covered by primary sources.
+
+It is part of the BetterCallClaude ecosystem (Swiss, Italian and Spanish editions already exist). Maintainer: BetterCallClaude Associazione (Swiss non-profit).
+
+**Product spec:** `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md` — the source of truth for *what* to build.
+**Agent contracts:** `docs/agent-contracts.md` — the source of truth for *what agents pass to each other*.
+If code and spec disagree, stop and ask; do not silently pick one.
+
+Most of this repository is **Markdown prompts** (agents, skills, country packs), not application code. Treat prompt files with the same rigour as code: they are versioned, reviewed and tested.
+
+## 2. Targets and formats
+
+The plugin is built *with* Kimi Code but runs primarily *in* Claude (Claude Code / Claude Desktop plugin marketplace). Secondary targets: a **native Hermes Agent plugin** for full orchestration and privacy enforcement, and hosts that read the portable **Agent Plugins v1** format as a reduced-feature package.
+
+### 2.1 Claude plugin layout (primary)
+
+```text
+.claude-plugin/plugin.json     # name, version, description, author, license
+.mcp.json                      # MCP servers (Streamable HTTP or stdio; never SSE)
+agents/<agent-name>.md         # one subagent per file
+skills/<skill-name>/SKILL.md   # one skill per folder (+ references/, scripts/, templates/)
+hooks/hooks.json               # hook registration (PreToolUse privacy routing)
+hooks/scripts/                 # hook implementations
+```
+
+Agent file frontmatter:
+
+```yaml
+---
+name: conflict-of-laws-agent          # kebab-case, unique, matches filename
+description: One sentence: what it does and WHEN to use it. Include "Do NOT use for: ...".
+tools: Read, Grep, Glob, WebFetch     # least privilege; list MCP tools explicitly when needed
+model: inherit
+---
+```
+
+Skill frontmatter:
+
+```yaml
+---
+name: intl-conflict                   # kebab-case, matches folder name
+description: When to trigger and when NOT to trigger. This text decides activation — write it carefully.
+---
+```
+
+User-facing commands are skills (Skills 2.0 style). The namespace prefix is applied by the host (`bettercallclaude-international:<skill>`).
+
+### 2.2 Agent Plugins v1 layout (secondary)
+
+`plugin.json` (root) + `skills/` + `mcp.json` (root). Only skills and MCP servers are portable; agents and hooks are **not**. Keep the root `mcp.json` in sync with `.mcp.json` (script: see §5). The portable package does not provide native privacy enforcement and MUST NOT be presented as equivalent to the Claude or native Hermes plugin.
+
+### 2.3 Native Hermes layout (secondary)
+
+```text
+plugin.yaml                  # native Hermes manifest
+__init__.py                  # registers shared skills, commands and hooks
+hermes_bcc/                  # Hermes-only adapter; legal content stays shared
+pyproject.toml               # bounded Python dependencies for the adapter
+```
+
+The native adapter registers the shared skills, hyphenated slash commands and the blocking `pre_tool_call` privacy hook. Multi-agent workflows run from the main session through `delegate_task`, passing contract JSON Schemas as `output_schema`; an invalid delegated result is an `AgentError`, never a contract.
+
+Native Hermes commands use hyphenated names (`/intl-legal`, `/intl-jurisdiction`). Telegram menus expose underscores (`/intl_legal`, `/intl_jurisdiction`). Do not use colon names such as `/intl:legal` as canonical native commands: they work in the CLI but are rewritten inconsistently by gateway menus.
+
+Build native Hermes and Agent Plugins v1 as **separate distribution artifacts** from the same shared sources. Hermes discovery gives `plugin.yaml` precedence over a sibling `plugin.json`; a dual-manifest directory does not expose both variants.
+
+`npm run build` recreates `dist/hermes-native/` and `dist/agent-plugins-v1/`. Run Hermes doctor and validation against these generated directories, never against the repository root.
+
+## 3. Repository map
+
+```text
+.claude-plugin/          Claude plugin manifest
+plugin.yaml              Native Hermes manifest (separate native artifact)
+__init__.py              Native Hermes registration entry point
+hermes_bcc/              Native Hermes adapter
+plugin.json              Agent Plugins v1 manifest (separate portable artifact)
+agents/                  Agents (spec §5)
+skills/                  Commands and cross-cutting skills (spec §6)
+packs/<iso-code>/        Country packs (spec §7) — e.g. packs/de/, packs/us-de/ (Delaware)
+hooks/                   Privacy routing (spec §10)
+mcp/                     Source of MCP servers built by this project (TypeScript)
+docs/                    Product spec, agent contracts and architecture
+docs/coverage-matrix.md  GENERATED — do not edit by hand
+dist/hermes-native/     GENERATED — native Hermes artifact
+dist/agent-plugins-v1/  GENERATED — portable Agent Plugins v1 artifact
+tests/hermes/            Native adapter unit tests
+tests/scripts/           Build and validation unit tests
+tests/golden/            Golden legal test cases (see §7)
+tests/fixtures/mcp/      Recorded real MCP responses for offline tests
+scripts/                 Build, validation and generation scripts
+```
+
+## 4. Reference implementation
+
+The Swiss edition is the reference for style and structure. When creating an agent or skill, first look at its Swiss equivalent and follow the same pattern:
+
+| New here | Reference in Swiss edition |
+|---|---|
+| `intl-legal-researcher` | `swiss-legal-researcher` |
+| `intl-citation-specialist` | `citation-specialist` |
+| advocate / adversary / judicial analyst | `swiss-legal-advocate`, `swiss-legal-adversary`, `swiss-judicial-analyst` |
+| `intl-orchestrator` | `swiss-legal-workflow-orchestrator` + `legal` skill |
+| privacy hook | `privacy-routing` skill + hook |
+| output conventions | `output-conventions` skill |
+
+Path of the Swiss edition on this machine: `TODO: ../bettercallclaude/` (read-only — never modify it from this repo).
+
+## 5. Commands
+
+```bash
+npm install                      # install tooling (Node >= 22)
+npm run build                    # recreate dist/hermes-native and dist/agent-plugins-v1
+npm run lint                     # markdownlint + frontmatter validation
+npm run validate                 # validate manifests, skills and an isolated package build
+npm run sync:mcp                 # regenerate root mcp.json from .mcp.json
+npm test                         # Node unit tests for build and validation scripts
+npm run test:hermes              # Python unit tests for native registration
+npm run check                    # lint + validation + all unit tests
+claude plugin validate .         # Claude plugin validation, if the CLI is available
+claude --plugin-dir .            # load the plugin locally in Claude Code for manual testing
+```
+
+`npm run coverage` and `npm run eval -- --case <id>` will be added with country packs and the golden-set harness; they are not available yet.
+
+Run `npm run check` before declaring any task done. For Hermes changes, also run:
+
+```bash
+hermes plugins doctor dist/hermes-native --ci
+hermes plugins validate dist/hermes-native --install-deps
+hermes plugins validate dist/agent-plugins-v1
+```
+
+## 6. Conventions
+
+### 6.1 Naming
+
+- Files, agents, skills: `kebab-case`. Agent name = filename without `.md`. Skill name = folder name.
+- Country packs: ISO 3166-1 alpha-2 lowercase (`de`, `fr`); sub-state with suffix (`us-de`, `us-ny`, `de-by`, `ae-ad`).
+- Prefix new international components with `intl-` when a national edition has a same-named component.
+
+### 6.2 Language
+
+- Prompts, code, comments, commit messages: **English**.
+- Legal terms stay in the original language with an English gloss on first use: *Anwaltsgeheimnis (attorney–client secrecy)*.
+- Agents answer in the **user's language**; quoted sources stay in the original language.
+
+### 6.3 Writing agent and skill prompts
+
+- State role, inputs, outputs, procedure, and "Do NOT" boundaries.
+- Every agent's output MUST conform to its contract in `docs/agent-contracts.md`. Reference the contract by name in the prompt and include one valid example.
+- Never hard-code legal content that belongs in a country pack. Agents reason by **legal family**; country specifics are loaded from `packs/`.
+- Never instruct an agent to state law it has not retrieved. Unretrieved = coverage tier C (see contracts).
+- Keep each SKILL.md under ~500 lines; move detail to `references/`.
+
+### 6.4 Country packs
+
+- Structure: `SKILL.md` + `references/{sources,courts,citation,procedure,privilege,glossary}.md`.
+- Every factual statement in a pack (court names, citation formats, limitation periods, URLs) needs a source URL and a `verified:` date, and must be reviewed by a human jurist before merge. Mark unreviewed content with `<!-- UNREVIEWED -->`; `npm run validate` must fail on it in release builds.
+- `packs/de/` is the hand-written reference pack. Copy its structure for new packs.
+
+### 6.5 MCP servers
+
+- TypeScript, Streamable HTTP transport, deployable on Railway. No SSE.
+- One wrapper per external source in `mcp/<source>/`, normalising responses to the `SourceRecord` contract (e.g. Lawstronaut `document_id` integer-or-string → always string; exact portal names resolved via a lookup table).
+- Tests use recorded fixtures from `tests/fixtures/mcp/`; never call live APIs in unit tests.
+
+## 7. Testing and definition of done
+
+A task is done only when:
+
+1. `npm run check` passes, plus the Hermes artifact checks in §5 for native or packaging changes.
+2. Every new or changed agent has at least one example in `tests/golden/` exercising it, and its output validates against its contract.
+3. Golden cases touching the change still pass (`npm run eval`), or failures are explained in the PR.
+4. `docs/coverage-matrix.md` is regenerated if packs or MCP config changed.
+5. The CHANGELOG has an entry.
+
+Golden cases (`tests/golden/<id>.yaml`) are written or validated by lawyers. **Never edit expected outcomes in a golden case to make a test pass.** If you think a golden case is wrong, report it.
+
+## 8. Safety, privacy and legal guardrails (non-negotiable)
+
+- **Coverage tier on every answer**, per jurisdiction (A / B / C). Tier C claims always carry a local-counsel flag.
+- **citation-content-verify is mandatory** before any deliverable. MISMATCH or UNVERIFIED blocks automatic delivery.
+- **No client data to third-party sources.** Queries to Lawstronaut, CourtListener and other external MCP servers contain legal concepts only — never names, facts or documents of a client. The privacy hook enforces this; do not weaken, bypass or disable it.
+- Privacy modes `strict / balanced / cloud` behave as in the national editions; with multiple jurisdictions the **most restrictive** profile applies.
+- In Islamic-law–influenced systems, always separate state positive law from religious principles.
+- Disclaimers: the plugin is a research tool, not legal advice. Do not write prompts that make agents present output as legal advice.
+
+## 9. Secrets and credentials
+
+- Credentials live in `.env` (git-ignored) or host secret stores. Never commit tokens, never print them in logs or test output.
+- Variables: `LAWSTRONAUT_TOKEN`, `LAWSTRONAUT_ENDPOINT`, `COURTLISTENER_API_TOKEN`, `RAILWAY_TOKEN` (deploy only). Document new ones in `.env.example`.
+- `.mcp.json` references secrets via environment variables only.
+
+## 10. What NOT to do
+
+- Do not modify the national editions (Swiss, Italian, Spanish) or the production MCP servers at `mcp.bettercallclaude.ch` / `mcp-italia.bettercallclaude.ch`.
+- Do not deploy anything to production; deploys are done by the maintainer.
+- Do not add new external data sources or MCP servers without updating spec §9 and asking first.
+- Do not invent legal facts, citations, court names or URLs — in prompts, packs, fixtures or tests.
+- Do not change the agent contracts without updating `docs/agent-contracts.md` and every consumer in the same change.
+- Do not rename agents, skills or commands that are already released.
+
+## 11. Working style
+
+- Start each milestone in plan mode: read the relevant spec section and contracts, propose a plan, wait for approval.
+- Small, reviewable changes; one milestone per branch (`feat/m<N>-<slug>`).
+- Commit messages: Conventional Commits (`feat(resolver): ...`, `fix(pack-de): ...`).
+- When unsure about a legal point, leave a `<!-- QUESTION: ... -->` and ask, instead of guessing.
+
+## 12. Milestones
+
+| # | Milestone | Spec |
+|---|---|---|
+| M1 | Plugin scaffold, manifests, validation scripts, CI | §12–13 |
+| M2 | Lawstronaut MCP wrapper + fixtures + `SourceRecord` normalisation | §9 |
+| M3 | `jurisdiction-resolver` + `intl-orchestrator` (`/intl:legal`, `/intl:jurisdiction`) | §4–6 |
+| M4 | `conflict-of-laws-agent` (`/intl:conflict`) | §5 |
+| M5 | Reference pack `packs/de/`, then UK, US, FR light packs | §7 |
+| M6 | Guardrails: coverage tier, `local-counsel-gatekeeper`, citation verification | §8, §11 |
+| M7 | Privacy hook with jurisdiction profiles | §10 |
+| M8 | Golden-set eval harness (reuse `legal-goal` / `legal-loop`) | §15 |
+| M9.1 | Hermes documentation alignment + native/portable discovery and command spike | §12–14 |
+| M9.2 | Native Hermes and Agent Plugins v1 scaffolds + validation | §12–13 |
+| M9.3 | Contract bridge + Hermes role skills | §4–6 |
+| M9.4 | UC2 end-to-end vertical slice | §4–8, Appendix A |
+| M9.5 | Native privacy hook + delivery guardrails | §10–11 |
+| M9.6 | International MVP expansion on Hermes | §5–9, §14 |
+| M9.7 | Evaluation, packaging and release | §12, §15 |

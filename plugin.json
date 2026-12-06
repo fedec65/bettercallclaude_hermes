@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bettercallclaude-international",
+  "version": "0.1.0",
+  "description": "International legal research skills and MCP sources. Reduced Agent Plugins v1 package without native privacy enforcement.",
+  "author": {
+    "name": "BetterCallClaude Associazione"
+  },
+  "keywords": [
+    "legal-research",
+    "international-law",
+    "hermes-agent"
+  ]
+}
