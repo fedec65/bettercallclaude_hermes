@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 function validatePath(path) {
-  if (!/[\x20-\x7e]+$/.test(path) || path.startsWith('/') || path.split('/').includes('..')) {
+  if (!/^[\x20-\x7e]+$/.test(path) || path.startsWith('/') || path.split('/').includes('..')) {
     throw new Error(`Unsafe archive path: ${path}`);
   }
 }
