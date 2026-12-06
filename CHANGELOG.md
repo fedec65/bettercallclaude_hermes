@@ -23,3 +23,4 @@
 - Resolve the active Hermes parent and use synchronous public delegation, preserve schema-valid `AgentError` details, enforce documented literal choices, and provide a reduced direct-routing path for Agent Plugins v1.
 - Resolve portable skills through their advertised package namespace, wait for blocking clarifications, and add reusable `FactRef`/`DocumentRef` contract types.
 - Display non-blocking gatekeeper guidance alongside the unchanged reviewed UC2 memo and validate golden deliverables with Ajv 8.20.0 without requiring Python.
+- Require complete claim/source citation pairs and finding-matched coverage tiers; restrict the Ollama exemption to explicitly configured local endpoints and reject malformed jurisdiction maps.

@@ -43,8 +43,38 @@ class PrivacyTests(unittest.TestCase):
             privacy_decision("mcp__lawstronaut__search", args, "balanced")["action"],
             "approve",
         )
+        self.assertEqual(
+            privacy_decision("mcp__ollama__query", args, "strict")["action"],
+            "block",
+        )
         self.assertIsNone(
-            privacy_decision("mcp__ollama__query", args, "strict")
+            privacy_decision(
+                "mcp__ollama__query",
+                args,
+                "strict",
+                allow_ollama_exemption=True,
+            )
+        )
+
+    def test_ollama_exemption_requires_explicit_local_configuration(self):
+        local_args = {"url": "http://localhost:11434", "query": "segreto professionale"}
+        self.assertIsNone(
+            privacy_decision(
+                "mcp__ollama__query",
+                local_args,
+                "strict",
+                allow_ollama_exemption=True,
+            )
+        )
+        remote_args = {"url": "https://example.invalid", "query": "segreto professionale"}
+        self.assertEqual(
+            privacy_decision(
+                "mcp__ollama__query",
+                remote_args,
+                "strict",
+                allow_ollama_exemption=True,
+            )["action"],
+            "block",
         )
 
     def test_network_terminal_command_detects_client_path(self):
@@ -67,6 +97,16 @@ class PrivacyTests(unittest.TestCase):
         result = privacy_decision("web_search", {"query": "public"}, "unknown")
         self.assertEqual(result["action"], "block")
         self.assertIn("privacy", result["message"].lower())
+
+    def test_malformed_jurisdiction_modes_fail_closed(self):
+        result = privacy_decision(
+            "web_search",
+            {"query": "public"},
+            "balanced",
+            [],
+        )
+        self.assertEqual(result["action"], "block")
+        self.assertIn("map", result["message"].lower())
 
     def test_registered_hook_fails_closed_on_config_error(self):
         class Context:

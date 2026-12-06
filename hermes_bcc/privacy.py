@@ -1,4 +1,5 @@
 import re
+from collections.abc import Mapping
 
 
 MODE_SEVERITY = {"cloud": 0, "balanced": 1, "strict": 2}
@@ -60,10 +61,31 @@ def is_ollama_tool(tool_name):
     return normalized.startswith("mcp__ollama__") or "_ollama__" in normalized
 
 
-def is_external_call(tool_name, args):
+def has_remote_endpoint(args):
+    if isinstance(args, dict):
+        for key, value in args.items():
+            if key.lower() in {"url", "endpoint", "base_url", "host"} and isinstance(value, str):
+                if not re.match(
+                    r"^(?:https?://)?(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:/|$)",
+                    value,
+                    re.IGNORECASE,
+                ):
+                    return True
+            if has_remote_endpoint(value):
+                return True
+    elif isinstance(args, list):
+        return any(has_remote_endpoint(value) for value in args)
+    return False
+
+
+def is_external_call(tool_name, args, allow_ollama_exemption=False):
     normalized = tool_name.lower()
     if normalized.startswith("mcp__"):
-        return not is_ollama_tool(normalized)
+        return not (
+            allow_ollama_exemption
+            and is_ollama_tool(normalized)
+            and not has_remote_endpoint(args)
+        )
     if normalized in {"web_search", "web_fetch"}:
         return True
     if normalized in {"terminal", "bash"}:
@@ -85,14 +107,16 @@ def string_leaves(value, depth=0):
 
 
 def effective_mode(mode, jurisdiction_modes=None):
+    if jurisdiction_modes is not None and not isinstance(jurisdiction_modes, Mapping):
+        raise ValueError("jurisdiction_modes must be a map")
     modes = [mode, *(jurisdiction_modes or {}).values()]
     if any(value not in MODE_SEVERITY for value in modes):
         raise ValueError("Invalid privacy mode")
     return max(modes, key=MODE_SEVERITY.__getitem__)
 
 
-def privacy_decision(tool_name, args, mode, jurisdiction_modes=None):
-    if not is_external_call(tool_name, args):
+def privacy_decision(tool_name, args, mode, jurisdiction_modes=None, allow_ollama_exemption=False):
+    if not is_external_call(tool_name, args, allow_ollama_exemption):
         return None
     try:
         mode = effective_mode(mode, jurisdiction_modes)
@@ -126,7 +150,14 @@ def register_privacy_hook(ctx):
         try:
             mode = ctx.get_config("privacy_mode", "balanced")
             jurisdiction_modes = ctx.get_config("jurisdiction_modes", {})
-            return privacy_decision(tool_name, args, mode, jurisdiction_modes)
+            allow_ollama_exemption = ctx.get_config("local_ollama", False) is True
+            return privacy_decision(
+                tool_name,
+                args,
+                mode,
+                jurisdiction_modes,
+                allow_ollama_exemption,
+            )
         except Exception as error:
             return {"action": "block", "message": f"Privacy configuration unavailable: {error}"}
 

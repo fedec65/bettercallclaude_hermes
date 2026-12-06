@@ -13,7 +13,7 @@
 - No live MCP, web, or external-source calls in tests or probes.
 - Modes are `strict`, `balanced`, and `cloud`; default is `balanced`.
 - `block` always wins over `approve`; approval-gate errors are handled by Hermes fail-closed.
-- Local Ollama MCP calls are exempt. Non-external local file operations are outside the hook's egress scope.
+- Ollama MCP calls are exempt only when `local_ollama: true` and no remote endpoint is present. Non-external local file operations are outside the hook's egress scope.
 - No client names, facts, or documents may be sent to external sources through an allowed payload; the hook detects known privilege signals and the orchestration prompts retain mandatory anonymization.
 - Invalid configuration and privacy-hook failures block external calls rather than downgrading privacy.
 - Delivery requires schema-valid exact draft, findings, gatekeeper, and citation report. Any block, MISMATCH, or UNVERIFIED blocks delivery.

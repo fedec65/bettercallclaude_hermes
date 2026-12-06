@@ -61,6 +61,19 @@ class DeliveryTests(unittest.TestCase):
                 result = json.loads(delivery_guard(args))
                 self.assertFalse(result["delivery_allowed"])
 
+    def test_every_sourced_claim_requires_its_citation_result_pair(self):
+        args = valid_args()
+        args["citation"]["results"] = [
+            result for result in args["citation"]["results"] if result["claim_ref"] != "C4"
+        ]
+        args["citation"]["summary"]["match"] = 3
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any("C4" in error and "S-LUGANO-ENFORCEMENT" in error for error in result["errors"])
+        )
+
     def test_citation_summary_must_match_results(self):
         args = valid_args()
         args["citation"]["summary"]["match"] = 3
@@ -73,6 +86,7 @@ class DeliveryTests(unittest.TestCase):
         args = valid_args()
         args["findings"][0]["coverage_tier"] = "C"
         args["findings"][0]["tier_reason"] = "No case law supplied; test coverage downgrade."
+        args["deliverable"]["jurisdiction_table"][0]["coverage_tier"] = "C"
 
         result = json.loads(delivery_guard(args))
         self.assertFalse(result["delivery_allowed"])
@@ -90,6 +104,22 @@ class DeliveryTests(unittest.TestCase):
             })
         result = json.loads(delivery_guard(args))
         self.assertTrue(result["delivery_allowed"])
+
+    def test_deliverable_tiers_match_every_finding(self):
+        args = valid_args()
+        args["deliverable"]["jurisdiction_table"][0]["coverage_tier"] = "A"
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("ch" in error and "A" in error and "B" in error for error in result["errors"]))
+
+        args = valid_args()
+        args["deliverable"]["jurisdiction_table"] = [
+            row for row in args["deliverable"]["jurisdiction_table"] if row["code"] != "fr"
+        ]
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("fr" in error and "missing" in error for error in result["errors"]))
 
     def test_legal_family_principle_forces_tier_c(self):
         args = valid_args()

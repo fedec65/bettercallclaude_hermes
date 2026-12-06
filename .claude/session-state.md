@@ -47,6 +47,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Devin resolved every PR #3 thread. M9.4 merged into remote `main` as `58ee4fa` at 2026-12-06T19:34:38Z after software verification and reported jurist approval. Local `main` is synchronized; `dev` remains checked out. Next milestone: M9.5 native privacy hook and delivery guardrails.
 - M9.5 started on `dev`; plan: `docs/superpowers/plans/2026-12-06-m9-5-privacy-delivery-guards.md`. Native work uses public `pre_tool_call` block/approve directives and a `bcc_delivery_guard` tool; no live sources or invented jurisdiction-specific legal profiles.
 - M9.5 implementation complete in commits `780811e`, `9a2bced`, and `87b9e9c`. Verification: 14 Node tests, 45 Python tests, UC2 eval approved, both artifact validations, real Hermes strict block/balanced approve/Ollama exemption, and packaged delivery guard preserving G1 plus blocking UNVERIFIED. No network calls.
+- M9.5 pushed through `ddf4cc0`; PR #4 is open at https://github.com/fedec65/bettercallclaude_hermes/pull/4 and awaiting Devin review before merge.
+- Devin PR #4 found missing claim/source coverage, memo/finding tier mismatch, name-only Ollama exemption, and malformed jurisdiction maps. Fixes require every sourced pair, matching tiers, explicit `local_ollama: true` without remote endpoints, and mapping validation. 49 Python tests pass; fresh Devin review required before merge.
 
 ## Next Steps
 

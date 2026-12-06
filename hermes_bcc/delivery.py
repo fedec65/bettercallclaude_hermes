@@ -31,6 +31,23 @@ def delivery_guard(args):
     if errors:
         return json.dumps({"delivery_allowed": False, "errors": errors, "warnings": gatekeeper.get("flags", [])})
 
+    rows_by_jurisdiction = {}
+    for row in deliverable["jurisdiction_table"]:
+        code = row["code"]
+        if code in rows_by_jurisdiction:
+            errors.append(f"Duplicate deliverable coverage row for {code}")
+        rows_by_jurisdiction[code] = row
+    for finding in findings:
+        code = finding["jurisdiction"]
+        row = rows_by_jurisdiction.get(code)
+        if row is None:
+            errors.append(f"Deliverable coverage row is missing for {code}")
+        elif row["coverage_tier"] != finding["coverage_tier"]:
+            errors.append(
+                f"Deliverable tier {row['coverage_tier']} for {code} "
+                f"does not match finding tier {finding['coverage_tier']}"
+            )
+
     flags = gatekeeper["flags"]
     if any(flag["severity"] == "block" for flag in flags):
         errors.append("Gatekeeper contains a block flag")
@@ -46,6 +63,18 @@ def delivery_guard(args):
     }
     if summary != citation["summary"]:
         errors.append("Citation summary does not match results")
+    expected_pairs = {
+        (claim["id"], source_ref)
+        for finding in findings
+        for claim in finding["claims"]
+        for source_ref in claim["sources"]
+    }
+    actual_pairs = {
+        (result["claim_ref"], result["source_ref"])
+        for result in results
+    }
+    for claim_ref, source_ref in sorted(expected_pairs - actual_pairs):
+        errors.append(f"Missing citation result for claim {claim_ref} and source {source_ref}")
     if summary["mismatch"] or summary["unverified"]:
         errors.append("Citation MISMATCH or UNVERIFIED blocks delivery")
     if not citation["delivery_allowed"]:
