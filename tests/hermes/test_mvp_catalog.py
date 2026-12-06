@@ -76,6 +76,12 @@ class MvpCatalogTests(unittest.TestCase):
                 self.assertIsNone(handler("synthetic request"))
                 self.assertIn(f'User invoked "{command_name}"', context.injected[-1])
 
+    def test_country_packs_register_as_native_skills(self):
+        context = Context()
+        register(context)
+        self.assertIn("pack-de", context.skills)
+        self.assertTrue(context.skills["pack-de"].is_file())
+
     def test_islamic_role_separates_state_and_religious_principles(self):
         source = (
             PROJECT_ROOT / "skills" / "islamic-law-influenced-expert" / "SKILL.md"

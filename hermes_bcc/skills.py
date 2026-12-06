@@ -15,11 +15,15 @@ def read_frontmatter(skill_md):
 
 
 def register_skills(ctx):
-    skills_root = Path(__file__).resolve().parent.parent / "skills"
-    for skill_md in sorted(skills_root.glob("*/SKILL.md")):
+    package_root = Path(__file__).resolve().parent.parent
+    skill_files = [
+        *(package_root / "skills").glob("*/SKILL.md"),
+        *(package_root / "packs").glob("*/SKILL.md"),
+    ]
+    for skill_md in sorted(skill_files):
         frontmatter = read_frontmatter(skill_md)
         ctx.register_skill(
-            skill_md.parent.name,
+            frontmatter.get("name", skill_md.parent.name),
             skill_md,
             frontmatter.get("description", ""),
             frontmatter,
