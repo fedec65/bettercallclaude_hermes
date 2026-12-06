@@ -1,0 +1,18 @@
+id: uc2
+description: Cross-border distribution contract using recorded official LDIP, Rome I, and Lugano fixtures.
+fixture: tests/fixtures/uc2/pipeline.json
+review_status: pending_jurist
+expected:
+  final_contract: Deliverable
+  coverage:
+    ch: B
+    fr: B
+  conflict_results: [fr]
+  gatekeeper_delivery_allowed: true
+  citation_delivery_allowed: true
+  citation_match: 4
+  source_ids:
+    - S-LDIP-117
+    - S-ROM-I-4
+    - S-LUGANO-JURISDICTION
+    - S-LUGANO-ENFORCEMENT

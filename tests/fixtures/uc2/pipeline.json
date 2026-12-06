@@ -1,0 +1,553 @@
+{
+  "case_id": "uc2",
+  "run_id": "2026-12-06-uc2-alfa-beta",
+  "intake": {
+    "contract": "MatterIntake",
+    "version": "0.1",
+    "run_id": "2026-12-06-uc2-alfa-beta",
+    "agent": "intl-orchestrator",
+    "created_at": "2026-12-06T18:56:07Z",
+    "user_language": "it",
+    "user_jurisdiction": "ch",
+    "privacy_mode": "strict",
+    "intent": "conflict",
+    "complexity": 6,
+    "question": "Per un contratto di distribuzione transfrontaliero senza scelta di legge o foro, quali regole di legge applicabile, foro ed esecuzione risultano dagli strumenti registrati?",
+    "facts": [
+      {
+        "id": "F1",
+        "text": "PARTY_A is the seller and has its establishment in Zurich, Switzerland.",
+        "date": null,
+        "status": "undisputed"
+      },
+      {
+        "id": "F2",
+        "text": "PARTY_B is the distributor and has its establishment in Lyon, France.",
+        "date": null,
+        "status": "undisputed"
+      },
+      {
+        "id": "F3",
+        "text": "The supplied matter states that no law or forum was chosen.",
+        "date": null,
+        "status": "undisputed"
+      },
+      {
+        "id": "F4",
+        "text": "PARTY_B allegedly has not paid three invoices.",
+        "date": null,
+        "status": "alleged"
+      }
+    ],
+    "parties": [
+      {
+        "placeholder": "PARTY_A",
+        "type": "company",
+        "seat_or_residence": "ch"
+      },
+      {
+        "placeholder": "PARTY_B",
+        "type": "company",
+        "seat_or_residence": "fr"
+      }
+    ],
+    "documents": [
+      {
+        "id": "D1",
+        "type": "contract",
+        "governing_law_clause": null,
+        "forum_clause": null
+      }
+    ],
+    "user_constraints": [
+      "Use recorded official fixtures only; do not call live sources."
+    ]
+  },
+  "stages": [
+    {
+      "id": "resolver",
+      "contract": "JurisdictionResolution",
+      "agent": "jurisdiction-resolver",
+      "goal": "Resolve the anonymized UC2 jurisdictions using only supplied facts and fixture inventory.",
+      "context": "Complete MatterIntake plus four official source fixtures; no packs or live MCP sources.",
+      "payload": {
+        "contract": "JurisdictionResolution",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "jurisdiction-resolver",
+        "created_at": "2026-12-06T18:56:07Z",
+        "jurisdictions": [
+          {
+            "code": "ch",
+            "legal_family": "civil_law",
+            "roles": ["applicable_law_candidate", "enforcement"],
+            "connecting_factors": [
+              {
+                "factor": "seat",
+                "fact_ref": "F1",
+                "note": "The seller's establishment is in Switzerland."
+              }
+            ],
+            "coverage_tier_expected": "B",
+            "pack": {
+              "id": "ch",
+              "level": "none"
+            },
+            "mcp_sources": []
+          },
+          {
+            "code": "fr",
+            "legal_family": "civil_law",
+            "roles": ["applicable_law_candidate", "forum_candidate"],
+            "connecting_factors": [
+              {
+                "factor": "seat",
+                "fact_ref": "F2",
+                "note": "The distributor and defendant's establishment is in France."
+              }
+            ],
+            "coverage_tier_expected": "B",
+            "pack": {
+              "id": "fr",
+              "level": "none"
+            },
+            "mcp_sources": []
+          }
+        ],
+        "supranational_frameworks": [
+          {
+            "code": "eu",
+            "instrument": "Regulation (EC) No 593/2008 (Rome I)",
+            "relevance": "Contractual applicable-law analysis from the French forum."
+          },
+          {
+            "code": "intl",
+            "instrument": "Lugano Convention 2007",
+            "relevance": "Jurisdiction, recognition, and enforcement between France and Switzerland."
+          }
+        ],
+        "cross_border": true,
+        "needs_conflict_analysis": true,
+        "missing_information": [],
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "source-ldip",
+      "contract": "SourceRecord",
+      "agent": "intl-legal-researcher",
+      "goal": "Return only the recorded official LDIP source fixture.",
+      "context": "Anonymized UC2 routing context; use the supplied Fedlex record only.",
+      "payload": {
+        "id": "S-LDIP-117",
+        "jurisdiction": "ch",
+        "type": "legislation",
+        "title": "Legge federale sul diritto internazionale privato (LDIP)",
+        "citation": "LDIP art. 117(1)–(3)(c)",
+        "issuing_authority": "Swiss Confederation",
+        "date": "1987-12-18",
+        "in_force": "yes",
+        "language": "it",
+        "official_url": "https://www.fedlex.admin.ch/eli/cc/1988/1776_1776_1776/it",
+        "retrieved_via": "fedlex",
+        "retrieved_at": "2026-12-06T18:56:07Z",
+        "source_document_id": "RS 291",
+        "excerpt": "Art. 117\n1 Se le parti non hanno scelto il diritto applicabile, il contratto è regolato dal diritto dello Stato con il quale è più strettamente connesso.\n2 Si presume che la connessione più stretta sia quella con lo Stato in cui la parte che deve eseguire la prestazione caratteristica ha la dimora abituale o, se ha concluso il contratto in base a un’attività professionale o commerciale, in cui ha la stabile organizzazione.\n3 È segnatamente prestazione caratteristica: c. nel mandato, nell’appalto o in analoghi contratti di prestazione di servizi, la prestazione del servizio.",
+        "excerpt_locator": "Art. 117(1)–(3)(c)",
+        "licence": null,
+        "is_primary": true
+      }
+    },
+    {
+      "id": "source-rome-i",
+      "contract": "SourceRecord",
+      "agent": "intl-legal-researcher",
+      "goal": "Return only the recorded official Rome I source fixture.",
+      "context": "Anonymized UC2 routing context; use the supplied EUR-Lex record only.",
+      "payload": {
+        "id": "S-ROM-I-4",
+        "jurisdiction": "eu",
+        "type": "regulation",
+        "title": "Regulation (EC) No 593/2008 on the law applicable to contractual obligations (Rome I)",
+        "citation": "Rome I, Article 4(1)(f)",
+        "issuing_authority": "European Parliament and Council",
+        "date": "2008-06-17",
+        "in_force": "yes",
+        "language": "en",
+        "official_url": "https://eur-lex.europa.eu/eli/reg/2008/593/oj/eng",
+        "retrieved_via": "eur-lex",
+        "retrieved_at": "2026-12-06T18:56:07Z",
+        "source_document_id": "CELEX:32008R0593",
+        "excerpt": "Article 4 — Applicable law in the absence of choice\n1. To the extent that the law applicable to the contract has not been chosen in accordance with Article 3 and without prejudice to Articles 5 to 8, the law governing the contract shall be determined as follows:\n(f) a distribution contract shall be governed by the law of the country where the distributor has his habitual residence;",
+        "excerpt_locator": "Article 4(1)(f)",
+        "licence": null,
+        "is_primary": true
+      }
+    },
+    {
+      "id": "source-lugano-jurisdiction",
+      "contract": "SourceRecord",
+      "agent": "intl-legal-researcher",
+      "goal": "Return only the recorded official Lugano jurisdiction fixture.",
+      "context": "Anonymized UC2 routing context; use the supplied EUR-Lex record only.",
+      "payload": {
+        "id": "S-LUGANO-JURISDICTION",
+        "jurisdiction": "intl",
+        "type": "treaty",
+        "title": "Convention on jurisdiction and the recognition and enforcement of judgments in civil and commercial matters",
+        "citation": "Lugano Convention 2007, Articles 2(1) and 5(1)",
+        "issuing_authority": "Contracting Parties to the Lugano Convention",
+        "date": "2007-10-30",
+        "in_force": "yes",
+        "language": "en",
+        "official_url": "https://eur-lex.europa.eu/eli/convention/2007/712/oj",
+        "retrieved_via": "eur-lex",
+        "retrieved_at": "2026-12-06T18:56:07Z",
+        "source_document_id": "CELEX:22007A1221(03)",
+        "excerpt": "Article 2\n1. Subject to the provisions of this Convention, persons domiciled in a State bound by this Convention shall, whatever their nationality, be sued in the courts of that State.\nArticle 5\nA person domiciled in a State bound by this Convention may, in another State bound by this Convention, be sued:\n(a) in matters relating to a contract, in the courts for the place of performance of the obligation in question;\n(b) for the purpose of this provision and unless otherwise agreed, the place of performance of the obligation in question shall be: — in the case of provision of services, the place in a State bound by this Convention where, under the contract, the services were provided or should have been provided.",
+        "excerpt_locator": "Articles 2(1) and 5(1)",
+        "licence": null,
+        "is_primary": true
+      }
+    },
+    {
+      "id": "source-lugano-enforcement",
+      "contract": "SourceRecord",
+      "agent": "intl-legal-researcher",
+      "goal": "Return only the recorded official Lugano recognition and enforcement fixture.",
+      "context": "Anonymized UC2 routing context; use the supplied EUR-Lex record only.",
+      "payload": {
+        "id": "S-LUGANO-ENFORCEMENT",
+        "jurisdiction": "intl",
+        "type": "treaty",
+        "title": "Convention on jurisdiction and the recognition and enforcement of judgments in civil and commercial matters",
+        "citation": "Lugano Convention 2007, Articles 33(1) and 38(1)",
+        "issuing_authority": "Contracting Parties to the Lugano Convention",
+        "date": "2007-10-30",
+        "in_force": "yes",
+        "language": "en",
+        "official_url": "https://eur-lex.europa.eu/eli/convention/2007/712/oj",
+        "retrieved_via": "eur-lex",
+        "retrieved_at": "2026-12-06T18:56:07Z",
+        "source_document_id": "CELEX:22007A1221(03)",
+        "excerpt": "Article 33\n1. A judgment given in a State bound by this Convention shall be recognised in the other States bound by this Convention without any special procedure being required.\nArticle 38\n1. A judgment given in a State bound by this Convention and enforceable in that State shall be enforced in another State bound by this Convention when, on the application of any interested party, it has been declared enforceable there.",
+        "excerpt_locator": "Articles 33(1) and 38(1)",
+        "licence": null,
+        "is_primary": true
+      }
+    },
+    {
+      "id": "conflict",
+      "contract": "ConflictOfLawsAnalysis",
+      "agent": "conflict-of-laws-agent",
+      "goal": "Analyze UC2 applicable law, forum, recognition, and enforcement from the supplied fixtures.",
+      "context": "Complete intake, resolution, and four official SourceRecord fixtures.",
+      "payload": {
+        "contract": "ConflictOfLawsAnalysis",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "conflict-of-laws-agent",
+        "created_at": "2026-12-06T18:56:07Z",
+        "forum_analysis": [
+          {
+            "forum": "fr",
+            "basis": "Lugano Convention Article 2(1)",
+            "instrument_source": "S-LUGANO-JURISDICTION",
+            "jurisdiction_available": "yes",
+            "reasoning": "PARTY_B is the defendant and is domiciled in France, a Convention-bound state."
+          }
+        ],
+        "applicable_law": [
+          {
+            "issue": "contractual obligations",
+            "seen_from_forum": "fr",
+            "conflict_rule": "Rome I Article 4(1)(f)",
+            "conflict_rule_source": "S-ROM-I-4",
+            "result": "fr",
+            "mandatory_rules_overriding": [],
+            "reasoning": "The matter concerns a distribution contract and the distributor's habitual residence is France."
+          },
+          {
+            "issue": "contractual obligations",
+            "seen_from_forum": "ch",
+            "conflict_rule": "LDIP Article 117(1)–(3)(c)",
+            "conflict_rule_source": "S-LDIP-117",
+            "result": "fr",
+            "mandatory_rules_overriding": [],
+            "reasoning": "The recorded characteristic service obligation belongs to the distributor, whose professional establishment is in France."
+          }
+        ],
+        "recognition_and_enforcement": [
+          {
+            "from": "fr",
+            "to": "ch",
+            "decision_type": "judgment",
+            "instrument": "Lugano Convention 2007, Articles 33(1) and 38(1)",
+            "instrument_source": "S-LUGANO-ENFORCEMENT",
+            "assessment": "possible",
+            "obstacles": [
+              "Recognition remains subject to the Convention's exceptions.",
+              "Enforcement requires a judgment already enforceable in France and an application for a declaration of enforceability in Switzerland."
+            ]
+          }
+        ],
+        "renvoi_or_divergence": null,
+        "confidence": 0.8,
+        "sources": [
+          "S-LDIP-117",
+          "S-ROM-I-4",
+          "S-LUGANO-JURISDICTION",
+          "S-LUGANO-ENFORCEMENT"
+        ]
+      }
+    },
+    {
+      "id": "finding-ch",
+      "contract": "JurisdictionFinding",
+      "agent": "civil-law-expert",
+      "goal": "Produce the Swiss-forum finding from the recorded LDIP and Lugano excerpts.",
+      "context": "Complete intake, resolution, conflict analysis, and official source fixtures.",
+      "payload": {
+        "contract": "JurisdictionFinding",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "civil-law-expert",
+        "created_at": "2026-12-06T18:56:07Z",
+        "jurisdiction": "ch",
+        "issue": "Applicable-law analysis from a Swiss forum and later enforcement",
+        "coverage_tier": "B",
+        "tier_reason": "Primary LDIP and Lugano excerpts are present; no case law or complete procedural pack is included.",
+        "conclusion": "LDIP Article 117 points to France through the distributor's characteristic service obligation and professional establishment; Lugano supplies a possible recognition/enforcement route subject to its conditions.",
+        "claims": [
+          {
+            "id": "C1",
+            "text": "Under LDIP Article 117, the recorded characteristic service obligation of the distributor points to its French establishment.",
+            "sources": ["S-LDIP-117"],
+            "basis": "primary_source"
+          },
+          {
+            "id": "C4",
+            "text": "Under Lugano Articles 33(1) and 38(1), a qualifying French judgment is recognized in Switzerland and may be enforced after an application for a declaration of enforceability.",
+            "sources": ["S-LUGANO-ENFORCEMENT"],
+            "basis": "primary_source"
+          }
+        ],
+        "open_points": [
+          "Review the complete contract and Swiss procedural details before any filing."
+        ],
+        "confidence": 0.75
+      }
+    },
+    {
+      "id": "finding-fr",
+      "contract": "JurisdictionFinding",
+      "agent": "civil-law-expert",
+      "goal": "Produce the French-forum finding from the recorded Rome I and Lugano excerpts.",
+      "context": "Complete intake, resolution, conflict analysis, and official source fixtures.",
+      "payload": {
+        "contract": "JurisdictionFinding",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "civil-law-expert",
+        "created_at": "2026-12-06T18:56:07Z",
+        "jurisdiction": "fr",
+        "issue": "Applicable law and general defendant-domicile jurisdiction",
+        "coverage_tier": "B",
+        "tier_reason": "Primary Rome I and Lugano excerpts are present; no case law or complete procedural pack is included.",
+        "conclusion": "Rome I Article 4(1)(f) points to the distributor's habitual residence in France, and Lugano Article 2(1) supports proceedings at the defendant's French domicile.",
+        "claims": [
+          {
+            "id": "C2",
+            "text": "Rome I Article 4(1)(f) governs this distribution contract through the distributor's habitual residence in France.",
+            "sources": ["S-ROM-I-4"],
+            "basis": "primary_source"
+          },
+          {
+            "id": "C3",
+            "text": "Lugano Article 2(1) supports suing the French-domiciled defendant in France.",
+            "sources": ["S-LUGANO-JURISDICTION"],
+            "basis": "primary_source"
+          }
+        ],
+        "open_points": [
+          "French procedural requirements and any special jurisdiction arguments require the full matter and local review."
+        ],
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "adversary",
+      "contract": "AdversarialAssessment",
+      "agent": "judicial-analyst",
+      "goal": "Stress-test the fixture-supported French forum position.",
+      "context": "Complete intake, resolution, conflict analysis, findings, and official source fixtures.",
+      "payload": {
+        "contract": "AdversarialAssessment",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "judicial-analyst",
+        "created_at": "2026-12-06T18:56:07Z",
+        "position_tested": "PARTY_A can pursue PARTY_B in France under the supplied matter.",
+        "jurisdiction": "fr",
+        "reasoning_style": "civil_law",
+        "arguments_for": [
+          {
+            "text": "The defendant's French domicile supports the general jurisdictional rule in Lugano Article 2(1).",
+            "strength": 0.8,
+            "sources": ["S-LUGANO-JURISDICTION"]
+          }
+        ],
+        "arguments_against": [
+          {
+            "text": "The full contract and procedural facts are absent, so the fixture does not establish every possible forum or defense.",
+            "strength": 0.6,
+            "sources": []
+          }
+        ],
+        "synthesis": "General defendant-domicile jurisdiction favors France; additional procedural and contractual arguments cannot be resolved by this fixture.",
+        "success_probability": {
+          "estimate": 0.65,
+          "range": [0.45, 0.8],
+          "basis": "Qualitative fixture assessment only; this is not a litigation probability for a real matter."
+        }
+      }
+    },
+    {
+      "id": "gatekeeper",
+      "contract": "GatekeeperReport",
+      "agent": "local-counsel-gatekeeper",
+      "goal": "Apply local-counsel and coverage guardrails to the UC2 draft.",
+      "context": "Complete findings, adversarial assessment, and draft deliverable inputs.",
+      "payload": {
+        "contract": "GatekeeperReport",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "local-counsel-gatekeeper",
+        "created_at": "2026-12-06T18:56:07Z",
+        "flags": [
+          {
+            "id": "G1",
+            "jurisdiction": "fr",
+            "claim_ref": "C3",
+            "severity": "warn",
+            "reason": "procedural_local_rule",
+            "message_for_user": "Le regole procedurali francesi e il contratto completo richiedono verifica da parte di un avvocato locale prima di agire.",
+            "recommended_action": "Consult French counsel before relying on the fixture-based routing outcome in a real proceeding."
+          }
+        ],
+        "delivery_allowed": true
+      }
+    },
+    {
+      "id": "citation",
+      "contract": "CitationVerification",
+      "agent": "intl-citation-specialist",
+      "goal": "Verify every UC2 claim against its recorded official excerpt.",
+      "context": "All findings, conflict analysis, source fixtures, and gatekeeper report.",
+      "payload": {
+        "contract": "CitationVerification",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "intl-citation-specialist",
+        "created_at": "2026-12-06T18:56:07Z",
+        "results": [
+          {
+            "claim_ref": "C1",
+            "source_ref": "S-LDIP-117",
+            "citation_as_written": "LDIP art. 117(1)–(3)(c)",
+            "citation_normalised": "LDIP Article 117(1)–(3)(c)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "The official Fedlex excerpt directly states closest connection, characteristic performance, and service obligation."
+          },
+          {
+            "claim_ref": "C2",
+            "source_ref": "S-ROM-I-4",
+            "citation_as_written": "Rome I, Article 4(1)(f)",
+            "citation_normalised": "Rome I Article 4(1)(f)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "The official EUR-Lex excerpt directly assigns distribution contracts to the distributor's habitual residence."
+          },
+          {
+            "claim_ref": "C3",
+            "source_ref": "S-LUGANO-JURISDICTION",
+            "citation_as_written": "Lugano Convention 2007, Article 2(1)",
+            "citation_normalised": "Lugano Convention 2007 Article 2(1)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "The official excerpt directly supports proceedings at the defendant's domicile in a bound state."
+          },
+          {
+            "claim_ref": "C4",
+            "source_ref": "S-LUGANO-ENFORCEMENT",
+            "citation_as_written": "Lugano Convention 2007, Articles 33(1) and 38(1)",
+            "citation_normalised": "Lugano Convention 2007 Articles 33(1) and 38(1)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "The official excerpts directly state recognition and application-based enforcement subject to their stated conditions."
+          }
+        ],
+        "summary": {
+          "match": 4,
+          "partial": 0,
+          "mismatch": 0,
+          "unverified": 0
+        },
+        "delivery_allowed": true
+      }
+    },
+    {
+      "id": "deliverable",
+      "contract": "Deliverable",
+      "agent": "intl-summarizer",
+      "goal": "Produce the gated UC2 fixture deliverable from all previous outputs.",
+      "context": "Complete intake, resolution, conflict analysis, findings, adversarial assessment, gatekeeper, and citation verification.",
+      "payload": {
+        "contract": "Deliverable",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "intl-summarizer",
+        "created_at": "2026-12-06T18:56:07Z",
+        "user_language": "it",
+        "summary": "Gli strumenti registrati indicano la Francia per la legge applicabile al contratto di distribuzione e per il foro generale del convenuto.\nIl riconoscimento in Svizzera è previsto dalla Convenzione di Lugano; l'esecuzione richiede una decisione già esecutiva in Francia e la relativa domanda in Svizzera.\nEntrambe le giurisdizioni restano in tier B perché mancano giurisprudenza e pack procedurali completi.",
+        "jurisdiction_table": [
+          {
+            "code": "ch",
+            "roles": ["applicable_law_candidate", "enforcement"],
+            "coverage_tier": "B",
+            "key_sources": ["S-LDIP-117", "S-LUGANO-ENFORCEMENT"]
+          },
+          {
+            "code": "fr",
+            "roles": ["applicable_law_candidate", "forum_candidate"],
+            "coverage_tier": "B",
+            "key_sources": ["S-ROM-I-4", "S-LUGANO-JURISDICTION"]
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Legge applicabile",
+            "body_markdown": "Dal foro francese, Roma I art. 4(1)(f) rinvia alla dimora abituale del distributore in Francia [S-ROM-I-4]. Dal foro svizzero, LDIP art. 117 collega la prestazione caratteristica del servizio alla stabile organizzazione francese del distributore [S-LDIP-117]."
+          },
+          {
+            "heading": "Foro, riconoscimento ed esecuzione",
+            "body_markdown": "Lugano art. 2(1) sostiene il foro della dimora del convenuto in Francia [S-LUGANO-JURISDICTION]. Gli artt. 33(1) e 38(1) disciplinano riconoscimento in Svizzera ed esecuzione previa domanda, alle condizioni della Convenzione [S-LUGANO-ENFORCEMENT]."
+          }
+        ],
+        "conflict_of_laws": null,
+        "risks_and_gaps": [
+          "Il contratto completo e i fatti procedurali non sono inclusi nel fixture.",
+          "Non sono registrati precedenti o pack procedurali completi; il tier B non deve essere presentato come copertura completa."
+        ],
+        "gatekeeper_flags": ["G1"],
+        "sources": [],
+        "disclaimers": [
+          "Risultato di ricerca basato esclusivamente su fixture ufficiali registrate; non costituisce consulenza legale.",
+          "Prima di utilizzare il risultato in una materia reale, consultare un avvocato francese e verificare il contratto e la procedura completi."
+        ],
+        "files": []
+      }
+    }
+  ]
+}
