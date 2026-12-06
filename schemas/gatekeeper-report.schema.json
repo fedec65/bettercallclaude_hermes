@@ -56,38 +56,38 @@
           "severity": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "info"
               },
               {
-                "type": "string"
+                "const": "warn"
               },
               {
-                "type": "string"
+                "const": "block"
               }
             ]
           },
           "reason": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "tier_c_claim"
               },
               {
-                "type": "string"
+                "const": "unsourced_claim"
               },
               {
-                "type": "string"
+                "const": "procedural_local_rule"
               },
               {
-                "type": "string"
+                "const": "regulated_activity"
               },
               {
-                "type": "string"
+                "const": "upl_risk"
               },
               {
-                "type": "string"
+                "const": "outdated_source"
               },
               {
-                "type": "string"
+                "const": "religious_vs_state_law"
               }
             ]
           },

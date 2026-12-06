@@ -1,3 +1,4 @@
+import copy
 import json
 import re
 from datetime import datetime, timezone
@@ -20,11 +21,30 @@ def load_contract_schema(contract_name):
 
 
 def build_delegation_task(contract_name, goal, context):
+    success_schema = load_contract_schema(contract_name)
+    if contract_name == "AgentError":
+        output_schema = success_schema
+    else:
+        error_schema = load_contract_schema("AgentError")
+        definitions = copy.deepcopy(success_schema["$defs"])
+        for schema, name in ((success_schema, contract_name), (error_schema, "AgentError")):
+            definition = copy.deepcopy(schema)
+            for key in ("$schema", "$defs", "title"):
+                definition.pop(key, None)
+            definitions[name] = definition
+        output_schema = {
+            "$schema": success_schema["$schema"],
+            "anyOf": [
+                {"$ref": f"#/$defs/{contract_name}"},
+                {"$ref": "#/$defs/AgentError"},
+            ],
+            "$defs": definitions,
+        }
     return {
         "goal": goal,
         "context": context,
         "background": False,
-        "output_schema": load_contract_schema(contract_name),
+        "output_schema": output_schema,
     }
 
 
@@ -83,7 +103,11 @@ def parse_delegated_result(result, contract_name, run_id, agent):
         payload = json.loads(result.get("summary", ""))
     except (TypeError, json.JSONDecodeError):
         return agent_error(run_id, agent, "Delegated output was not raw JSON")
-    if not isinstance(payload, dict) or payload.get("contract") != contract_name:
+    if not isinstance(payload, dict):
+        return agent_error(run_id, agent, "Delegated output was not a JSON object")
+    if payload.get("contract") == "AgentError":
+        return payload
+    if payload.get("contract") != contract_name:
         return agent_error(run_id, agent, f"Delegated output was not a {contract_name} contract")
     return payload
 
@@ -95,7 +119,13 @@ def register_contract_tool(ctx):
         agent = args["agent"]
         task = build_delegation_task(contract_name, args["goal"], args["context"])
         try:
-            raw = ctx.dispatch_tool("delegate_task", task, parent_agent=parent_agent)
+            from agent.subagent_lifecycle import get_active_subagent_parent
+            from tools.delegate_tool import delegate_task
+
+            raw = delegate_task(
+                **task,
+                parent_agent=parent_agent or get_active_subagent_parent(),
+            )
             decoded = json.loads(raw) if isinstance(raw, str) else raw
             results = decoded.get("results", [])
             if len(results) != 1:

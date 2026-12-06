@@ -19,7 +19,7 @@ function fileName(name) {
   return `${name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()}.schema.json`;
 }
 
-function schemaForString(value, key, sharedDefs, contractNames) {
+function schemaForString(value, key, sharedDefs, contractNames, literal = false) {
   if (key === 'contract' || key === 'version' || (key === 'agent' && value !== 'string')) {
     return { const: value };
   }
@@ -36,7 +36,7 @@ function schemaForString(value, key, sharedDefs, contractNames) {
     return { type: 'string' };
   }
   if (union.length > 1) {
-    return { anyOf: union.map((part) => schemaForString(part, key, sharedDefs, contractNames)) };
+    return { anyOf: union.map((part) => schemaForString(part, key, sharedDefs, contractNames, true)) };
   }
   if (value === 'null') {
     return { type: 'null' };
@@ -56,7 +56,7 @@ function schemaForString(value, key, sharedDefs, contractNames) {
   if (value.startsWith('string')) {
     return value.includes('(uri)') ? { type: 'string', format: 'uri' } : { type: 'string' };
   }
-  return { type: 'string' };
+  return literal ? { const: value } : { type: 'string' };
 }
 
 function schemaForValue(value, key, sharedDefs, contractNames) {

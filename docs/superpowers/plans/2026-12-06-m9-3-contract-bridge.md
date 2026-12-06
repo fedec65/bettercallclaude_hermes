@@ -112,7 +112,7 @@ assert task['background'] is False
 assert task['output_schema']['properties']['contract']['const'] == 'JurisdictionResolution'
 ```
 
-Test fenced parsing with exactly one `bcc-contract`, rejection of prose-only or duplicate blocks, raw JSON acceptance only when `schema_valid is True`, and `AgentError` for `schema_valid: False` even when the summary contains a tempting JSON object. Test the registered tool passes `parent_agent` through `ctx.dispatch_tool` and returns a JSON string.
+Test fenced parsing with exactly one `bcc-contract`, rejection of prose-only or duplicate blocks, raw JSON acceptance only when `schema_valid is True`, and `AgentError` for `schema_valid: False` even when the summary contains a tempting JSON object. Test the registered tool resolves the active parent, calls public synchronous `delegate_task`, and returns a JSON string.
 
 - [x] **Step 2: Run the tests and verify RED**
 
@@ -130,7 +130,8 @@ task = {
     'background': False,
     'output_schema': load_contract_schema(contract_name),
 }
-raw = ctx.dispatch_tool('delegate_task', task, parent_agent=parent_agent)
+parent_agent = parent_agent or get_active_subagent_parent()
+raw = delegate_task(**task, parent_agent=parent_agent)
 ```
 
 Register an OpenAI-shaped tool schema with required `contract`, `goal`, `context`, `run_id`, and `agent`. Decode Hermes's `results` array and return one contract as JSON. Add `jsonschema>=4.24,<5` to optional test dependencies.

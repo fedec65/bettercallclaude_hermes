@@ -80,44 +80,44 @@
                 "factor": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "const": "seat"
                     },
                     {
-                      "type": "string"
+                      "const": "residence"
                     },
                     {
-                      "type": "string"
+                      "const": "place_of_performance"
                     },
                     {
-                      "type": "string"
+                      "const": "place_of_harm"
                     },
                     {
-                      "type": "string"
+                      "const": "situs"
                     },
                     {
-                      "type": "string"
+                      "const": "choice_of_law_clause"
                     },
                     {
-                      "type": "string"
+                      "const": "choice_of_forum_clause"
                     },
                     {
-                      "type": "string"
+                      "const": "nationality"
                     },
                     {
-                      "type": "string"
+                      "const": "market_targeted"
                     },
                     {
-                      "type": "string"
+                      "const": "other"
                     }
                   ]
                 },
                 "fact_ref": {
                   "anyOf": [
                     {
-                      "type": "string"
+                      "const": "F1"
                     },
                     {
-                      "type": "string"
+                      "const": "D1"
                     }
                   ]
                 },
@@ -144,16 +144,16 @@
               "level": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "const": "deep"
                   },
                   {
-                    "type": "string"
+                    "const": "light"
                   },
                   {
-                    "type": "string"
+                    "const": "base"
                   },
                   {
-                    "type": "string"
+                    "const": "none"
                   }
                 ]
               }
@@ -186,10 +186,10 @@
           "code": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "eu"
               },
               {
-                "type": "string"
+                "const": "intl"
               }
             ]
           },

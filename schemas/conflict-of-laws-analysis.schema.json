@@ -58,13 +58,13 @@
           "jurisdiction_available": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "yes"
               },
               {
-                "type": "string"
+                "const": "no"
               },
               {
-                "type": "string"
+                "const": "uncertain"
               }
             ]
           },
@@ -164,13 +164,13 @@
           "decision_type": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "judgment"
               },
               {
-                "type": "string"
+                "const": "arbitral_award"
               },
               {
-                "type": "string"
+                "const": "settlement"
               }
             ]
           },
@@ -183,16 +183,16 @@
           "assessment": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "likely"
               },
               {
-                "type": "string"
+                "const": "possible"
               },
               {
-                "type": "string"
+                "const": "unlikely"
               },
               {
-                "type": "string"
+                "const": "uncertain"
               }
             ]
           },

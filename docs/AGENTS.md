@@ -54,7 +54,7 @@ User-facing commands are skills (Skills 2.0 style). The namespace prefix is appl
 
 ### 2.2 Agent Plugins v1 layout (secondary)
 
-`plugin.json` (root) + `skills/` + `mcp.json` (root). Only skills and MCP servers are portable; agents and hooks are **not**. Keep the root `mcp.json` in sync with `.mcp.json` (script: see §5). The portable package does not provide native privacy enforcement and MUST NOT be presented as equivalent to the Claude or native Hermes plugin.
+`plugin.json` (root) + `skills/` + `mcp.json` (root). Only skills and MCP servers are portable; agents and hooks are **not**. Keep the root `mcp.json` in sync with `.mcp.json` (script: see §5). The portable package does not provide native privacy enforcement and MUST NOT be presented as equivalent to the Claude or native Hermes plugin. In M9.3 it omits `intl-orchestrator` and uses direct, current-session jurisdiction routing with one `bcc-contract` block, without native delegation or schema enforcement.
 
 ### 2.3 Native Hermes layout (secondary)
 

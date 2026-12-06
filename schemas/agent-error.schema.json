@@ -34,19 +34,19 @@
     "code": {
       "anyOf": [
         {
-          "type": "string"
+          "const": "missing_input"
         },
         {
-          "type": "string"
+          "const": "source_unavailable"
         },
         {
-          "type": "string"
+          "const": "out_of_scope"
         },
         {
-          "type": "string"
+          "const": "privacy_blocked"
         },
         {
-          "type": "string"
+          "const": "contract_unfulfillable"
         }
       ]
     },

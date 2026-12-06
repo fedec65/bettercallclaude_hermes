@@ -60,29 +60,29 @@
           "exists": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "yes"
               },
               {
-                "type": "string"
+                "const": "no"
               },
               {
-                "type": "string"
+                "const": "unknown"
               }
             ]
           },
           "status": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "MATCH"
               },
               {
-                "type": "string"
+                "const": "PARTIAL"
               },
               {
-                "type": "string"
+                "const": "MISMATCH"
               },
               {
-                "type": "string"
+                "const": "UNVERIFIED"
               }
             ]
           },

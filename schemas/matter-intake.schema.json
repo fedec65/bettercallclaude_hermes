@@ -47,41 +47,41 @@
     "privacy_mode": {
       "anyOf": [
         {
-          "type": "string"
+          "const": "strict"
         },
         {
-          "type": "string"
+          "const": "balanced"
         },
         {
-          "type": "string"
+          "const": "cloud"
         }
       ]
     },
     "intent": {
       "anyOf": [
         {
-          "type": "string"
+          "const": "research"
         },
         {
-          "type": "string"
+          "const": "conflict"
         },
         {
-          "type": "string"
+          "const": "compare"
         },
         {
-          "type": "string"
+          "const": "draft"
         },
         {
-          "type": "string"
+          "const": "adversarial"
         },
         {
-          "type": "string"
+          "const": "cite"
         },
         {
-          "type": "string"
+          "const": "horizon"
         },
         {
-          "type": "string"
+          "const": "coverage"
         }
       ]
     },
@@ -124,13 +124,13 @@
           "status": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "undisputed"
               },
               {
-                "type": "string"
+                "const": "alleged"
               },
               {
-                "type": "string"
+                "const": "unknown"
               }
             ]
           }
@@ -154,16 +154,16 @@
           "type": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "natural_person"
               },
               {
-                "type": "string"
+                "const": "company"
               },
               {
-                "type": "string"
+                "const": "state"
               },
               {
-                "type": "string"
+                "const": "other"
               }
             ]
           },
@@ -198,16 +198,16 @@
           "type": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "contract"
               },
               {
-                "type": "string"
+                "const": "judgment"
               },
               {
-                "type": "string"
+                "const": "correspondence"
               },
               {
-                "type": "string"
+                "const": "other"
               }
             ]
           },

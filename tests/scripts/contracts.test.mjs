@@ -51,6 +51,12 @@ test('generateContractSchemas builds all documented JSON contracts', () => {
     resolution.properties.jurisdictions.items.properties.coverage_tier_expected.$ref,
     '#/$defs/CoverageTier',
   );
+  assert.deepEqual(
+    resolution.properties.jurisdictions.items.properties.pack.properties.level.anyOf.map(
+      (branch) => branch.const,
+    ),
+    ['deep', 'light', 'base', 'none'],
+  );
 });
 
 test('generateContractSchemas preserves field requirements and local definitions', () => {

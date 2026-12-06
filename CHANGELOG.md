@@ -17,3 +17,4 @@
 
 - Align product-specification and agent-contract references with the files in `docs/`.
 - Parse skill frontmatter with Hermes's safe YAML parser, preserve activation metadata during native registration, reject malformed portable manifest name/author fields, and include `LICENSE` in both distribution artifacts.
+- Resolve the active Hermes parent and use synchronous public delegation, preserve schema-valid `AgentError` details, enforce documented literal choices, and provide a reduced direct-routing path for Agent Plugins v1.

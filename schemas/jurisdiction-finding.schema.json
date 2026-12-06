@@ -77,13 +77,13 @@
           "basis": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "primary_source"
               },
               {
-                "type": "string"
+                "const": "secondary_source"
               },
               {
-                "type": "string"
+                "const": "legal_family_principle"
               }
             ]
           }

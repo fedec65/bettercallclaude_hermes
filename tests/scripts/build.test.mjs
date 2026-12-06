@@ -35,6 +35,7 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
     'hermes_bcc/registration.py': 'def register(ctx):\n    pass\n',
     'hermes_bcc/__pycache__/cached.pyc': 'cached',
     'skills/intl-legal/SKILL.md': '---\nname: intl-legal\n---\n',
+    'skills/intl-orchestrator/SKILL.md': '---\nname: intl-orchestrator\n---\n',
     'packs/de/SKILL.md': '---\nname: pack-de\n---\n',
     'schemas/source-record.schema.json': '{"type":"object"}\n',
   };
@@ -60,6 +61,8 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
   assert.equal(await exists(join(portable, 'plugin.yaml')), false);
   assert.equal(await exists(join(portable, '__init__.py')), false);
   assert.equal(await exists(join(portable, 'hermes_bcc')), false);
+  assert.equal(await exists(join(native, 'skills', 'intl-orchestrator', 'SKILL.md')), true);
+  assert.equal(await exists(join(portable, 'skills', 'intl-orchestrator')), false);
   for (const artifact of [native, portable]) {
     assert.equal(await exists(join(artifact, 'LICENSE')), true);
     assert.equal(await readFile(join(artifact, 'LICENSE'), 'utf8'), files.LICENSE);

@@ -32,28 +32,28 @@
     "type": {
       "anyOf": [
         {
-          "type": "string"
+          "const": "legislation"
         },
         {
-          "type": "string"
+          "const": "case_law"
         },
         {
-          "type": "string"
+          "const": "regulation"
         },
         {
-          "type": "string"
+          "const": "guidance"
         },
         {
-          "type": "string"
+          "const": "treaty"
         },
         {
-          "type": "string"
+          "const": "gazette"
         },
         {
-          "type": "string"
+          "const": "commentary"
         },
         {
-          "type": "string"
+          "const": "secondary"
         }
       ]
     },
@@ -86,16 +86,16 @@
     "in_force": {
       "anyOf": [
         {
-          "type": "string"
+          "const": "yes"
         },
         {
-          "type": "string"
+          "const": "no"
         },
         {
-          "type": "string"
+          "const": "partially"
         },
         {
-          "type": "string"
+          "const": "unknown"
         }
       ]
     },

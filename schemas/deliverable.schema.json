@@ -145,13 +145,13 @@
           "type": {
             "anyOf": [
               {
-                "type": "string"
+                "const": "md"
               },
               {
-                "type": "string"
+                "const": "docx"
               },
               {
-                "type": "string"
+                "const": "html"
               }
             ]
           }
@@ -268,13 +268,13 @@
               "jurisdiction_available": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "const": "yes"
                   },
                   {
-                    "type": "string"
+                    "const": "no"
                   },
                   {
-                    "type": "string"
+                    "const": "uncertain"
                   }
                 ]
               },
@@ -374,13 +374,13 @@
               "decision_type": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "const": "judgment"
                   },
                   {
-                    "type": "string"
+                    "const": "arbitral_award"
                   },
                   {
-                    "type": "string"
+                    "const": "settlement"
                   }
                 ]
               },
@@ -393,16 +393,16 @@
               "assessment": {
                 "anyOf": [
                   {
-                    "type": "string"
+                    "const": "likely"
                   },
                   {
-                    "type": "string"
+                    "const": "possible"
                   },
                   {
-                    "type": "string"
+                    "const": "unlikely"
                   },
                   {
-                    "type": "string"
+                    "const": "uncertain"
                   }
                 ]
               },
@@ -468,28 +468,28 @@
         "type": {
           "anyOf": [
             {
-              "type": "string"
+              "const": "legislation"
             },
             {
-              "type": "string"
+              "const": "case_law"
             },
             {
-              "type": "string"
+              "const": "regulation"
             },
             {
-              "type": "string"
+              "const": "guidance"
             },
             {
-              "type": "string"
+              "const": "treaty"
             },
             {
-              "type": "string"
+              "const": "gazette"
             },
             {
-              "type": "string"
+              "const": "commentary"
             },
             {
-              "type": "string"
+              "const": "secondary"
             }
           ]
         },
@@ -522,16 +522,16 @@
         "in_force": {
           "anyOf": [
             {
-              "type": "string"
+              "const": "yes"
             },
             {
-              "type": "string"
+              "const": "no"
             },
             {
-              "type": "string"
+              "const": "partially"
             },
             {
-              "type": "string"
+              "const": "unknown"
             }
           ]
         },
