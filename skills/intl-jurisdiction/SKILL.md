@@ -17,4 +17,4 @@ Call `skills_list()` and select the resolver by the qualified name advertised fo
 
 If any `missing_information` item has `blocking: true`, ask that question in the user's language and wait. Emit the routing summary and exactly one `json bcc-contract` block containing `JurisdictionResolution` only when no blocking questions remain.
 
-This direct path has no native schema enforcement or privacy hook. Use the empty M9.3 pack/source inventory and forecast tier C. Do not switch paths after an error; report the limitation instead.
+This direct path has no native schema enforcement or privacy hook. Use the empty pack/source inventory and forecast tier C. Do not switch paths after an error; report the limitation instead. This portable path is routing-only and does not include the native UC2 deliverable.

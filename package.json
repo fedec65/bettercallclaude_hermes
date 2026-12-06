@@ -14,9 +14,11 @@
     "sync:mcp": "node scripts/sync-mcp.mjs",
     "test": "node --test tests/scripts/*.test.mjs",
     "test:hermes": "python3 -m unittest discover -s tests/hermes -v",
+    "eval": "node scripts/evaluate.mjs",
     "check": "npm run lint && npm run validate && npm test && npm run test:hermes"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
     "markdownlint-cli2": "0.24.2",
     "yaml": "2.9.1"
   }

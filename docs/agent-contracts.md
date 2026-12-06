@@ -25,7 +25,7 @@ An agent returns human-readable prose for the user **and** exactly one machine b
 - If an agent cannot produce a valid contract, it returns an `AgentError` (§11) instead — never a partial or invented one.
 - Unknown fields are allowed but ignored; missing required fields are an error.
 
-Hermes delegation is the exception to the fenced representation: when `delegate_task` receives `output_schema`, its final response MUST be only the raw JSON object, without prose or a code fence. The native `bcc_delegate_contract` tool combines the requested schema with `AgentError`, forces `background: false` through Hermes's public Python delegation API, and resolves the active parent from the current turn. It accepts a result only when `schema_valid` is `true` and its contract identity is the requested one or `AgentError`. A schema-valid `AgentError` preserves its original code and recovery guidance. Otherwise the tool returns a new `AgentError` with code `contract_unfulfillable`; it never extracts a contract from an invalid summary. Direct, non-delegated agent responses continue to use exactly one `bcc-contract` block.
+Hermes delegation is the exception to the fenced representation: when `delegate_task` receives `output_schema`, its final response MUST be only the raw JSON object, without prose or a code fence. The native `bcc_delegate_contract` tool combines the requested schema with `AgentError`, forces `background: false` through Hermes's public Python delegation API, and resolves the active parent from the current turn. It accepts a result only when `schema_valid` is `true` and its contract identity is the requested one or `AgentError`; the non-envelope `SourceRecord` is accepted by schema identity without adding a fabricated `contract` field. A schema-valid `AgentError` preserves its original code and recovery guidance. Otherwise the tool returns a new `AgentError` with code `contract_unfulfillable`; it never extracts a contract from an invalid summary. Direct, non-delegated agent responses continue to use exactly one `bcc-contract` block.
 
 ### 0.2 Shared types
 
@@ -253,7 +253,7 @@ One per jurisdiction per issue.
   "contract": "JurisdictionFinding",
   "version": "0.1",
   "run_id": "string",
-  "agent": "civil-law-expert",
+  "agent": "string",
   "created_at": "date-time",
   "jurisdiction": "JurisdictionCode",
   "issue": "string",
@@ -288,7 +288,7 @@ Rules:
   "contract": "AdversarialAssessment",
   "version": "0.1",
   "run_id": "string",
-  "agent": "judicial-analyst",
+  "agent": "string",
   "created_at": "date-time",
   "position_tested": "string",
   "jurisdiction": "JurisdictionCode",
@@ -371,7 +371,7 @@ Rules:
   "contract": "Deliverable",
   "version": "0.1",
   "run_id": "string",
-  "agent": "intl-summarizer",
+  "agent": "string",
   "created_at": "date-time",
   "user_language": "LanguageCode",
   "summary": "string — 3 to 5 lines",

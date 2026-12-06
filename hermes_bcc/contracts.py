@@ -107,6 +107,8 @@ def parse_delegated_result(result, contract_name, run_id, agent):
         return agent_error(run_id, agent, "Delegated output was not a JSON object")
     if payload.get("contract") == "AgentError":
         return payload
+    if contract_name == "SourceRecord" and "contract" not in payload:
+        return payload
     if payload.get("contract") != contract_name:
         return agent_error(run_id, agent, f"Delegated output was not a {contract_name} contract")
     return payload

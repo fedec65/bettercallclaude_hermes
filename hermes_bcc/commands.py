@@ -14,11 +14,21 @@ def skill_invocation(command_name, raw_args):
         / command_name
         / "SKILL.md"
     )
-    return (
+    invocation = (
         f'[IMPORTANT: User invoked "{command_name}"; follow the loaded skill.]\n\n'
         f"{skill_md.read_text(encoding='utf-8')}\n\n"
         f"User input:\n{raw_args}"
     )
+    if command_name == "intl-legal" and raw_args.strip() == "--fixture uc2":
+        fixture = (
+            Path(__file__).resolve().parent.parent / "fixtures" / "uc2" / "pipeline.json"
+        )
+        invocation += (
+            "\n\n[User explicitly requested the bundled UC2 fixture. "
+            "Use only the following packaged fixture data.]\n\n"
+            f"{fixture.read_text(encoding='utf-8')}"
+        )
+    return invocation
 
 
 def register_commands(ctx):

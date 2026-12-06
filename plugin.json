@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bettercallclaude-international",
   "version": "0.1.0",
-  "description": "Direct, reduced intake and jurisdiction routing without native delegation, schema enforcement, privacy hooks, or live sources.",
+  "description": "Reduced routing-only intake without the native UC2 deliverable, delegation, schema enforcement, privacy hooks, or live sources.",
   "author": {
     "name": "BetterCallClaude Associazione"
   },

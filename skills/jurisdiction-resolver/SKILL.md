@@ -7,14 +7,14 @@ description: Use to map supplied matter facts to jurisdiction codes, procedural 
 
 ## Inputs and output
 
-Consume the complete `MatterIntake`, user language, and actual pack/MCP inventory supplied by the main-session orchestrator. Return `JurisdictionResolution`. You receive no ambient conversation and cannot ask the user questions.
+Consume the complete `MatterIntake`, user language, and actual fixture/pack/MCP inventory supplied by the main-session orchestrator. Return `JurisdictionResolution`. You receive no ambient conversation and cannot ask the user questions.
 
 ## Procedure
 
 1. Use only supplied facts and document metadata to identify jurisdictions. Assign ISO-compatible codes and roles supported by those facts. Do not invent seats, residences, places of performance, forum clauses, or other connecting factors.
 2. Record each connection in `connecting_factors` with its `F...` or `D...` reference. Use `other` only when the enumerated factors do not apply.
 3. Assign `legal_family` for routing only when known. If routing cannot be supported without assumptions, add a `missing_information` item instead of inventing facts.
-4. Set `pack.level` and `mcp_sources` exclusively from the supplied inventory. With no pack or sources, use `level: none`, `coverage_tier_expected: C`, and an empty source list. This is a forecast, not a verified final tier.
+4. Set `pack.level` and `mcp_sources` exclusively from the supplied inventory. With no pack or sources, use `level: none`, `coverage_tier_expected: C`, and an empty source list. Recorded primary fixtures may justify tier B while `mcp_sources` remains empty; never forecast A from legislation/treaties without case law. This is a forecast, not a verified final tier.
 5. Set `cross_border` when the matter connects more than one jurisdiction. Set `needs_conflict_analysis` to `true` whenever more than one jurisdiction has role `applicable_law_candidate` or `forum_candidate`.
 6. Add `missing_information` entries when clarification would materially change routing. Set `blocking: true` only when safe routing cannot proceed without the answer; the parent will ask the user.
 7. When called through `bcc_delegate_contract`, return only the raw JSON object required by Hermes `output_schema`: no prose, Markdown, or code fence. When used directly, give a short human summary followed by exactly one `json bcc-contract` block. Never claim legal research was performed.
