@@ -1,0 +1,129 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from hermes_bcc.delivery import delivery_guard, register_delivery_guard
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def valid_args():
+    fixture = json.loads(
+        (PROJECT_ROOT / "fixtures" / "uc2" / "pipeline.json").read_text(encoding="utf-8")
+    )
+    stages = {stage["id"]: stage["payload"] for stage in fixture["stages"]}
+    deliverable = copy.deepcopy(stages["deliverable"])
+    deliverable["conflict_of_laws"] = copy.deepcopy(stages["conflict"])
+    deliverable["sources"] = [
+        copy.deepcopy(stages[stage_id])
+        for stage_id in (
+            "source-ldip",
+            "source-rome-i",
+            "source-lugano-jurisdiction",
+            "source-lugano-enforcement",
+        )
+    ]
+    return {
+        "deliverable": deliverable,
+        "findings": [copy.deepcopy(stages["finding-ch"]), copy.deepcopy(stages["finding-fr"])],
+        "gatekeeper": copy.deepcopy(stages["gatekeeper"]),
+        "citation": copy.deepcopy(stages["citation"]),
+    }
+
+
+class DeliveryTests(unittest.TestCase):
+    def test_valid_uc2_delivery_preserves_gatekeeper_warnings(self):
+        result = json.loads(delivery_guard(valid_args()))
+
+        self.assertTrue(result["delivery_allowed"])
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["warnings"][0]["id"], "G1")
+        self.assertIn("message_for_user", result["warnings"][0])
+        self.assertIn("recommended_action", result["warnings"][0])
+
+    def test_blocking_gatekeeper_flag_wins_even_if_report_allows_delivery(self):
+        args = valid_args()
+        args["gatekeeper"]["flags"][0]["severity"] = "block"
+        args["gatekeeper"]["delivery_allowed"] = True
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("block" in error for error in result["errors"]))
+
+    def test_mismatch_or_unverified_citations_block_delivery(self):
+        for status in ("MISMATCH", "UNVERIFIED"):
+            with self.subTest(status=status):
+                args = valid_args()
+                args["citation"]["results"][0]["status"] = status
+                args["citation"]["delivery_allowed"] = True
+                result = json.loads(delivery_guard(args))
+                self.assertFalse(result["delivery_allowed"])
+
+    def test_citation_summary_must_match_results(self):
+        args = valid_args()
+        args["citation"]["summary"]["match"] = 3
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("summary" in error for error in result["errors"]))
+
+    def test_tier_c_claims_require_gatekeeper_coverage(self):
+        args = valid_args()
+        args["findings"][0]["coverage_tier"] = "C"
+        args["findings"][0]["tier_reason"] = "No case law supplied; test coverage downgrade."
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("C1" in error and "C4" not in error for error in result["errors"]))
+
+        for claim_id in ("C1", "C4"):
+            args["gatekeeper"]["flags"].append({
+                "id": f"G-{claim_id}",
+                "jurisdiction": "ch",
+                "claim_ref": claim_id,
+                "severity": "warn",
+                "reason": "tier_c_claim",
+                "message_for_user": "Consult local counsel.",
+                "recommended_action": "Review the tier C claim with local counsel.",
+            })
+        result = json.loads(delivery_guard(args))
+        self.assertTrue(result["delivery_allowed"])
+
+    def test_legal_family_principle_forces_tier_c(self):
+        args = valid_args()
+        args["findings"][0]["claims"][0]["basis"] = "legal_family_principle"
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("tier C" in error for error in result["errors"]))
+
+    def test_malformed_deliverable_fails_without_exception(self):
+        args = valid_args()
+        del args["deliverable"]["sources"]
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("schema" in error.lower() for error in result["errors"]))
+
+    def test_delivery_guard_tool_registration_uses_handler(self):
+        class Context:
+            def register_tool(self, name, toolset, schema, handler, **kwargs):
+                self.name = name
+                self.handler = handler
+                self.schema = schema
+
+        context = Context()
+        register_delivery_guard(context)
+        self.assertEqual(context.name, "bcc_delivery_guard")
+        self.assertEqual(
+            context.schema["parameters"]["required"],
+            ["deliverable", "findings", "gatekeeper", "citation"],
+        )
+        result = json.loads(context.handler(valid_args()))
+        self.assertTrue(result["delivery_allowed"])
+
+
+if __name__ == "__main__":
+    unittest.main()
