@@ -5,3 +5,5 @@ author: BetterCallClaude Associazione
 requires_hermes: ">=0.21.6"
 provides_tools:
   - bcc_delegate_contract
+provides_hooks:
+  - pre_tool_call
