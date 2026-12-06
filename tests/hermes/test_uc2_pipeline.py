@@ -159,6 +159,9 @@ class Uc2PipelineTests(unittest.TestCase):
         self.assertIn("message_for_user", source)
         self.assertIn("recommended_action", source)
         self.assertIn("alongside the unchanged reviewed memo", source)
+        self.assertIn("bcc_delivery_guard", source)
+        self.assertIn("returned delivery_allowed is true", source)
+        self.assertIn("returned errors", source)
         self.assertNotIn("before the later M9.4", source)
 
     def test_portable_entries_remain_routing_only(self):
