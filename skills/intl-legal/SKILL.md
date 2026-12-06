@@ -1,8 +1,8 @@
 ---
 name: intl-legal
-description: Installation-check entry point for the future international legal workflow. Do NOT use for legal research or advice before M9.3 orchestration is implemented.
+description: Use for international legal-request intake and jurisdiction routing through the main-session orchestrator. Do NOT use for legal research, legal conclusions, or final deliverables before M9.4–M9.6.
 ---
 
-# International legal workflow
+# International legal intake
 
-This package is an M9.2 installation scaffold. Do not analyze the user's legal question, retrieve sources, or produce a legal deliverable. State that orchestration is not available and stop.
+Load `skill_view("bettercallclaude-international:intl-orchestrator")` and follow that skill with the user's request. Use `bcc_delegate_contract` for the resolver step. Present only the intake/routing result and the explicit M9.4 research boundary; do not state law or imply that sources were retrieved.

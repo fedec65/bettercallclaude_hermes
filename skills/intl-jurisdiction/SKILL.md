@@ -1,8 +1,8 @@
 ---
 name: intl-jurisdiction
-description: Installation-check entry point for future jurisdiction routing. Do NOT use to resolve jurisdictions or assess coverage before M9.3 orchestration is implemented.
+description: Use for matter-to-jurisdiction routing, connecting factors, and expected coverage tiers. Do NOT use for legal conclusions, live source retrieval, or final verified coverage ratings.
 ---
 
 # Jurisdiction routing
 
-This package is an M9.2 installation scaffold. Do not identify jurisdictions, assign coverage tiers, or produce legal analysis. State that orchestration is not available and stop.
+Load `skill_view("bettercallclaude-international:intl-orchestrator")` and follow only its intake and jurisdiction-routing steps. Use `bcc_delegate_contract` with `contract: JurisdictionResolution`. Ask blocking clarifications in the main session and stop after the routing result.

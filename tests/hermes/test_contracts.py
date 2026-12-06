@@ -157,6 +157,19 @@ class ContractSchemaTests(unittest.TestCase):
             ["contract", "goal", "context", "run_id", "agent"],
         )
 
+    def test_role_skill_contract_examples_validate(self):
+        examples = {
+            "intl-orchestrator": "MatterIntake",
+            "jurisdiction-resolver": "JurisdictionResolution",
+        }
+        for skill_name, contract_name in examples.items():
+            with self.subTest(skill=skill_name):
+                source = (
+                    PROJECT_ROOT / "skills" / skill_name / "SKILL.md"
+                ).read_text(encoding="utf-8")
+                payload = parse_contract_text(source)
+                self.assertEqual(payload["contract"], contract_name)
+
     def test_native_tool_returns_agent_error_for_invalid_delegate_response(self):
         context = DelegationContext(json.dumps({
             "results": [{"schema_valid": False, "summary": '{"contract":"JurisdictionResolution"}'}],
