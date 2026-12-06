@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { access, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+import { packageRelease, verifySha256Sums } from '../../scripts/package.mjs';
+
+const projectRoot = fileURLToPath(new URL('../..', import.meta.url));
+
+async function copyProject(t) {
+  const directory = await mkdtemp(join(tmpdir(), 'bcc-package-copy-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const root = join(directory, 'project');
+  await cp(projectRoot, root, {
+    recursive: true,
+    filter: (source) => !source.split(sep).includes('node_modules')
+      && !source.split(sep).includes('.git')
+      && !source.split(sep).includes('dist'),
+  });
+  return root;
+}
+
+test('release packaging is reproducible and checksums verify', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'bcc-package-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const first = await packageRelease({ rootDir: projectRoot, outputDir: join(directory, 'one') });
+  const second = await packageRelease({ rootDir: projectRoot, outputDir: join(directory, 'two') });
+  const names = (await readdir(first.releaseDir)).sort();
+  assert.deepEqual(names, [
+    'SHA256SUMS',
+    'bettercallclaude-international-agent-plugins-v1-0.1.0.tar.gz',
+    'bettercallclaude-international-hermes-native-0.1.0.tar.gz',
+    'evaluation-report.json',
+    'release-manifest.json',
+  ]);
+  for (const name of names) {
+    assert.deepEqual(
+      await readFile(join(first.releaseDir, name)),
+      await readFile(join(second.releaseDir, name)),
+      name,
+    );
+  }
+  await verifySha256Sums(first.releaseDir);
+  assert.equal(first.report.technical_status, 'pass');
+});
+
+test('checksum verification detects tampering', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'bcc-package-tamper-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const { releaseDir } = await packageRelease({ rootDir: projectRoot, outputDir: directory });
+  await writeFile(join(releaseDir, 'evaluation-report.json'), '{}\n');
+  await assert.rejects(verifySha256Sums(releaseDir), /checksum mismatch/i);
+});
+
+test('failed packaging leaves no release directory', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'bcc-package-fail-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await assert.rejects(
+    packageRelease({ rootDir: join(directory, 'missing'), outputDir: join(directory, 'dist') }),
+  );
+  await assert.rejects(access(join(directory, 'dist', 'release')));
+});
+
+test('packaging rejects unreviewed legal content', async (t) => {
+  const root = await copyProject(t);
+  const pack = join(root, 'packs', 'de', 'SKILL.md');
+  await writeFile(pack, `${await readFile(pack, 'utf8')}\n<!-- UNREVIEWED -->\n`);
+  await assert.rejects(
+    packageRelease({ rootDir: root, outputDir: join(root, 'dist') }),
+    /UNREVIEWED/,
+  );
+});
+
+test('packaging rejects a plugin manifest that does not match the package version', async (t) => {
+  const root = await copyProject(t);
+  const manifest = join(root, 'plugin.yaml');
+  await writeFile(
+    manifest,
+    (await readFile(manifest, 'utf8')).replace('version: 0.1.0', 'version: 0.1.1'),
+  );
+  await assert.rejects(
+    packageRelease({ rootDir: root, outputDir: join(root, 'dist') }),
+    /version/,
+  );
+});
+
+test('a failed packaging run removes a previously published candidate', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'bcc-package-stale-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const outputDir = join(directory, 'dist');
+  await packageRelease({ rootDir: projectRoot, outputDir });
+  await access(join(outputDir, 'release'));
+  await assert.rejects(
+    packageRelease({ rootDir: join(directory, 'missing'), outputDir }),
+  );
+  await assert.rejects(access(join(outputDir, 'release')));
+});
+
+test('the release invalidation script removes a publishable directory', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'bcc-package-invalidate-'));
+  const target = join(directory, 'release');
+  await mkdir(target, { recursive: true });
+  await writeFile(join(target, 'SHA256SUMS'), 'stale\n');
+  const result = spawnSync(
+    process.execPath,
+    [join(projectRoot, 'scripts', 'invalidate-release.mjs'), target],
+    { encoding: 'utf8' },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  await assert.rejects(access(target));
+  await rm(directory, { recursive: true, force: true });
+});
