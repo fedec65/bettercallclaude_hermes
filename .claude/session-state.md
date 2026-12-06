@@ -51,6 +51,10 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Devin PR #4 found missing claim/source coverage, memo/finding tier mismatch, name-only Ollama exemption, and malformed jurisdiction maps. Fixes require every sourced pair, matching tiers, explicit `local_ollama: true` without remote endpoints, and mapping validation. 49 Python tests pass; fresh Devin review required before merge.
 - Pushed M9.5 fixes as `281d56e`, replied to all four threads, and requested re-review. Runtime probe confirms explicit local Ollama exemption and remote blocking. Merge awaits Devin.
 - Devin resolved those four and identified claim-renumbering risk in citation handoff. The orchestrator now passes exact memo, actual findings, and excerpts; citation skill preserves existing claim IDs regardless of memo order. 50 Python tests and all Node/eval checks pass. New review required before merge.
+- Pushed claim-ID fix as `68d6ead`, replied to the Devin thread, and requested re-review. Merge awaits that result.
+- Devin resolved every PR #4 thread. M9.5 merged into remote `main` as `7347aeb` at 2026-12-06T20:11:29Z. Local `main` is synchronized; `dev` remains checked out. Next milestone: M9.6 international MVP expansion on Hermes.
+- M9.6 started on `dev`; plan: `docs/superpowers/plans/2026-12-06-m9-6-mvp-expansion.md`. Native sources use existing national HTTP endpoints only; portable MCP stays empty. New pack/golden content starts `UNREVIEWED`/`pending_jurist` and blocks release/merge until user-reported jurist approval.
+- M9.6 software complete in commits `11f365d`, `fc750b4`, `a1201f2`, and `a7eac47`. Verification: 17 Node tests, 56 Python tests, UC2 approved and MVP catalog pending_jurist evals, generated coverage, native/portable Hermes checks, and native registration probe with 37 skills/8 commands/2 tools/1 hook. Release validation rejects unreviewed packs. No live calls.
 
 ## Next Steps
 

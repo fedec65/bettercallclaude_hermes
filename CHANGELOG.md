@@ -15,6 +15,8 @@
 - Add the native UC2 fixture pipeline with seven role skills, official LDIP/Rome I/Lugano records, gated Deliverable output, and `npm run eval -- --case uc2`; jurist approval was reported by the maintainer on 2026-12-06.
 - Add native fail-closed `pre_tool_call` privacy routing with strict/balanced/cloud modes, local Ollama exemption, and jurisdiction overrides.
 - Add `bcc_delivery_guard` for schema-validated memos, consistent delivery gates, tier C warning coverage, and visible local-counsel guidance.
+- Expand the native MVP with ten additional roles, six commands, ten country packs, legal-family routing, and generated coverage metadata.
+- Configure eighteen existing CH/IT/ES HTTP sources for native use while keeping portable MCP empty; unreviewed pack and catalog content fails release validation pending jurist approval.
 
 ### Fixed
 

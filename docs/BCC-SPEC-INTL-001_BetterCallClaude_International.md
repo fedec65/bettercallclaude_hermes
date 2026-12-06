@@ -324,6 +324,10 @@ bettercallclaude-international/
 - Coverage matrix pubblica su bettercallclaude.ch
 - Moduli di formazione su learn.bettercallclaude.ch
 
+### Stato M9.6
+
+Il catalogo Hermes nativo include dieci ruoli esperti/riusati aggiuntivi, sei comandi, dieci country pack e diciotto endpoint HTTP nazionali CH/IT/ES già esistenti. Non vengono usati SSE o server Ollama non packaged. Il portatile resta routing-only e senza MCP. `npm run coverage` genera la matrix; `BCC_RELEASE=1 npm run validate` rifiuta i contenuti `UNREVIEWED`. I nuovi pack e `tests/golden/mvp-catalog.yaml` restano `pending_jurist` finché l'utente non riporta approvazione giuridica. Nessun deploy o health call live è incluso.
+
 ## 15. Metriche di successo
 
 | Metrica | Obiettivo MVP |

@@ -132,7 +132,7 @@ claude plugin validate .         # Claude plugin validation, if the CLI is avail
 claude --plugin-dir .            # load the plugin locally in Claude Code for manual testing
 ```
 
-`npm run eval -- --case uc2` runs the offline UC2 golden fixture and reports its `review_status`. Deliverable validation uses the declared Ajv 2020-12 dev dependency and does not require Python. `npm run coverage` will be added with country packs and is not available yet.
+`npm run eval -- --case uc2` runs the offline UC2 golden fixture and reports its `review_status`. Deliverable validation uses the declared Ajv 2020-12 dev dependency and does not require Python. `npm run coverage` regenerates `docs/coverage-matrix.md` from pack metadata. Normal validation permits explicitly marked unreviewed packs; `BCC_RELEASE=1 npm run validate` rejects them. M9.6 adds ten expert/reused roles, six commands, ten packs, and eighteen existing CH/IT/ES HTTP sources. Native sources are privacy-guarded; portable MCP is always empty and its root-skill catalog remains routing-only.
 
 Run `npm run check` before declaring any task done. For Hermes changes, also run:
 
