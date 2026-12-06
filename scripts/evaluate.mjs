@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
@@ -69,9 +69,10 @@ async function evaluatePipeline(caseId, golden, rootDir) {
     Object.fromEntries(deliverable.jurisdiction_table.map((row) => [row.code, row.coverage_tier])),
     expected.coverage,
   );
-  const conflictIsEligible = Array.isArray(expected.conflict_results);
+  const conflictIsEligible = Object.hasOwn(expected, 'conflict_results');
   const actualConflictResults = [...new Set(conflict.applicable_law.map((item) => item.result))].sort();
   if (conflictIsEligible) {
+    assert.ok(Array.isArray(expected.conflict_results), 'expected.conflict_results must be an array');
     assert.deepEqual(actualConflictResults, [...expected.conflict_results].sort());
   }
   assert.equal(gatekeeper.delivery_allowed, expected.gatekeeper_delivery_allowed);
@@ -170,13 +171,35 @@ export async function evaluateAll({ rootDir = projectRoot } = {}) {
   return createEvaluationReport(cases);
 }
 
+export async function writeAggregateEvaluation({
+  rootDir = projectRoot,
+  outputPath = join(rootDir, 'dist', 'evaluation-report.json'),
+} = {}) {
+  await rm(outputPath, { force: true });
+  try {
+    const report = await evaluateAll({ rootDir });
+    await mkdir(dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, `${JSON.stringify(report, null, 2)}\n`);
+    return report;
+  } catch (error) {
+    const failed = {
+      schema_version: 1,
+      technical_status: 'fail',
+      mvp_success_status: 'not_established',
+      error: error.message,
+      metrics: {},
+      cases: [],
+    };
+    await mkdir(dirname(outputPath), { recursive: true });
+    await writeFile(outputPath, `${JSON.stringify(failed, null, 2)}\n`);
+    throw error;
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 0) {
-    const report = await evaluateAll();
-    const output = join(projectRoot, 'dist', 'evaluation-report.json');
-    await mkdir(join(projectRoot, 'dist'), { recursive: true });
-    await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
+    const report = await writeAggregateEvaluation();
     for (const [name, metric] of Object.entries(report.metrics)) {
       const value = metric.value === null ? 'not_measured' : String(metric.value);
       console.log(`${name}: ${value} (${metric.status})`);

@@ -18,7 +18,7 @@
     "coverage": "node scripts/coverage.mjs",
     "check": "npm run lint && npm run validate && npm test && npm run test:hermes",
     "package": "node scripts/package.mjs",
-    "release:check": "npm run check && BCC_RELEASE=1 npm run validate && npm run package"
+    "release:check": "node scripts/invalidate-release.mjs && npm run check && BCC_RELEASE=1 npm run validate && npm run package"
   },
   "devDependencies": {
     "ajv": "8.20.0",

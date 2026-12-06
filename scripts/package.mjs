@@ -2,9 +2,12 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse as parseYaml } from 'yaml';
 
 import { buildPackages } from './build.mjs';
 import { evaluateAll } from './evaluate.mjs';
+import { validateManifests } from './lib/manifests.mjs';
+import { validatePacks } from './lib/packs.mjs';
 import { createDeterministicTarGz } from './lib/tar.mjs';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -21,13 +24,39 @@ export async function verifySha256Sums(directory) {
   }
 }
 
+async function assertReleaseValidation(rootDir) {
+  const errors = [
+    ...await validateManifests(rootDir),
+    ...await validatePacks(rootDir, { release: true }),
+  ];
+  if (errors.length > 0) {
+    throw new Error(`Release validation failed:\n${errors.join('\n')}`);
+  }
+}
+
+async function assertManifestMetadata(rootDir, { name, version }) {
+  const native = parseYaml(await readFile(join(rootDir, 'plugin.yaml'), 'utf8'));
+  const portable = JSON.parse(await readFile(join(rootDir, 'plugin.json'), 'utf8'));
+  for (const [kind, manifest] of [['plugin.yaml', native], ['plugin.json', portable]]) {
+    if (manifest.name !== name) {
+      throw new Error(`${kind}: name '${manifest.name}' does not match package name '${name}'`);
+    }
+    if (manifest.version !== version) {
+      throw new Error(`${kind}: version '${manifest.version}' does not match package version '${version}'`);
+    }
+  }
+}
+
 export async function packageRelease({ rootDir = projectRoot, outputDir = join(rootDir, 'dist') } = {}) {
-  const { native, portable } = await buildPackages({ rootDir, outputDir });
   const releaseDir = join(outputDir, 'release');
   const stagingDir = join(outputDir, `.release-${process.pid}`);
   await rm(releaseDir, { recursive: true, force: true });
   await rm(stagingDir, { recursive: true, force: true });
   try {
+    const { native, portable } = await buildPackages({ rootDir, outputDir });
+    await assertReleaseValidation(rootDir);
+    const { name, version } = JSON.parse(await readFile(join(rootDir, 'package.json'), 'utf8'));
+    await assertManifestMetadata(rootDir, { name, version });
     const report = await evaluateAll({ rootDir });
     if (report.technical_status !== 'pass') {
       throw new Error('Technical evaluation thresholds failed');
@@ -35,7 +64,6 @@ export async function packageRelease({ rootDir = projectRoot, outputDir = join(r
     if (report.cases.some((item) => item.review_status !== 'approved')) {
       throw new Error('Every golden must be approved for release packaging');
     }
-    const { name, version } = JSON.parse(await readFile(join(rootDir, 'package.json'), 'utf8'));
     await mkdir(stagingDir, { recursive: true });
     const artifacts = [
       { kind: 'hermes-native', source: native },
