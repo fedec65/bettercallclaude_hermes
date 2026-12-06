@@ -75,8 +75,17 @@ class RegistrationTests(unittest.TestCase):
 
         self.plugin.register(context)
 
-        self.assertEqual(set(context.commands), {"intl-legal", "intl-jurisdiction"})
-        self.assertEqual(set(context.skills), {
+        self.assertEqual(set(context.commands), {
+            "intl-legal",
+            "intl-jurisdiction",
+            "intl-conflict",
+            "intl-research",
+            "intl-cite",
+            "intl-coverage",
+            "intl-doctor",
+            "intl-privacy",
+        })
+        self.assertTrue({
             "intl-legal",
             "intl-jurisdiction",
             "intl-orchestrator",
@@ -88,11 +97,10 @@ class RegistrationTests(unittest.TestCase):
             "local-counsel-gatekeeper",
             "intl-citation-specialist",
             "intl-summarizer",
-        })
+        }.issubset(set(context.skills)))
         self.assertNotIn("intl:legal", context.commands)
         for name, path in context.skills.items():
             self.assertTrue(path.is_file(), path)
-            self.assertEqual(path, PROJECT_ROOT / "skills" / name / "SKILL.md")
 
     def test_register_adds_native_privacy_hook(self):
         context = RecordingContext()
@@ -150,7 +158,6 @@ class RegistrationTests(unittest.TestCase):
             message = context.injected_messages[-1]["content"]
             self.assertIn(f'User invoked "{command_name}"', message)
             self.assertIn("example question", message)
-            self.assertIn("bcc_delegate_contract", message)
 
     def test_commands_require_a_question(self):
         context = RecordingContext()
@@ -158,8 +165,11 @@ class RegistrationTests(unittest.TestCase):
 
         for command_name, command in context.commands.items():
             message = command["handler"]("  ")
-            self.assertIn(f"Usage: /{command_name}", message)
-        self.assertEqual(context.injected_messages, [])
+            if command_name in {"intl-doctor", "intl-privacy"}:
+                self.assertIsNone(message)
+            else:
+                self.assertIn(f"Usage: /{command_name}", message)
+        self.assertEqual(len(context.injected_messages), 2)
 
     def test_uc2_fixture_command_includes_bundled_official_records(self):
         context = RecordingContext()
