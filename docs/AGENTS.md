@@ -73,7 +73,7 @@ Build native Hermes and Agent Plugins v1 as **separate distribution artifacts** 
 
 `npm run build` recreates `dist/hermes-native/` and `dist/agent-plugins-v1/`. Run Hermes doctor and validation against these generated directories, never against the repository root.
 
-M9.3 registers `intl-legal`, `intl-jurisdiction`, `intl-orchestrator`, and `jurisdiction-resolver`. Native CLI commands inject the shared command skill into the main conversation through `ctx.inject_message`; hosts that reject injection receive an explicit `skill_view` fallback. The current workflows stop after intake and jurisdiction routing. They do not perform legal research or produce a final legal deliverable.
+M9.3 registers `intl-legal`, `intl-jurisdiction`, `intl-orchestrator`, and `jurisdiction-resolver`. Native CLI commands inject the shared command skill into the main conversation through `ctx.inject_message`; hosts that reject injection receive an explicit `skill_view` fallback. M9.4 adds `intl-legal-researcher`, `conflict-of-laws-agent`, `civil-law-expert`, `adversary`, `local-counsel-gatekeeper`, `intl-citation-specialist`, and `intl-summarizer` for the native fixture-only UC2 workflow. Live sources remain disabled and the portable package remains routing-only.
 
 ## 3. Repository map
 
@@ -131,7 +131,7 @@ claude plugin validate .         # Claude plugin validation, if the CLI is avail
 claude --plugin-dir .            # load the plugin locally in Claude Code for manual testing
 ```
 
-`npm run coverage` and `npm run eval -- --case <id>` will be added with country packs and the golden-set harness; they are not available yet.
+`npm run eval -- --case uc2` runs the offline UC2 golden fixture and reports its `pending_jurist` status. `npm run coverage` will be added with country packs and is not available yet.
 
 Run `npm run check` before declaring any task done. For Hermes changes, also run:
 

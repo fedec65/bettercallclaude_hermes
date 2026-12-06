@@ -99,6 +99,10 @@ flowchart TD
 
 In M9.3 il tool nativo `bcc_delegate_contract` carica gli schemi generati in `schemas/`, risolve il parent attivo e invoca l'API Python pubblica `delegate_task` in modo sincrono con `output_schema`. Lo schema ammette il risultato richiesto oppure `AgentError`, preservando codice e recupero originali. La risposta delegata contiene solo JSON grezzo; gli output diretti non delegati mantengono il blocco `bcc-contract`. Le skill `intl-orchestrator` e `jurisdiction-resolver` coprono intake e routing, con tier atteso C quando non esistono pack o fonti. Il pacchetto Agent Plugins v1 omette l'orchestratore nativo e usa un percorso diretto ridotto, senza delega o enforcement schema. Il resolver viene selezionato tramite il qualified name pubblicato da `skills_list()` per lo stesso pacchetto; le domande bloccanti vengono poste nella sessione corrente prima di emettere il contratto. Ricerca legale, verifica delle citazioni e deliverable finale restano fuori da M9.3.
 
+### 4.4 Vertical slice UC2 su fixture
+
+M9.4 esegue il flusso UC2 nativo da intake a Deliverable usando esclusivamente fixture registrate da [Fedlex LDIP](https://www.fedlex.admin.ch/eli/cc/1988/1776_1776_1776/it), [Roma I su EUR-Lex](https://eur-lex.europa.eu/eli/reg/2008/593/oj/eng) e [Lugano su EUR-Lex](https://eur-lex.europa.eu/eli/convention/2007/712/oj). Il fixture si trova in `tests/fixtures/uc2/pipeline.json`; `npm run eval -- --case uc2` verifica contratti, tier e gate. La copertura è B perché mancano giurisprudenza e pack procedurali completi. Il golden `tests/golden/uc2.yaml` resta `pending_jurist`: il merge del risultato legale richiede review umana oltre a quella software. Il pacchetto portatile resta routing-only.
+
 ## 5. Agenti
 
 | Agente | Tipo | Input | Output | Note |
