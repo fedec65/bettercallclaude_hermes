@@ -8,5 +8,3 @@ This file records configured endpoints or official source indexes only; it does 
 - <https://mcp.bettercallclaude.ch/bge-search/mcp>
 - <https://mcp.bettercallclaude.ch/entscheidsuche/mcp>
 - <https://mcp.bettercallclaude.ch/onlinekommentar/mcp>
-
-<!-- UNREVIEWED -->

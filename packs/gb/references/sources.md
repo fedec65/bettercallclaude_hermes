@@ -6,5 +6,3 @@ This file records configured endpoints or official source indexes only; it does 
 
 - <https://www.legislation.gov.uk/>
 - <https://caselaw.nationalarchives.gov.uk/>
-
-<!-- UNREVIEWED -->

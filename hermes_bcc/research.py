@@ -1,0 +1,103 @@
+import json
+import re
+from pathlib import Path
+
+from .contracts import agent_error
+from .privacy import privacy_decision
+
+
+FORBIDDEN_FIELDS = {
+    "client",
+    "client_name",
+    "party",
+    "parties",
+    "facts",
+    "documents",
+    "document",
+    "case_number",
+    "address",
+    "names",
+    "name",
+    "memo",
+    "content",
+    "text",
+}
+
+
+def contains_forbidden_field(value):
+    if isinstance(value, dict):
+        return any(
+            key.lower() in FORBIDDEN_FIELDS or contains_forbidden_field(child)
+            for key, child in value.items()
+        )
+    if isinstance(value, list):
+        return any(contains_forbidden_field(child) for child in value)
+    return False
+
+
+def privacy_error(run_id, message):
+    return agent_error(run_id, "intl-legal-researcher", message, code="privacy_blocked")
+
+
+def research_query(ctx, args):
+    run_id = args["run_id"]
+    source = args["source"]
+    tool = args["tool"]
+    arguments = args["arguments"]
+    review = args.get("privacy_review")
+    if not isinstance(review, dict) or review.get("confirmed_no_client_data") is not True:
+        return json.dumps(privacy_error(run_id, "Privacy review must explicitly confirm no client data."))
+    if review.get("status") not in {"public", "anonymized"}:
+        return json.dumps(privacy_error(run_id, "Privacy review status must be public or anonymized."))
+    if review["status"] == "anonymized" and review.get("identifiers_removed") is not True:
+        return json.dumps(privacy_error(run_id, "Anonymized research requires identifiers_removed: true."))
+    if not isinstance(arguments, dict) or contains_forbidden_field(arguments):
+        return json.dumps(privacy_error(run_id, "Client, fact, document, and free-text content fields are not allowed."))
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", tool):
+        return json.dumps(privacy_error(run_id, "Invalid MCP tool name."))
+
+    package_root = Path(__file__).resolve().parent.parent
+    configured = json.loads((package_root / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+    if source not in configured or configured[source].get("type") != "http":
+        return json.dumps(agent_error(
+            run_id,
+            "intl-legal-researcher",
+            f"Native source '{source}' is not configured.",
+            code="source_unavailable",
+        ))
+
+    decision = privacy_decision(
+        f"mcp__{source}__{tool}",
+        arguments,
+        ctx.get_config("privacy_mode", "balanced"),
+        ctx.get_config("jurisdiction_modes", {}),
+    )
+    if decision is not None:
+        return json.dumps(privacy_error(run_id, decision["message"]))
+    result = ctx.call_mcp(source, tool, arguments)
+    return json.dumps({"success": True, "result": result}, ensure_ascii=False)
+
+
+def register_research_tool(ctx):
+    ctx.register_tool(
+        "bcc_research_query",
+        toolset="bettercallclaude-international",
+        schema={
+            "name": "bcc_research_query",
+            "description": "Query a configured native legal source only with privacy-reviewed legal concepts.",
+            "parameters": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "source": {"type": "string"},
+                    "tool": {"type": "string"},
+                    "arguments": {"type": "object"},
+                    "privacy_review": {"type": "object"},
+                    "run_id": {"type": "string"},
+                },
+                "required": ["source", "tool", "arguments", "privacy_review", "run_id"],
+            },
+        },
+        handler=lambda args: research_query(ctx, args),
+        description="Privacy-checked native MCP research without client data.",
+    )

@@ -1,7 +1,11 @@
 id: mvp-catalog
 kind: catalog
 description: Native international MVP role, pack, command, and source catalog with reduced portable output.
-review_status: pending_jurist
+review_status: approved
+approval:
+  approved_by: user-maintainer
+  approved_at: 2026-12-06
+  note: The user confirmed they are a jurist and approved the M9.6 pack/catalog content.
 expected:
   native_skills:
     - adversary
@@ -31,7 +35,7 @@ expected:
     - local-counsel-gatekeeper
     - mixed-systems-expert
     - public-intl-arbitration-expert
-  native_packs: [ch, it, es, de, fr, uk, us, us-de, us-ny, us-ca]
+  native_packs: [ch, it, es, de, fr, gb, us, us-de, us-ny, us-ca]
   native_mcp:
     - fedlex-sparql
     - bge-search

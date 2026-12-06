@@ -142,7 +142,11 @@ class RegistrationTests(unittest.TestCase):
         context = RecordingContext()
         self.plugin.register(context)
 
-        self.assertEqual(set(context.tools), {"bcc_delegate_contract", "bcc_delivery_guard"})
+        self.assertEqual(set(context.tools), {
+            "bcc_delegate_contract",
+            "bcc_delivery_guard",
+            "bcc_research_query",
+        })
         self.assertEqual(
             context.tools["bcc_delegate_contract"]["toolset"],
             "bettercallclaude-international",

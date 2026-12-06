@@ -54,6 +54,26 @@ DISCRIMINATOR_PATH = re.compile(
     re.IGNORECASE,
 )
 NETWORK_COMMAND = re.compile(r"\b(curl|wget|ssh|scp|sftp|ftp|nc|ncat)\b", re.IGNORECASE)
+NATIVE_LEGAL_SERVERS = {
+    "fedlex-sparql",
+    "bge-search",
+    "entscheidsuche",
+    "onlinekommentar",
+    "tas-jurisprudence",
+    "legal-citations",
+    "normattiva",
+    "cassazione",
+    "corte-costituzionale",
+    "giustizia-amministrativa",
+    "eur-lex-ita",
+    "legal-citations-ita",
+    "citation-verify-ita",
+    "boe-legislacion",
+    "cendoj-jurisprudencia",
+    "tribunal-constitucional",
+    "eu-law-esp",
+    "legal-citations-esp",
+}
 
 
 def is_ollama_tool(tool_name):
@@ -143,10 +163,22 @@ def privacy_decision(tool_name, args, mode, jurisdiction_modes=None, allow_ollam
         return {"action": "block", "message": f"Privacy check failed closed: {error}"}
 
 
+def is_native_legal_call(tool_name):
+    return any(
+        tool_name.startswith(f"mcp__{server}__") or f"__{server}__" in tool_name
+        for server in NATIVE_LEGAL_SERVERS
+    )
+
+
 def register_privacy_hook(ctx):
     def callback(tool_name, args, **kwargs):
         if not is_external_call(tool_name, args):
             return None
+        if is_native_legal_call(tool_name):
+            return {
+                "action": "block",
+                "message": "Direct native legal MCP calls are disabled; use bcc_research_query with a privacy review.",
+            }
         try:
             mode = ctx.get_config("privacy_mode", "balanced")
             jurisdiction_modes = ctx.get_config("jurisdiction_modes", {})

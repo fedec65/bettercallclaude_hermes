@@ -41,7 +41,7 @@ test('MVP catalog golden checks native and portable capabilities', () => {
   );
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /MVP-CATALOG.*PASS/);
-  assert.match(result.stdout, /pending_jurist/);
+  assert.match(result.stdout, /approved/);
 });
 
 test('golden harness rejects an unknown case', () => {

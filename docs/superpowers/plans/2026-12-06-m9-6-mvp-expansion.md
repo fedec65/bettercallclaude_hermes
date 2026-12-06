@@ -15,10 +15,10 @@
 - No SSE. Do not copy the unpackaged national Ollama stdio entry.
 - Native `.mcp.json` may contain existing HTTP endpoints; portable `mcp.json` always contains an empty `mcpServers` object.
 - No invented legal facts, citations, court names, URLs, country-specific privilege rules, or minimum privacy modes.
-- Every pack factual statement needs source URL and `verified: 2026-12-06`. New legal content starts `UNREVIEWED` and `reviewed_by: null`; `BCC_RELEASE=1 npm run validate` must reject it.
+- Every pack factual statement needs source URL and `verified: 2026-12-06`. New legal content began `UNREVIEWED` with `reviewed_by: null`; after the user confirmed jurist approval, markers were removed and `user-maintainer` was recorded. `BCC_RELEASE=1 npm run validate` rejects any remaining unapproved content.
 - Portable catalog contains only `intl-legal`, `intl-jurisdiction`, and `jurisdiction-resolver`.
-- Existing UC2 golden remains approved and unchanged. The new technical `mvp-catalog.yaml` golden starts `pending_jurist` and blocks merge until the user reports jurist approval.
-- Privacy hook and delivery guard remain enabled for native workflows.
+- Existing UC2 golden remains approved and unchanged. The new `mvp-catalog.yaml` golden began `pending_jurist` and is now approved by the user-maintainer on 2026-12-06.
+- Privacy hook and delivery guard remain enabled for native workflows. Native live retrieval uses only `bcc_research_query` with explicit privacy review; direct legal MCP calls are blocked.
 
 ---
 

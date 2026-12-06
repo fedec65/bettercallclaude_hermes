@@ -8,5 +8,3 @@ This file records configured endpoints or official source indexes only; it does 
 - <https://mcp-italia.bettercallclaude.ch/cassazione/mcp>
 - <https://mcp-italia.bettercallclaude.ch/corte-costituzionale/mcp>
 - <https://mcp-italia.bettercallclaude.ch/giustizia-amministrativa/mcp>
-
-<!-- UNREVIEWED -->

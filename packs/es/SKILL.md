@@ -12,10 +12,9 @@ metadata:
     mcp_sources: [boe-legislacion, cendoj-jurisprudencia, tribunal-constitucional]
     lawstronaut_portals: []
     privilege_profile: null
-    reviewed_by: null
+    reviewed_by: user-maintainer
     verified: 2026-12-06
 ---
-<!-- UNREVIEWED -->
 
 # Spain source pack
 

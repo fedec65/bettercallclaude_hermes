@@ -16,7 +16,7 @@ Return `JurisdictionFinding` as raw JSON when delegated and one `bcc-contract` b
   "run_id": "2026-12-06-common-law-example",
   "agent": "common-law-expert",
   "created_at": "2026-12-06T18:56:07Z",
-  "jurisdiction": "uk",
+  "jurisdiction": "gb",
   "issue": "No issue or primary authority supplied",
   "coverage_tier": "C",
   "tier_reason": "No primary source was retrieved.",

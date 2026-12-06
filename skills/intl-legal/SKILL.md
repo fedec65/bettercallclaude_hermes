@@ -7,7 +7,7 @@ description: Use for international legal-request intake and jurisdiction routing
 
 ## Native Hermes package
 
-Load `skill_view("bettercallclaude-international:intl-orchestrator")` and follow that skill with the user's request. Use `bcc_delegate_contract` for every delegated stage. For the explicitly supplied UC2 fixture, follow the complete gated M9.4 sequence through the fixture-based Deliverable. If the bridge returns `AgentError`, preserve its recovery guidance. Do not switch paths when the native bridge fails.
+Load `skill_view("bettercallclaude-international:intl-orchestrator")` and follow that skill with the user's request. Use `bcc_delegate_contract` for every delegated stage. For the explicitly supplied UC2 fixture, follow the complete gated M9.4 sequence through the fixture-based Deliverable. **Expanded native branch**: All other `/intl-legal` matters continue to configured native retrieval, on-demand packs, expert delegation, and the existing delivery gates. Use `bcc_research_query` for source calls. If the bridge returns `AgentError`, preserve its recovery guidance. Do not switch paths when the native bridge fails.
 
 ## Agent Plugins v1 reduced package
 

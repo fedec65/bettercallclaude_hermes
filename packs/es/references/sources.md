@@ -7,5 +7,3 @@ This file records configured endpoints or official source indexes only; it does 
 - <https://mcp.bettercallclaude.es/boe-legislacion/mcp>
 - <https://mcp.bettercallclaude.es/cendoj-jurisprudencia/mcp>
 - <https://mcp.bettercallclaude.es/tribunal-constitucional/mcp>
-
-<!-- UNREVIEWED -->

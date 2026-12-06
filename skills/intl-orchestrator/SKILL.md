@@ -28,7 +28,11 @@ No live MCP, web, or external legal-source calls are permitted for the UC2 fixtu
 13. Require both `GatekeeperReport.delivery_allowed` and `CitationVerification.delivery_allowed`. If either is false, present the blocking report instead of the Deliverable and do not continue.
 14. Call `bcc_delivery_guard` with the exact reviewed draft as `deliverable`, every `JurisdictionFinding`, and both gate reports. Release only when the returned delivery_allowed is true and without substantive revision. If returned errors are nonempty or delivery is false, present the guard report instead. Display every returned warning's `message_for_user` and `recommended_action` alongside the unchanged reviewed memo, including non-blocking warnings. If those warnings must be embedded in the memo or its `gatekeeper_flags`, treat that as a substantive revision and repeat both gates plus the delivery guard before release.
 
-When resolution succeeds without blocking questions, present the successful JurisdictionResolution with jurisdictions, roles, connecting factors, and expected tiers in the user's language. For `/intl-jurisdiction`, deliver that routing result and stop after step 5. For `/intl-legal`, continue through the UC2 sequence only when the UC2 fixture was explicitly supplied. Later milestones add live-source privacy and expanded matter coverage.
+When resolution succeeds without blocking questions, present the successful JurisdictionResolution with jurisdictions, roles, connecting factors, and expected tiers in the user's language, then select the applicable native branch:
+
+- `/intl-jurisdiction`: deliver that routing result and stop after step 5.
+- `/intl-legal --fixture uc2`: execute the packaged UC2 fixture sequence through the existing delivery gates.
+- **Expanded native branch**: All other `/intl-legal` matters continue after resolution to configured native retrieval, on-demand pack loading, expert delegation, and the existing delivery gates. Use `bcc_research_query` for native source calls; if no permitted source or fixture is available, degrade to tier C with gatekeeper review rather than stopping at intake.
 
 ## Expanded matter routing
 

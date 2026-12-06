@@ -65,4 +65,9 @@ test('coverage generation is deterministic and uses pack metadata', async (t) =>
   assert.match(output, /light/);
   assert.match(output, /B/);
   assert.match(output, /pending/);
+  const bundled = await readFile(
+    join(directory, 'skills', 'intl-coverage', 'references', 'coverage-matrix.md'),
+    'utf8',
+  );
+  assert.equal(bundled, output);
 });

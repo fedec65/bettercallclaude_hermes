@@ -4,13 +4,13 @@
 
 | Jurisdiction | Pack | Level | Legal family | Default tier | Languages | MCP sources | Review |
 |---|---|---|---|---|---|---|---|
-| ch | pack-ch | deep | civil_law | B | de, fr, it | fedlex-sparql, bge-search, entscheidsuche, onlinekommentar | pending |
-| de | pack-de | light | civil_law | C | de | none | pending |
-| es | pack-es | deep | civil_law | B | es | boe-legislacion, cendoj-jurisprudencia, tribunal-constitucional | pending |
-| fr | pack-fr | light | civil_law | C | fr | none | pending |
-| it | pack-it | deep | civil_law | B | it | normattiva, cassazione, corte-costituzionale, giustizia-amministrativa | pending |
-| uk | pack-uk | light | common_law | C | en | none | pending |
-| us | pack-us | light | common_law | C | en | none | pending |
-| us-ca | pack-us-ca | light | common_law | C | en | none | pending |
-| us-de | pack-us-de | light | common_law | C | en | none | pending |
-| us-ny | pack-us-ny | light | common_law | C | en | none | pending |
+| ch | pack-ch | deep | civil_law | B | de, fr, it | fedlex-sparql, bge-search, entscheidsuche, onlinekommentar | approved |
+| de | pack-de | light | civil_law | C | de | none | approved |
+| es | pack-es | deep | civil_law | B | es | boe-legislacion, cendoj-jurisprudencia, tribunal-constitucional | approved |
+| fr | pack-fr | light | civil_law | C | fr | none | approved |
+| gb | pack-gb | light | common_law | C | en | none | approved |
+| it | pack-it | deep | civil_law | B | it | normattiva, cassazione, corte-costituzionale, giustizia-amministrativa | approved |
+| us | pack-us | light | common_law | C | en | none | approved |
+| us-ca | pack-us-ca | light | common_law | C | en | none | approved |
+| us-de | pack-us-de | light | common_law | C | en | none | approved |
+| us-ny | pack-us-ny | light | common_law | C | en | none | approved |

@@ -105,5 +105,8 @@ export async function generateCoverage(rootDir) {
   ].join('\n');
   await mkdir(join(rootDir, 'docs'), { recursive: true });
   await writeFile(join(rootDir, 'docs', 'coverage-matrix.md'), content);
+  const bundledDirectory = join(rootDir, 'skills', 'intl-coverage', 'references');
+  await mkdir(bundledDirectory, { recursive: true });
+  await writeFile(join(bundledDirectory, 'coverage-matrix.md'), content);
   return content;
 }

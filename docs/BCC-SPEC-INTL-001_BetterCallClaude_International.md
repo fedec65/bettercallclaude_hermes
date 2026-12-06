@@ -326,7 +326,7 @@ bettercallclaude-international/
 
 ### Stato M9.6
 
-Il catalogo Hermes nativo include dieci ruoli esperti/riusati aggiuntivi, sei comandi, dieci country pack e diciotto endpoint HTTP nazionali CH/IT/ES già esistenti. Non vengono usati SSE o server Ollama non packaged. Il portatile resta routing-only e senza MCP. `npm run coverage` genera la matrix; `BCC_RELEASE=1 npm run validate` rifiuta i contenuti `UNREVIEWED`. I nuovi pack e `tests/golden/mvp-catalog.yaml` restano `pending_jurist` finché l'utente non riporta approvazione giuridica. Nessun deploy o health call live è incluso.
+Il catalogo Hermes nativo include dieci ruoli esperti/riusati aggiuntivi, sei comandi, dieci country pack e diciotto endpoint HTTP nazionali CH/IT/ES già esistenti. Non vengono usati SSE o server Ollama non packaged. Il portatile resta routing-only e senza MCP. `npm run coverage` genera la matrix; `BCC_RELEASE=1 npm run validate` rifiuta i contenuti `UNREVIEWED`. I nuovi pack e `tests/golden/mvp-catalog.yaml` sono `approved`: l'utente ha confermato di essere un giurista e ha approvato il contenuto il 2026-12-06; l'identità è registrata come `user-maintainer`. La ricerca live nativa usa soltanto `bcc_research_query` con privacy review esplicita; le chiamate MCP legali dirette sono bloccate. Nessun deploy o health call live è incluso.
 
 ## 15. Metriche di successo
 

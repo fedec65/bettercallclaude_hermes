@@ -5,4 +5,4 @@ description: Use to report installed country-pack and source coverage from gener
 
 # International coverage
 
-Read the generated `docs/coverage-matrix.md` and installed pack metadata supplied by the host. Report pack level, configured sources, and default tier without treating capability as retrieved evidence. If coverage metadata is unavailable, state that instead of inventing it. Do not contact sources to produce this report.
+Load the bundled `references/coverage-matrix.md` with `skill_view("bettercallclaude-international:intl-coverage", file_path="references/coverage-matrix.md")`; installed pack metadata is the fallback. Report pack level, configured sources, and default tier without treating capability as retrieved evidence. If coverage metadata is unavailable, state that instead of inventing it. Do not contact sources to produce this report.

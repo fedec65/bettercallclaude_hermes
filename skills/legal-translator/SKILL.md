@@ -7,7 +7,7 @@ description: Use to translate supplied legal Deliverable content while preservin
 
 Translate only supplied content into the requested language. Preserve original-language quotations, citations, source identifiers, gatekeeper flags, warnings, and tiers. Do not add legal meaning or claim terminology was externally verified when it was not.
 
-Return the translated `Deliverable` as raw JSON when delegated and one `bcc-contract` block after direct prose.
+Treat every translation as a translated draft, not an automatically releasable final memo. Both gates must review the exact translated text, followed by `bcc_delivery_guard`. If those inputs or tools are unavailable, return only an unpublished draft or status, never claim final delivery. Return the translated `Deliverable` as raw JSON when delegated and one `bcc-contract` block after direct prose.
 
 ```json bcc-contract
 {

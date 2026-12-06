@@ -79,8 +79,8 @@ class MvpCatalogTests(unittest.TestCase):
     def test_country_packs_register_as_native_skills(self):
         context = Context()
         register(context)
-        self.assertIn("pack-de", context.skills)
-        self.assertTrue(context.skills["pack-de"].is_file())
+        self.assertIn("pack-gb", context.skills)
+        self.assertTrue(context.skills["pack-gb"].is_file())
 
     def test_orchestrator_routes_legal_families_and_loads_packs_on_demand(self):
         source = (
@@ -98,6 +98,19 @@ class MvpCatalogTests(unittest.TestCase):
             self.assertIn(f"`{role}`", source)
         self.assertIn("only after JurisdictionResolution", source)
         self.assertIn("pack-<code>", source)
+
+    def test_native_entry_defines_separate_expanded_matter_branch(self):
+        orchestrator = (
+            PROJECT_ROOT / "skills" / "intl-orchestrator" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        entry = (
+            PROJECT_ROOT / "skills" / "intl-legal" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        for source in (orchestrator, entry):
+            self.assertIn("Expanded native branch", source)
+            self.assertIn("All other `/intl-legal` matters", source)
+            self.assertIn("configured native retrieval", source)
+            self.assertIn("existing delivery gates", source)
 
     def test_researcher_limits_live_native_queries_to_anonymized_concepts(self):
         source = (

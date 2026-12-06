@@ -296,6 +296,15 @@ class ContractSchemaTests(unittest.TestCase):
             schema = load_contract_schema(contract_name)
             self.assertNotIn("const", schema["properties"]["agent"])
 
+    def test_translation_is_reviewed_as_a_new_draft(self):
+        source = (
+            PROJECT_ROOT / "skills" / "legal-translator" / "SKILL.md"
+        ).read_text(encoding="utf-8").lower()
+        self.assertIn("translated draft", source)
+        self.assertIn("both gates", source)
+        self.assertIn("bcc_delivery_guard", source)
+        self.assertIn("unpublished draft", source)
+
     def test_citation_handoff_preserves_existing_claim_ids(self):
         orchestrator = (
             PROJECT_ROOT / "skills" / "intl-orchestrator" / "SKILL.md"

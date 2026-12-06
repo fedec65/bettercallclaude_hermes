@@ -16,7 +16,8 @@
 - Add native fail-closed `pre_tool_call` privacy routing with strict/balanced/cloud modes, local Ollama exemption, and jurisdiction overrides.
 - Add `bcc_delivery_guard` for schema-validated memos, consistent delivery gates, tier C warning coverage, and visible local-counsel guidance.
 - Expand the native MVP with ten additional roles, six commands, ten country packs, legal-family routing, and generated coverage metadata.
-- Configure eighteen existing CH/IT/ES HTTP sources for native use while keeping portable MCP empty; unreviewed pack and catalog content fails release validation pending jurist approval.
+- Configure eighteen existing CH/IT/ES HTTP sources for native use while keeping portable MCP empty; release validation rejects unreviewed content; the user-maintainer confirmed jurist approval of the M9.6 pack/catalog content on 2026-12-06.
+- Separate routing/UC2/expanded native branches, gate translated drafts, package coverage data, use ISO `gb`, and enforce native research through privacy-reviewed `bcc_research_query` while blocking direct legal MCP calls.
 
 ### Fixed
 
