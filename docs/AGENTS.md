@@ -65,7 +65,7 @@ hermes_bcc/                  # Hermes-only adapter; legal content stays shared
 pyproject.toml               # bounded Python dependencies for the adapter
 ```
 
-The native adapter registers the shared skills, hyphenated slash commands, the `bcc_delegate_contract` bridge and, from M9.5, the blocking `pre_tool_call` privacy hook. Multi-agent workflows run from the main session through `bcc_delegate_contract`, which calls synchronous `delegate_task` with contract JSON Schemas as `output_schema`; an invalid delegated result is an `AgentError`, never a contract.
+The native adapter registers the shared skills, hyphenated slash commands, the `bcc_delegate_contract` bridge, the `bcc_delivery_guard` tool and the blocking `pre_tool_call` privacy hook. Multi-agent workflows run from the main session through `bcc_delegate_contract`, which calls synchronous `delegate_task` with contract JSON Schemas as `output_schema`; an invalid delegated result is an `AgentError`, never a contract.
 
 Native Hermes commands use hyphenated names (`/intl-legal`, `/intl-jurisdiction`). Telegram menus expose underscores (`/intl_legal`, `/intl_jurisdiction`). Do not use colon names such as `/intl:legal` as canonical native commands: they work in the CLI but are rewritten inconsistently by gateway menus.
 

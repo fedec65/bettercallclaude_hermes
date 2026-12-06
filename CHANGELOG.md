@@ -13,6 +13,8 @@
 - Add the native `bcc_delegate_contract` tool with synchronous `delegate_task.output_schema` validation and safe `AgentError` conversion.
 - Add operational intake and jurisdiction-routing role skills and CLI command injection; live MCP research remains disabled.
 - Add the native UC2 fixture pipeline with seven role skills, official LDIP/Rome I/Lugano records, gated Deliverable output, and `npm run eval -- --case uc2`; jurist approval was reported by the maintainer on 2026-12-06.
+- Add native fail-closed `pre_tool_call` privacy routing with strict/balanced/cloud modes, local Ollama exemption, and jurisdiction overrides.
+- Add `bcc_delivery_guard` for schema-validated memos, consistent delivery gates, tier C warning coverage, and visible local-counsel guidance.
 
 ### Fixed
 
