@@ -90,16 +90,39 @@ def research_query(ctx, args):
             suggested_next_step=setup_guidance,
         ))
     if not isinstance(result, dict) or result.get("ok") is not True:
-        detail = result.get("error", "invalid MCP envelope") if isinstance(result, dict) else "invalid MCP envelope"
+        detail = str(result.get("error", "invalid MCP envelope")) if isinstance(result, dict) else "invalid MCP envelope"
         setup_failure = re.search(
             r"permission|not allowed|authoriz|connect|connection|refused|timeout|network|tls|ssl|dns",
             detail,
             re.IGNORECASE,
         )
-        next_step = setup_guidance if setup_failure else (
-            "Review the source error and correct the tool arguments or request; "
-            "do not change MCP setup unless a permission or connection failure is reported."
+        authentication_failure = re.search(
+            r"oauth|re-?auth|login|sign[ -]?in|approval|denied",
+            detail,
+            re.IGNORECASE,
         )
+        validation_failure = re.search(
+            r"required|missing|invalid|argument|parameter|validation|must be|expected",
+            detail,
+            re.IGNORECASE,
+        )
+        if authentication_failure:
+            next_step = (
+                "Follow Hermes authentication or approval guidance; "
+                "do not retry until the operator completes the required action."
+            )
+        elif setup_failure:
+            next_step = setup_guidance
+        elif validation_failure:
+            next_step = (
+                "Review the source error and correct the tool arguments or request; "
+                "do not change MCP setup unless a permission or connection failure is reported."
+            )
+        else:
+            next_step = (
+                "Review the Hermes error and follow its source-specific guidance; "
+                "do not retry blindly."
+            )
         return json.dumps(agent_error(
             run_id,
             "intl-legal-researcher",

@@ -62,6 +62,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Follow-up Devin M9.6 found native MCP setup and error-envelope issues. `research_query` now converts grant/connection exceptions and non-`ok` envelopes to `source_unavailable` with `mcp_servers` plus `mcp_allowlist` guidance. 66 Python tests and all Node checks pass. Fresh review required.
 - Pushed native MCP fixes as `e89069c`, replied to both Devin threads, and requested re-review. Real Hermes host-config probe confirms source_unavailable guidance. Merge awaits the latest result.
 - Devin follow-up found categorized grant-key and argument-error guidance issues. Setup now uses public `ctx.plugin_id`; non-permission/connection envelope failures advise correcting request arguments instead of changing setup. 67 Python tests and full Node checks pass.
+- Pushed guidance fix as `35143cb`, replied to both Devin threads, and requested re-review. Merge awaits the latest result.
+- Devin identified OAuth/denied-approval misclassification. Recovery now distinguishes validation, connection/permission, authentication/approval, and unknown failures; only identifiable validation errors advise argument changes. 68 Python tests and all Node/golden checks pass.
 
 ## Next Steps
 

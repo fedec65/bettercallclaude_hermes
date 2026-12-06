@@ -113,6 +113,21 @@ class ResearchTests(unittest.TestCase):
         self.assertNotIn("mcp_allowlist", result["suggested_next_step"])
         self.assertIn("missing required parameter", result["message"])
 
+    def test_auth_and_denied_approval_do_not_suggest_argument_changes(self):
+        for detail, expected in (
+            ("MCP server requires re-authentication", "authentication"),
+            ("The user denied tool approval", "approval"),
+        ):
+            with self.subTest(detail=detail):
+                class FailedContext(Context):
+                    def call_mcp(self, server, tool, arguments=None, **kwargs):
+                        return {"ok": False, "error": detail}
+
+                result = json.loads(research_query(FailedContext(), public_request()))
+                guidance = result["suggested_next_step"].lower()
+                self.assertIn(expected, guidance)
+                self.assertNotIn("correct the tool arguments", guidance)
+
     def test_missing_grant_or_connection_has_setup_guidance(self):
         class DeniedContext(Context):
             def call_mcp(self, server, tool, arguments=None, **kwargs):
