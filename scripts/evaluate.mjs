@@ -69,9 +69,11 @@ async function evaluatePipeline(caseId, golden, rootDir) {
     Object.fromEntries(deliverable.jurisdiction_table.map((row) => [row.code, row.coverage_tier])),
     expected.coverage,
   );
+  const conflictIsEligible = Array.isArray(expected.conflict_results);
   const actualConflictResults = [...new Set(conflict.applicable_law.map((item) => item.result))].sort();
-  const expectedConflictResults = [...expected.conflict_results].sort();
-  assert.deepEqual(actualConflictResults, expectedConflictResults);
+  if (conflictIsEligible) {
+    assert.deepEqual(actualConflictResults, [...expected.conflict_results].sort());
+  }
   assert.equal(gatekeeper.delivery_allowed, expected.gatekeeper_delivery_allowed);
   assert.equal(citation.delivery_allowed, expected.citation_delivery_allowed);
   assert.equal(citation.summary.match, expected.citation_match);
@@ -114,7 +116,7 @@ async function evaluatePipeline(caseId, golden, rootDir) {
     .filter(([code, tier]) => coverageByCode[code] === tier).length;
 
   console.log(
-    `${caseId.toUpperCase()} fixture PASS (review_status: ${golden.review_status}; sources=${deliverable.sources.length}; conflict=validated)`,
+    `${caseId.toUpperCase()} fixture PASS (review_status: ${golden.review_status}; sources=${deliverable.sources.length}; conflict=${conflictIsEligible ? 'validated' : 'not-applicable'})`,
   );
 
   return {
@@ -128,7 +130,10 @@ async function evaluatePipeline(caseId, golden, rootDir) {
         total: citation.results.length,
       },
       coverage: { correct: coverageCorrect, total: Object.keys(expected.coverage).length },
-      conflict: { correct: 1, total: 1 },
+      conflict: {
+        correct: conflictIsEligible ? 1 : 0,
+        total: conflictIsEligible ? 1 : 0,
+      },
       tierC: { violations: tierCViolations.length },
     },
   };

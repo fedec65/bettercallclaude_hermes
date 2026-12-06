@@ -338,6 +338,14 @@ Il catalogo Hermes nativo include dieci ruoli esperti/riusati aggiuntivi, sei co
 | Affermazioni tier C senza segnalazione gatekeeper | 0 |
 | Avvocati pilota attivi | 10 in 3 giurisdizioni diverse |
 
+Le prime quattro metriche sono misurate offline da `npm run eval` sul golden set approvato e riportate in `dist/evaluation-report.json` con numeratore, denominatore, valore, soglia e stato. Una metrica senza campioni idonei è `not_measured`. L'ultima metrica non ha alcuna fonte nel repository: resta `not_measured` e lo stato di successo MVP resta `not_established` finché il maintainer non riporta dati di pilota. Il golden set corrente è un campione di qualità tecnica, non un campione statisticamente rappresentativo: i conteggi dei denominatori vanno sempre citati insieme al valore.
+
+### Stato M9.7
+
+M9.7 rende misurabile e riproducibile la release tecnica. `npm run eval` valuta tutti i golden approvati e produce `dist/evaluation-report.json` con le quattro metriche tecniche della §15: accuratezza citazioni verificate (4/4), correttezza del coverage tier (2/2), correttezza della legge applicabile transfrontaliera (1/1) e zero affermazioni tier C senza segnalazione del gatekeeper. Il report separa `technical_status` (tecnico) da `mvp_success_status`, che resta `not_established` perché l'adozione dei piloti non è misurabile dal repository. Il campione attuale copre un solo caso transfrontaliero e non è rappresentativo.
+
+`npm run package` ricostruisce gli artefatti, valuta tutti i golden e pubblica in `dist/release/` due archivi `.tar.gz` deterministici (nativo Hermes e Agent Plugins v1), il report di evaluation, il manifest di release e `SHA256SUMS`. I metadati degli archivi sono fissi e non contengono timestamp, quindi input identici producono output identici byte per byte. Il packaging fallisce in modo chiuso: una soglia tecnica non raggiunta, un golden non `approved`, un percorso di archivio non sicuro o un errore di checksum impediscono la creazione della directory di release. Nessuna sorgente live è consultata e nessuna pubblicazione, merge, tag o deploy è autorizzato dal gate.
+
 ## 16. Rischi
 
 | Rischio | Impatto | Mitigazione |

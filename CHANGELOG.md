@@ -19,6 +19,7 @@
 - Configure eighteen existing CH/IT/ES HTTP sources for native use while keeping portable MCP empty; release validation rejects unreviewed content; the user-maintainer confirmed jurist approval of the M9.6 pack/catalog content on 2026-12-06.
 - Separate routing/UC2/expanded native branches, gate translated drafts, package coverage data, use ISO `gb`, and enforce native research through privacy-reviewed `bcc_research_query` while blocking direct legal MCP calls.
 - Detect missing MCP grants/connections and failed Hermes envelopes as `source_unavailable`, with host `mcp_servers` and effective-plugin `mcp_allowlist` setup guidance; validation errors direct users to correct request arguments, while authentication, denied approval, and unknown envelopes retain source-specific or neutral guidance.
+- Add an aggregate offline evaluation with the §15 technical metrics, a fail-closed release gate, deterministic native and portable release archives with SHA-256 checksums, and a release manifest that separates technical readiness from the unmeasured MVP pilot target.
 
 ### Fixed
 
