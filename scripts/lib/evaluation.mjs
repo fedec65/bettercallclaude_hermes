@@ -18,7 +18,7 @@ function ratioMetric(numerator, denominator, target) {
 }
 
 export function createEvaluationReport(cases) {
-  const orderedCases = [...cases].sort((left, right) => left.id.localeCompare(right.id));
+  const orderedCases = [...cases].sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
   const totals = orderedCases.reduce((sum, item) => ({
     citations: {
       match: sum.citations.match + item.samples.citations.match,

@@ -10,7 +10,7 @@ function validatePath(path) {
 
 async function collect(sourceDir, directory = '') {
   const entries = await readdir(join(sourceDir, directory), { withFileTypes: true });
-  entries.sort((left, right) => left.name.localeCompare(right.name));
+  entries.sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
   const result = [];
   for (const entry of entries) {
     const path = directory ? `${directory}/${entry.name}` : entry.name;
