@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CitationVerification",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contract",
+    "version",
+    "run_id",
+    "agent",
+    "created_at",
+    "results",
+    "summary",
+    "delivery_allowed"
+  ],
+  "properties": {
+    "contract": {
+      "const": "CitationVerification"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "agent": {
+      "const": "intl-citation-specialist"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "claim_ref",
+          "source_ref",
+          "citation_as_written",
+          "citation_normalised",
+          "exists",
+          "status",
+          "note"
+        ],
+        "properties": {
+          "claim_ref": {
+            "type": "string"
+          },
+          "source_ref": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "citation_as_written": {
+            "type": "string"
+          },
+          "citation_normalised": {
+            "type": "string"
+          },
+          "exists": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "match",
+        "partial",
+        "mismatch",
+        "unverified"
+      ],
+      "properties": {
+        "match": {
+          "type": "integer"
+        },
+        "partial": {
+          "type": "integer"
+        },
+        "mismatch": {
+          "type": "integer"
+        },
+        "unverified": {
+          "type": "integer"
+        }
+      }
+    },
+    "delivery_allowed": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    }
+  }
+}

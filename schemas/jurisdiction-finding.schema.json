@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JurisdictionFinding",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contract",
+    "version",
+    "run_id",
+    "agent",
+    "created_at",
+    "jurisdiction",
+    "issue",
+    "coverage_tier",
+    "tier_reason",
+    "conclusion",
+    "claims",
+    "open_points",
+    "confidence"
+  ],
+  "properties": {
+    "contract": {
+      "const": "JurisdictionFinding"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "agent": {
+      "const": "civil-law-expert"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "jurisdiction": {
+      "$ref": "#/$defs/JurisdictionCode"
+    },
+    "issue": {
+      "type": "string"
+    },
+    "coverage_tier": {
+      "$ref": "#/$defs/CoverageTier"
+    },
+    "tier_reason": {
+      "type": "string"
+    },
+    "conclusion": {
+      "type": "string"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "text",
+          "sources",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SourceRef"
+            }
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "open_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    }
+  }
+}
