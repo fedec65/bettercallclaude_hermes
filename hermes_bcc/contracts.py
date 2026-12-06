@@ -48,7 +48,7 @@ def build_delegation_task(contract_name, goal, context):
     }
 
 
-def agent_error(run_id, agent, message, code="contract_unfulfillable"):
+def agent_error(run_id, agent, message, code="contract_unfulfillable", suggested_next_step=None):
     return {
         "contract": "AgentError",
         "version": "0.1",
@@ -58,7 +58,7 @@ def agent_error(run_id, agent, message, code="contract_unfulfillable"):
         "code": code,
         "message": message,
         "recoverable": True,
-        "suggested_next_step": (
+        "suggested_next_step": suggested_next_step or (
             "Correct the delegated output or return an explicit AgentError; "
             "do not infer a contract from prose."
         ),

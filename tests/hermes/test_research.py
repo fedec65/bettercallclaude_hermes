@@ -14,7 +14,7 @@ class Context:
 
     def call_mcp(self, server, tool, arguments=None, **kwargs):
         self.calls.append({"server": server, "tool": tool, "arguments": arguments})
-        return {"records": []}
+        return {"ok": True, "result": {"records": []}}
 
     def register_tool(self, name, toolset, schema, handler, **kwargs):
         self.tool = {"name": name, "handler": handler, "schema": schema}
@@ -98,6 +98,29 @@ class ResearchTests(unittest.TestCase):
         )
         self.assertEqual(result["action"], "block")
         self.assertIn("bcc_research_query", result["message"])
+
+    def test_failed_hermes_envelope_is_source_unavailable(self):
+        class FailedContext(Context):
+            def call_mcp(self, server, tool, arguments=None, **kwargs):
+                self.calls.append((server, tool, arguments))
+                return {"ok": False, "error": "missing required parameter"}
+
+        context = FailedContext()
+        result = json.loads(research_query(context, public_request()))
+        self.assertEqual(result["contract"], "AgentError")
+        self.assertEqual(result["code"], "source_unavailable")
+        self.assertIn("mcp_allowlist", result["suggested_next_step"])
+        self.assertIn("missing required parameter", result["message"])
+
+    def test_missing_grant_or_connection_has_setup_guidance(self):
+        class DeniedContext(Context):
+            def call_mcp(self, server, tool, arguments=None, **kwargs):
+                raise PermissionError("source is not allowed")
+
+        result = json.loads(research_query(DeniedContext(), public_request()))
+        self.assertEqual(result["code"], "source_unavailable")
+        self.assertIn("mcp_servers", result["suggested_next_step"])
+        self.assertIn("mcp_allowlist", result["suggested_next_step"])
 
     def test_tool_registration_exposes_required_privacy_inputs(self):
         context = Context()

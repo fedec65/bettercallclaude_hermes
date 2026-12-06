@@ -74,8 +74,34 @@ def research_query(ctx, args):
     )
     if decision is not None:
         return json.dumps(privacy_error(run_id, decision["message"]))
-    result = ctx.call_mcp(source, tool, arguments)
-    return json.dumps({"success": True, "result": result}, ensure_ascii=False)
+    setup_guidance = (
+        f"Configure mcp_servers.{source}.url and add '{source}' to "
+        "plugins.entries.bettercallclaude-international.mcp_allowlist, then retry."
+    )
+    try:
+        result = ctx.call_mcp(source, tool, arguments)
+    except Exception as error:
+        return json.dumps(agent_error(
+            run_id,
+            "intl-legal-researcher",
+            f"Native source '{source}' is not connected or authorized: {error}",
+            code="source_unavailable",
+            suggested_next_step=setup_guidance,
+        ))
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        detail = result.get("error", "invalid MCP envelope") if isinstance(result, dict) else "invalid MCP envelope"
+        return json.dumps(agent_error(
+            run_id,
+            "intl-legal-researcher",
+            f"Native source '{source}' failed: {detail}",
+            code="source_unavailable",
+            suggested_next_step=setup_guidance,
+        ))
+    return json.dumps({
+        "success": True,
+        "result": result.get("result"),
+        "truncated": result.get("truncated", False),
+    }, ensure_ascii=False)
 
 
 def register_research_tool(ctx):

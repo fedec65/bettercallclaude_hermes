@@ -59,6 +59,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Devin PR #5 found six issues: expanded branch stopped at intake, translated memos skipped gates, release ignored catalog approval, UK pack used non-ISO `uk`, coverage matrix was not packaged, and live research lacked enforceable privacy checks. Fixes add separate native branches, translated-draft gates, golden release review, ISO `gb`, bundled coverage resource, and `bcc_research_query` with mandatory privacy review plus direct legal-MCP blocking.
 - User confirmed they are a jurist and approved the M9.6 pack/catalog content on 2026-12-06. All pack markers removed, `reviewed_by: user-maintainer`, and `mvp-catalog.yaml` is approved. Release validation must pass after regeneration.
 - Final M9.6 verification passes: 18 Node tests, 64 Python tests, both goldens approved, release validation, both Hermes formats, and packaged research handler with mocked MCP allowing public concepts while blocking client fields. Native registration now has 37 skills, 8 commands, 3 tools, 1 hook. No live calls.
+- Follow-up Devin M9.6 found native MCP setup and error-envelope issues. `research_query` now converts grant/connection exceptions and non-`ok` envelopes to `source_unavailable` with `mcp_servers` plus `mcp_allowlist` guidance. 66 Python tests and all Node checks pass. Fresh review required.
 
 ## Next Steps
 
