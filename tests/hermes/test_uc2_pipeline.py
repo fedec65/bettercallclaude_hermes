@@ -130,6 +130,39 @@ class Uc2PipelineTests(unittest.TestCase):
         delivery_allowed = gatekeeper["delivery_allowed"] and citation["delivery_allowed"]
         self.assertFalse(delivery_allowed)
 
+    def test_orchestrator_defines_complete_gated_native_uc2_sequence(self):
+        source = (
+            PROJECT_ROOT / "skills" / "intl-orchestrator" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        roles = [
+            "jurisdiction-resolver",
+            "intl-legal-researcher",
+            "conflict-of-laws-agent",
+            "civil-law-expert",
+            "adversary",
+            "local-counsel-gatekeeper",
+            "intl-citation-specialist",
+            "intl-summarizer",
+        ]
+        positions = [source.index(role) for role in roles]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("needs_conflict_analysis", source)
+        self.assertIn("GatekeeperReport.delivery_allowed", source)
+        self.assertIn("CitationVerification.delivery_allowed", source)
+        self.assertIn("tier B", source)
+        self.assertIn("AgentError", source)
+        self.assertIn("No live MCP", source)
+        self.assertNotIn("before the later M9.4", source)
+
+    def test_portable_entries_remain_routing_only(self):
+        for skill_name in ("intl-legal", "intl-jurisdiction"):
+            source = (
+                PROJECT_ROOT / "skills" / skill_name / "SKILL.md"
+            ).read_text(encoding="utf-8")
+            portable = source.split("## Agent Plugins v1 reduced package", 1)[1]
+            self.assertIn("routing-only", portable)
+            self.assertIn("does not include the native UC2 deliverable", portable)
+
     def test_fixture_uses_only_official_primary_source_records(self):
         fixture = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
         sources = [
