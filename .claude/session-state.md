@@ -39,7 +39,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - PR #6 (dev → main) is open: https://github.com/fedec65/bettercallclaude_hermes/pull/6, head `09a855b`, mergeable, 17 files.
 - M9.7 commits on `dev`: `80cf725` metric aggregation, `184361a` all-golden evaluation, `953baa7`+`766df4d` deterministic archives (review-fixed path validation), `1e6ae3b` atomic packaging with SHA-256, `b0307b7` docs, `80eaa6d` code-point sorting fix, `09a855b` handoff.
 - M9.7 verification passed: `npm run check` (32 Node, 68 Python), `npm run release:check`, `npm run eval` (citations 4/4, coverage 2/2, conflict 1/1, tier C violations 0, pilot not_measured), `npm run package` (five files in `dist/release/`, checksums OK), two byte-identical packaging runs, Hermes doctor and native/portable validation. No live source call.
-- Devin has posted 5 review comments plus one review on PR #6; findings are being resolved. No jurist gate applies (no legal content or golden outcome changed).
+- Devin posted 5 findings on PR #6 (unreviewed pack content publishable, stale candidate after failed checks, stale passing report after failed evaluation, archive version drift vs plugin manifests, malformed conflict expectation skipped). All five fixed in `3a998e2` with dedicated regression tests, replied thread by thread, and re-review requested. Awaiting the new Devin pass before merge.
 - Two deviations from the M9.7 plan, both spec-aligned: conflict-of-laws eligibility follows `expected.conflict_results` declaration; code-point sorting replaces `localeCompare` for byte-identical archives.
 
 ## Next Steps
