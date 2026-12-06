@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,6 +43,10 @@ export async function buildPackages({
     await copyEntries(rootDir, artifact, ['mcp.json', 'LICENSE']);
     await copyEntries(rootDir, artifact, ['packs', 'schemas'], { optional: true });
   }
+  await writeFile(join(portable, 'mcp.json'), `${JSON.stringify({
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+    mcpServers: {},
+  }, null, 2)}\n`);
   return { native, portable };
 }
 
