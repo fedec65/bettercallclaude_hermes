@@ -4,6 +4,12 @@ from pathlib import Path
 COMMAND_SKILLS = {
     "intl-legal": "intl-legal",
     "intl-jurisdiction": "intl-jurisdiction",
+    "intl-conflict": "intl-conflict",
+    "intl-research": "intl-research",
+    "intl-cite": "intl-cite",
+    "intl-coverage": "intl-coverage",
+    "intl-doctor": "intl-doctor",
+    "intl-privacy": "intl-privacy",
 }
 
 
@@ -34,7 +40,7 @@ def skill_invocation(command_name, raw_args):
 def register_commands(ctx):
     for command_name, skill_name in COMMAND_SKILLS.items():
         def handler(raw_args, context=ctx, command=command_name, skill=skill_name):
-            if not raw_args.strip():
+            if not raw_args.strip() and command not in {"intl-doctor", "intl-privacy"}:
                 return f"Usage: /{command} <question>"
             if context.inject_message(skill_invocation(command, raw_args)):
                 return None

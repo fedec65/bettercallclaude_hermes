@@ -1,3 +1,76 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "fedlex-sparql": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.ch/fedlex-sparql/mcp"
+    },
+    "bge-search": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.ch/bge-search/mcp"
+    },
+    "entscheidsuche": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.ch/entscheidsuche/mcp"
+    },
+    "onlinekommentar": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.ch/onlinekommentar/mcp"
+    },
+    "tas-jurisprudence": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.ch/tas-jurisprudence/mcp"
+    },
+    "legal-citations": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.ch/legal-citations/mcp"
+    },
+    "normattiva": {
+      "type": "http",
+      "url": "https://mcp-italia.bettercallclaude.ch/normattiva/mcp"
+    },
+    "cassazione": {
+      "type": "http",
+      "url": "https://mcp-italia.bettercallclaude.ch/cassazione/mcp"
+    },
+    "corte-costituzionale": {
+      "type": "http",
+      "url": "https://mcp-italia.bettercallclaude.ch/corte-costituzionale/mcp"
+    },
+    "giustizia-amministrativa": {
+      "type": "http",
+      "url": "https://mcp-italia.bettercallclaude.ch/giustizia-amministrativa/mcp"
+    },
+    "eur-lex-ita": {
+      "type": "http",
+      "url": "https://mcp-italia.bettercallclaude.ch/eur-lex-ita/mcp"
+    },
+    "legal-citations-ita": {
+      "type": "http",
+      "url": "https://mcp-italia.bettercallclaude.ch/legal-citations-ita/mcp"
+    },
+    "citation-verify-ita": {
+      "type": "http",
+      "url": "https://mcp-italia.bettercallclaude.ch/citation-verify-ita/mcp"
+    },
+    "boe-legislacion": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.es/boe-legislacion/mcp"
+    },
+    "cendoj-jurisprudencia": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.es/cendoj-jurisprudencia/mcp"
+    },
+    "tribunal-constitucional": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.es/tribunal-constitucional/mcp"
+    },
+    "eu-law-esp": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.es/eu-law-esp/mcp"
+    },
+    "legal-citations-esp": {
+      "type": "http",
+      "url": "https://mcp.bettercallclaude.es/legal-citations-esp/mcp"
+    }
+  }
 }

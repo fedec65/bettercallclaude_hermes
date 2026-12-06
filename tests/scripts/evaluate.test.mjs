@@ -33,6 +33,17 @@ test('UC2 golden harness does not require a Python runtime', () => {
   assert.match(result.stdout, /conflict=validated/);
 });
 
+test('MVP catalog golden checks native and portable capabilities', () => {
+  const result = spawnSync(
+    process.execPath,
+    ['scripts/evaluate.mjs', '--case', 'mvp-catalog'],
+    { cwd: projectRoot, encoding: 'utf8' },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /MVP-CATALOG.*PASS/);
+  assert.match(result.stdout, /approved/);
+});
+
 test('golden harness rejects an unknown case', () => {
   const result = spawnSync(
     process.execPath,

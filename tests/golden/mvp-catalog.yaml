@@ -1,0 +1,59 @@
+id: mvp-catalog
+kind: catalog
+description: Native international MVP role, pack, command, and source catalog with reduced portable output.
+review_status: approved
+approval:
+  approved_by: user-maintainer
+  approved_at: 2026-12-06
+  note: The user confirmed they are a jurist and approved the M9.6 pack/catalog content.
+expected:
+  native_skills:
+    - adversary
+    - advocate
+    - civil-law-expert
+    - common-law-expert
+    - compliance-officer
+    - conflict-of-laws-agent
+    - eu-supranational-expert
+    - intl-citation-specialist
+    - intl-cite
+    - intl-conflict
+    - intl-coverage
+    - intl-doctor
+    - intl-jurisdiction
+    - intl-legal
+    - intl-legal-drafter
+    - intl-legal-researcher
+    - intl-orchestrator
+    - intl-privacy
+    - intl-research
+    - intl-summarizer
+    - islamic-law-influenced-expert
+    - judicial-analyst
+    - jurisdiction-resolver
+    - legal-translator
+    - local-counsel-gatekeeper
+    - mixed-systems-expert
+    - public-intl-arbitration-expert
+  native_packs: [ch, it, es, de, fr, gb, us, us-de, us-ny, us-ca]
+  native_mcp:
+    - fedlex-sparql
+    - bge-search
+    - entscheidsuche
+    - onlinekommentar
+    - tas-jurisprudence
+    - legal-citations
+    - normattiva
+    - cassazione
+    - corte-costituzionale
+    - giustizia-amministrativa
+    - eur-lex-ita
+    - legal-citations-ita
+    - citation-verify-ita
+    - boe-legislacion
+    - cendoj-jurisprudencia
+    - tribunal-constitucional
+    - eu-law-esp
+    - legal-citations-esp
+  portable_skills: [intl-legal, intl-jurisdiction, jurisdiction-resolver]
+  portable_mcp: []

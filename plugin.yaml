@@ -1,10 +1,11 @@
 name: bettercallclaude-international
 version: 0.1.0
-description: Native international routing and UC2 fixture workflow with privacy egress hook, delivery guard, and explicit coverage tiers; no live sources.
+description: Native international MVP with existing CH/IT/ES HTTP sources, privacy egress hook, delivery guard, and explicit coverage tiers.
 author: BetterCallClaude Associazione
 requires_hermes: ">=0.21.6"
 provides_tools:
   - bcc_delegate_contract
   - bcc_delivery_guard
+  - bcc_research_query
 provides_hooks:
   - pre_tool_call

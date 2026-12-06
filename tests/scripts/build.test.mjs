@@ -30,7 +30,14 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
     '__init__.py': 'from hermes_bcc.registration import register\n',
     'pyproject.toml': '[project]\nname = "bettercallclaude-international"\n',
     'LICENSE': 'GNU AFFERO GENERAL PUBLIC LICENSE\n',
-    '.mcp.json': JSON.stringify({ mcpServers: {} }),
+    '.mcp.json': JSON.stringify({
+      mcpServers: {
+        'fedlex-sparql': {
+          type: 'http',
+          url: 'https://mcp.bettercallclaude.ch/fedlex-sparql/mcp',
+        },
+      },
+    }),
     'hermes_bcc/__init__.py': '',
     'hermes_bcc/registration.py': 'def register(ctx):\n    pass\n',
     'hermes_bcc/__pycache__/cached.pyc': 'cached',
@@ -80,9 +87,11 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
     assert.equal(await readFile(join(artifact, 'skills', 'intl-legal', 'SKILL.md'), 'utf8'), files['skills/intl-legal/SKILL.md']);
     assert.equal(await readFile(join(artifact, 'packs', 'de', 'SKILL.md'), 'utf8'), files['packs/de/SKILL.md']);
     assert.equal(await readFile(join(artifact, 'schemas', 'source-record.schema.json'), 'utf8'), files['schemas/source-record.schema.json']);
-    assert.deepEqual(JSON.parse(await readFile(join(artifact, 'mcp.json'), 'utf8')), {
-      $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
-      mcpServers: {},
-    });
+    assert.equal(JSON.parse(await readFile(join(artifact, 'mcp.json'), 'utf8')).$schema,
+      'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json');
   }
+  const nativeMcp = JSON.parse(await readFile(join(native, 'mcp.json'), 'utf8'));
+  const portableMcp = JSON.parse(await readFile(join(portable, 'mcp.json'), 'utf8'));
+  assert.equal(nativeMcp.mcpServers['fedlex-sparql'].type, 'http');
+  assert.deepEqual(portableMcp.mcpServers, {});
 });
