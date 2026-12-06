@@ -1,7 +1,10 @@
 name: bettercallclaude-international
 version: 0.1.0
-description: Native international intake, jurisdiction routing, and gated UC2 fixture workflow with explicit coverage tiers; no live sources.
+description: Native international routing and UC2 fixture workflow with privacy egress hook, delivery guard, and explicit coverage tiers; no live sources.
 author: BetterCallClaude Associazione
 requires_hermes: ">=0.21.6"
 provides_tools:
   - bcc_delegate_contract
+  - bcc_delivery_guard
+provides_hooks:
+  - pre_tool_call

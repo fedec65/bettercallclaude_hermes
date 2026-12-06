@@ -240,7 +240,7 @@ Il routing Anwaltsgeheimnis delle edizioni nazionali viene generalizzato in **pr
 | UK | Legal advice privilege, litigation privilege |
 | UE | Limiti per i giuristi d'impresa (caso Akzo Nobel) |
 
-- Modalità `strict / balanced / cloud` come nelle edizioni nazionali.
+- Modalità `strict / balanced / cloud` come nelle edizioni nazionali. In Hermes il hook nativo `pre_tool_call` usa `block` oppure richiede approvazione con `approve`; la configurazione `plugins.entries.bettercallclaude-international.settings.privacy_mode` ha default `balanced` e `jurisdiction_modes` può solo innalzare il livello effettivo. Ollama è esente soltanto con `local_ollama: true` e nessun endpoint remoto nel payload; il solo nome del server non basta. `jurisdiction_modes` deve essere una mappa. Errori di configurazione o classificazione bloccano il traffico esterno. I pattern noti sono una mitigazione contro leak accidentali, non una garanzia contro evasione adversariale.
 - In `strict`: nessun dato del cliente inviato a MCP esterni; anonimizzazione obbligatoria o modello locale (Ollama).
 - Il profilo attivo è quello più restrittivo tra le giurisdizioni coinvolte.
 - Nessun dato del cliente nei parametri di ricerca verso Lawstronaut o altre fonti terze; si interrogano solo concetti giuridici.
@@ -250,7 +250,7 @@ Il routing Anwaltsgeheimnis delle edizioni nazionali viene generalizzato in **pr
 | Guardrail | Requisito |
 |---|---|
 | Coverage tier | Obbligatorio su ogni risposta e per ogni giurisdizione |
-| Verifica citazioni | `citation-content-verify` obbligatorio prima della consegna; MISMATCH o UNVERIFIED bloccano la consegna automatica |
+| Verifica citazioni | `citation-content-verify` obbligatorio prima della consegna; MISMATCH o UNVERIFIED bloccano la consegna automatica; il tool nativo `bcc_delivery_guard` ricontrolla report, memo e warning prima del rilascio, richiede ogni coppia claim/fonte, conserva gli ID esistenti dei finding indipendentemente dall'ordine del memo e allinea i tier ai finding |
 | Gatekeeper | Ogni affermazione in tier C porta la segnalazione "consultare avvocato locale" |
 | Esercizio abusivo della professione (UPL) | Avvertenze adattate alla giurisdizione dell'utente e a quelle trattate; nessuna formulazione da "consulenza legale" |
 | Datazione | Ogni fonte con data di consultazione; avviso se la fonte non è consolidata |

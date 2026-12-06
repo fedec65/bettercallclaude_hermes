@@ -16,8 +16,12 @@ class RecordingContext:
         self.skills = {}
         self.skill_metadata = {}
         self.tools = {}
+        self.hooks = {}
         self.injected_messages = []
         self.accept_injection = True
+
+    def register_hook(self, name, callback):
+        self.hooks[name] = callback
 
     def register_tool(self, name, toolset, schema, handler, **kwargs):
         self.tools[name] = {
@@ -90,6 +94,11 @@ class RegistrationTests(unittest.TestCase):
             self.assertTrue(path.is_file(), path)
             self.assertEqual(path, PROJECT_ROOT / "skills" / name / "SKILL.md")
 
+    def test_register_adds_native_privacy_hook(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+        self.assertEqual(set(context.hooks), {"pre_tool_call"})
+
     def test_register_exposes_skill_activation_metadata(self):
         context = RecordingContext()
         self.plugin.register(context)
@@ -125,7 +134,7 @@ class RegistrationTests(unittest.TestCase):
         context = RecordingContext()
         self.plugin.register(context)
 
-        self.assertEqual(set(context.tools), {"bcc_delegate_contract"})
+        self.assertEqual(set(context.tools), {"bcc_delegate_contract", "bcc_delivery_guard"})
         self.assertEqual(
             context.tools["bcc_delegate_contract"]["toolset"],
             "bettercallclaude-international",
