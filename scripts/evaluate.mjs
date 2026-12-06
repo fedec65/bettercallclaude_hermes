@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -60,17 +60,10 @@ async function evaluate(caseId) {
   const schema = JSON.parse(
     await readFile(join(projectRoot, 'schemas', 'deliverable.schema.json'), 'utf8'),
   );
-  const validation = spawnSync('python3', ['-c', [
-    'import json, sys',
-    'from jsonschema.validators import validator_for',
-    'data = json.load(sys.stdin)',
-    'validator_for(data["schema"])(data["schema"]).validate(data["payload"])',
-  ].join('; ')], {
-    input: JSON.stringify({ payload: deliverable, schema }),
-    encoding: 'utf8',
-  });
-  if (validation.status !== 0) {
-    throw new Error(`Deliverable schema validation failed: ${validation.stderr}`);
+  const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+  const validate = ajv.compile(schema);
+  if (!validate(deliverable)) {
+    throw new Error(`Deliverable schema validation failed: ${JSON.stringify(validate.errors)}`);
   }
   if (citation.summary.mismatch > 0 || citation.summary.unverified > 0) {
     throw new Error('Citation gate blocks delivery');

@@ -41,6 +41,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - M9.4 software is complete in commits `3a14049`, `b0a8020`, and `fad1eb2`. Verification: 13 Node tests, 26 Python tests, UC2 eval `pending_jurist`, both artifact validations, and packaged runtime pipeline with 11 skills/12 stages/tier B/both gates/four official sources. No live calls. PR review may proceed, but merge remains blocked pending human jurist approval of `tests/golden/uc2.yaml`.
 - M9.4 pushed through `abcd9f9`; PR #3 is open at https://github.com/fedec65/bettercallclaude_hermes/pull/3 with an explicit do-not-merge jurist gate. Devin review is being awaited.
 - Devin PR #3 found five software issues: packaged fixture loading, portable allowlist, draft-before-gates, routing success output, and identical assembled/validated memo in eval. All were corrected with regression coverage. User subsequently reported jurist approval; `tests/golden/uc2.yaml` is now `approved` on 2026-12-06 with reviewer identity not recorded. A fresh Devin review is required before merge.
+- Pushed M9.4 review fixes as `06fbade`, replied to all five Devin threads, updated PR review status, and requested review of the latest head. Software and jurist gates are complete; only Devin blocks merge.
+- Devin's latest PR #3 pass resolved those five and added two smaller issues. The success path now displays gatekeeper `message_for_user` and `recommended_action` alongside the unchanged memo; golden validation uses declared `ajv@8.20.0` with no Python runtime. Fresh checks: 14 Node tests, 28 Python tests, eval approved, no moderate Ajv advisory; four low pre-existing markdownlint/KaTeX advisories remain.
 
 ## Next Steps
 
