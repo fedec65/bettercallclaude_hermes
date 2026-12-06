@@ -49,6 +49,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - M9.5 implementation complete in commits `780811e`, `9a2bced`, and `87b9e9c`. Verification: 14 Node tests, 45 Python tests, UC2 eval approved, both artifact validations, real Hermes strict block/balanced approve/Ollama exemption, and packaged delivery guard preserving G1 plus blocking UNVERIFIED. No network calls.
 - M9.5 pushed through `ddf4cc0`; PR #4 is open at https://github.com/fedec65/bettercallclaude_hermes/pull/4 and awaiting Devin review before merge.
 - Devin PR #4 found missing claim/source coverage, memo/finding tier mismatch, name-only Ollama exemption, and malformed jurisdiction maps. Fixes require every sourced pair, matching tiers, explicit `local_ollama: true` without remote endpoints, and mapping validation. 49 Python tests pass; fresh Devin review required before merge.
+- Pushed M9.5 fixes as `281d56e`, replied to all four threads, and requested re-review. Runtime probe confirms explicit local Ollama exemption and remote blocking. Merge awaits Devin.
+- Devin resolved those four and identified claim-renumbering risk in citation handoff. The orchestrator now passes exact memo, actual findings, and excerpts; citation skill preserves existing claim IDs regardless of memo order. 50 Python tests and all Node/eval checks pass. New review required before merge.
 
 ## Next Steps
 

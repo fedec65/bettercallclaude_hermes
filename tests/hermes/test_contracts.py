@@ -296,6 +296,19 @@ class ContractSchemaTests(unittest.TestCase):
             schema = load_contract_schema(contract_name)
             self.assertNotIn("const", schema["properties"]["agent"])
 
+    def test_citation_handoff_preserves_existing_claim_ids(self):
+        orchestrator = (
+            PROJECT_ROOT / "skills" / "intl-orchestrator" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        citation = (
+            PROJECT_ROOT / "skills" / "intl-citation-specialist" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("actual JurisdictionFinding objects", orchestrator)
+        self.assertIn("existing claim.id", citation)
+        self.assertIn("Do not renumber", citation)
+        self.assertIn("memo order", citation)
+
     def test_summarizer_releases_only_the_reviewed_draft(self):
         source = (
             PROJECT_ROOT / "skills" / "intl-summarizer" / "SKILL.md"

@@ -250,7 +250,7 @@ Il routing Anwaltsgeheimnis delle edizioni nazionali viene generalizzato in **pr
 | Guardrail | Requisito |
 |---|---|
 | Coverage tier | Obbligatorio su ogni risposta e per ogni giurisdizione |
-| Verifica citazioni | `citation-content-verify` obbligatorio prima della consegna; MISMATCH o UNVERIFIED bloccano la consegna automatica; il tool nativo `bcc_delivery_guard` ricontrolla report, memo e warning prima del rilascio, richiede ogni coppia claim/fonte e allinea i tier del memo ai finding |
+| Verifica citazioni | `citation-content-verify` obbligatorio prima della consegna; MISMATCH o UNVERIFIED bloccano la consegna automatica; il tool nativo `bcc_delivery_guard` ricontrolla report, memo e warning prima del rilascio, richiede ogni coppia claim/fonte, conserva gli ID esistenti dei finding indipendentemente dall'ordine del memo e allinea i tier ai finding |
 | Gatekeeper | Ogni affermazione in tier C porta la segnalazione "consultare avvocato locale" |
 | Esercizio abusivo della professione (UPL) | Avvertenze adattate alla giurisdizione dell'utente e a quelle trattate; nessuna formulazione da "consulenza legale" |
 | Datazione | Ogni fonte con data di consultazione; avviso se la fonte non è consolidata |

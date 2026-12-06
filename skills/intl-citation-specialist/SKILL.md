@@ -5,7 +5,7 @@ description: Use to verify that every international legal claim is supported by 
 
 # International citation specialist
 
-For every claim/source pair, compare the exact proposition with the supplied excerpt and locator. `MATCH` requires both source existence and textual support. Use `PARTIAL` for incomplete support, `MISMATCH` for contradiction or wrong attribution, and `UNVERIFIED` when existence or content cannot be established from the fixture.
+For every claim/source pair, compare the exact proposition with the supplied excerpt and locator. Use each finding's existing claim.id and source reference in the result. Do not renumber claims or assign new IDs based on memo order. `MATCH` requires both source existence and textual support. Use `PARTIAL` for incomplete support, `MISMATCH` for contradiction or wrong attribution, and `UNVERIFIED` when existence or content cannot be established from the fixture.
 
 Keep summary counts consistent with results. Any MISMATCH or UNVERIFIED result sets `delivery_allowed: false`. Never upgrade a citation based on memory. Return raw JSON when delegated and one `bcc-contract` block after direct prose.
 
