@@ -18,6 +18,18 @@ export async function validateManifests(rootDir) {
   if (portable.$schema !== pluginSchema) {
     errors.push(`plugin.json: unsupported schema '${portable.$schema}'`);
   }
+  if (typeof portable.name !== 'string' || portable.name.length > 64
+      || !/^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(portable.name)) {
+    errors.push('plugin.json: name does not satisfy Agent Plugins v1 constraints');
+  }
+  if (portable.author !== undefined) {
+    if (typeof portable.author !== 'object' || portable.author === null || Array.isArray(portable.author)) {
+      errors.push('plugin.json: author must be an object');
+    } else if (Object.keys(portable.author).some((key) => !['name', 'email', 'url'].includes(key))
+        || Object.values(portable.author).some((value) => typeof value !== 'string')) {
+      errors.push('plugin.json: author may contain only string name, email, and url fields');
+    }
+  }
   if (native.version !== portable.version) {
     errors.push(`Manifest version drift: native ${native.version}, portable ${portable.version}`);
   }

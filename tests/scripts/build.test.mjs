@@ -29,6 +29,7 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
     }),
     '__init__.py': 'from hermes_bcc.registration import register\n',
     'pyproject.toml': '[project]\nname = "bettercallclaude-international"\n',
+    'LICENSE': 'GNU AFFERO GENERAL PUBLIC LICENSE\n',
     '.mcp.json': JSON.stringify({ mcpServers: {} }),
     'hermes_bcc/__init__.py': '',
     'hermes_bcc/registration.py': 'def register(ctx):\n    pass\n',
@@ -60,6 +61,8 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
   assert.equal(await exists(join(portable, '__init__.py')), false);
   assert.equal(await exists(join(portable, 'hermes_bcc')), false);
   for (const artifact of [native, portable]) {
+    assert.equal(await exists(join(artifact, 'LICENSE')), true);
+    assert.equal(await readFile(join(artifact, 'LICENSE'), 'utf8'), files.LICENSE);
     assert.equal(await readFile(join(artifact, 'skills', 'intl-legal', 'SKILL.md'), 'utf8'), files['skills/intl-legal/SKILL.md']);
     assert.equal(await readFile(join(artifact, 'packs', 'de', 'SKILL.md'), 'utf8'), files['packs/de/SKILL.md']);
     assert.equal(await readFile(join(artifact, 'schemas', 'source-record.schema.json'), 'utf8'), files['schemas/source-record.schema.json']);

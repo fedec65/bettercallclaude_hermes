@@ -8,6 +8,8 @@ Auto-maintained during conversation. Do not delete.
 - 2026-12-06: user approved the seven-sprint plan and M9.1 was executed. Native Hermes and Agent Plugins v1 must be separate distribution artifacts because Hermes v0.21.6 gives `plugin.yaml` precedence over a sibling `plugin.json`. Canonical native commands use hyphens (`/intl-legal`); Telegram menus use underscores (`/intl_legal`).
 - 2026-12-06: M9.2 uses shared root sources with `npm run build` generating isolated `dist/hermes-native/` and `dist/agent-plugins-v1/` artifacts. The root native entry point uses a package-relative import (`.hermes_bcc.registration`) because Hermes does not add the plugin directory to `sys.path`.
 - 2026-12-06: user requested Git activation and an initial baseline commit containing the completed and verified M9.1–M9.2 work.
+- 2026-12-06: configured `origin` as `https://github.com/fedec65/bettercallclaude_hermes.git`; no push was requested or performed.
+- 2026-12-06: created local `dev` from the initially unrelated `origin/main` (license-only), cherry-picked the baseline as commit `474445f`, pushed `origin/dev`, and opened PR #1 (`dev` → `main`): https://github.com/fedec65/bettercallclaude_hermes/pull/1. Merge is explicitly blocked until a Devin review arrives.
 
 ## Key Context
 
@@ -17,9 +19,11 @@ Auto-maintained during conversation. Do not delete.
 - M9.1 aligned all product/contract references to the actual `docs/` paths and recorded M9.1–M9.7 in `docs/AGENTS.md`. Native and portable spikes passed `hermes plugins doctor --ci` and `hermes plugins validate`; command registration was verified on Hermes v0.21.6. Markdown/npm project checks were unavailable because tooling is not implemented.
 - M9.2 added native manifests/registration, installation-only `intl-legal` and `intl-jurisdiction` skills, empty canonical MCP configuration, isolated builds, lint/frontmatter/manifest validation and unit tests. Fresh verification passed: 7 Node tests, 2 Python tests, `npm run check`, and Hermes doctor/validate on both generated artifacts.
 - `npm audit` reports four low-severity development-only transitive advisories through KaTeX; npm proposes a markdownlint-cli2 downgrade, which was not applied. Hermes `--install-deps` also emits a pre-existing bundled `solstice`/`httpx` warning while returning successful validation with zero plugin warnings.
+- 2026-12-06: Devin PR #1 review identified three M9.2 defects; regression-first fixes now pass native skill metadata through `ctx.register_skill`, validate portable name/author shapes, and copy `LICENSE` into both artifacts. Fresh checks passed: 8 Node tests, 3 Python tests, build, and doctor/validate for both package formats.
 
 ## Modified Files
 <!-- Files touched this session -->
+- `scripts/lib/manifests.mjs` (2026-12-06 17:29:41)
 - `.gitignore` (2026-12-06 17:17:24)
 - `__init__.py` (2026-12-06 15:32:15)
 - `.mcp.json` (2026-12-06 15:28:58)

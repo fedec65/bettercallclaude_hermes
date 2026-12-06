@@ -11,6 +11,7 @@ class RecordingContext:
     def __init__(self):
         self.commands = {}
         self.skills = {}
+        self.skill_metadata = {}
 
     def register_command(self, name, handler, description="", args_hint=""):
         self.commands[name] = {
@@ -19,8 +20,12 @@ class RecordingContext:
             "args_hint": args_hint,
         }
 
-    def register_skill(self, name, path):
+    def register_skill(self, name, path, description="", frontmatter=None):
         self.skills[name] = Path(path)
+        self.skill_metadata[name] = {
+            "description": description,
+            "frontmatter": frontmatter or {},
+        }
 
 
 class RegistrationTests(unittest.TestCase):
@@ -54,6 +59,18 @@ class RegistrationTests(unittest.TestCase):
         for name, path in context.skills.items():
             self.assertTrue(path.is_file(), path)
             self.assertEqual(path, PROJECT_ROOT / "skills" / name / "SKILL.md")
+
+    def test_register_exposes_skill_activation_metadata(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+
+        for name, metadata in context.skill_metadata.items():
+            self.assertIn("Do NOT use", metadata["description"])
+            self.assertEqual(metadata["frontmatter"]["name"], name)
+            self.assertEqual(
+                metadata["frontmatter"]["description"],
+                metadata["description"],
+            )
 
     def test_commands_do_not_claim_legal_work_is_available(self):
         context = RecordingContext()

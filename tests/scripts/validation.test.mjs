@@ -72,6 +72,26 @@ test('validateManifests accepts matching native and portable manifests', async (
   assert.deepEqual(await validateManifests(directory), []);
 });
 
+test('validateManifests rejects invalid portable fields with a supported schema', async (t) => {
+  const directory = await temporaryDirectory(t);
+  await write(directory, 'plugin.yaml', 'name: Invalid_Name\nversion: 0.1.0\n');
+  await write(directory, 'plugin.json', JSON.stringify({
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+    name: 'Invalid_Name',
+    version: '0.1.0',
+    author: 'BetterCallClaude Associazione',
+  }));
+  await write(directory, 'mcp.json', JSON.stringify({
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+    mcpServers: {},
+  }));
+
+  const errors = await validateManifests(directory);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /plugin\.json: name/);
+  assert.match(errors[1], /plugin\.json: author must be an object/);
+});
+
 test('validateManifests reports version drift and an unsupported schema', async (t) => {
   const directory = await temporaryDirectory(t);
   await write(directory, 'plugin.yaml', 'name: bettercallclaude-international\nversion: 0.1.0\n');
