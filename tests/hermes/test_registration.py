@@ -15,6 +15,15 @@ class RecordingContext:
         self.commands = {}
         self.skills = {}
         self.skill_metadata = {}
+        self.tools = {}
+
+    def register_tool(self, name, toolset, schema, handler, **kwargs):
+        self.tools[name] = {
+            "toolset": toolset,
+            "schema": schema,
+            "handler": handler,
+            "options": kwargs,
+        }
 
     def register_command(self, name, handler, description="", args_hint=""):
         self.commands[name] = {
@@ -92,6 +101,16 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(
             frontmatter["description"],
             "Installation check. Do NOT use for legal research.",
+        )
+
+    def test_register_adds_contract_delegation_tool(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+
+        self.assertEqual(set(context.tools), {"bcc_delegate_contract"})
+        self.assertEqual(
+            context.tools["bcc_delegate_contract"]["toolset"],
+            "bettercallclaude-international",
         )
 
     def test_commands_do_not_claim_legal_work_is_available(self):
