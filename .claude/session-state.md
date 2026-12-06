@@ -60,6 +60,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - User confirmed they are a jurist and approved the M9.6 pack/catalog content on 2026-12-06. All pack markers removed, `reviewed_by: user-maintainer`, and `mvp-catalog.yaml` is approved. Release validation must pass after regeneration.
 - Final M9.6 verification passes: 18 Node tests, 64 Python tests, both goldens approved, release validation, both Hermes formats, and packaged research handler with mocked MCP allowing public concepts while blocking client fields. Native registration now has 37 skills, 8 commands, 3 tools, 1 hook. No live calls.
 - Follow-up Devin M9.6 found native MCP setup and error-envelope issues. `research_query` now converts grant/connection exceptions and non-`ok` envelopes to `source_unavailable` with `mcp_servers` plus `mcp_allowlist` guidance. 66 Python tests and all Node checks pass. Fresh review required.
+- Pushed native MCP fixes as `e89069c`, replied to both Devin threads, and requested re-review. Real Hermes host-config probe confirms source_unavailable guidance. Merge awaits the latest result.
+- Devin follow-up found categorized grant-key and argument-error guidance issues. Setup now uses public `ctx.plugin_id`; non-permission/connection envelope failures advise correcting request arguments instead of changing setup. 67 Python tests and full Node checks pass.
 
 ## Next Steps
 

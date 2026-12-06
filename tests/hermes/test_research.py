@@ -109,7 +109,8 @@ class ResearchTests(unittest.TestCase):
         result = json.loads(research_query(context, public_request()))
         self.assertEqual(result["contract"], "AgentError")
         self.assertEqual(result["code"], "source_unavailable")
-        self.assertIn("mcp_allowlist", result["suggested_next_step"])
+        self.assertIn("arguments", result["suggested_next_step"])
+        self.assertNotIn("mcp_allowlist", result["suggested_next_step"])
         self.assertIn("missing required parameter", result["message"])
 
     def test_missing_grant_or_connection_has_setup_guidance(self):
@@ -121,6 +122,19 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(result["code"], "source_unavailable")
         self.assertIn("mcp_servers", result["suggested_next_step"])
         self.assertIn("mcp_allowlist", result["suggested_next_step"])
+
+    def test_categorized_install_uses_effective_plugin_grant_key(self):
+        class CategorizedContext(Context):
+            plugin_id = "legal/hermes-native"
+
+            def call_mcp(self, server, tool, arguments=None, **kwargs):
+                raise PermissionError("source is not allowed")
+
+        result = json.loads(research_query(CategorizedContext(), public_request()))
+        self.assertIn(
+            "plugins.entries.legal/hermes-native.mcp_allowlist",
+            result["suggested_next_step"],
+        )
 
     def test_tool_registration_exposes_required_privacy_inputs(self):
         context = Context()
