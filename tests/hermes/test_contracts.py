@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import types
 import unittest
@@ -260,6 +261,12 @@ class ContractSchemaTests(unittest.TestCase):
         examples = {
             "intl-orchestrator": "MatterIntake",
             "jurisdiction-resolver": "JurisdictionResolution",
+            "conflict-of-laws-agent": "ConflictOfLawsAnalysis",
+            "civil-law-expert": "JurisdictionFinding",
+            "adversary": "AdversarialAssessment",
+            "local-counsel-gatekeeper": "GatekeeperReport",
+            "intl-citation-specialist": "CitationVerification",
+            "intl-summarizer": "Deliverable",
         }
         for skill_name, contract_name in examples.items():
             with self.subTest(skill=skill_name):
@@ -268,6 +275,26 @@ class ContractSchemaTests(unittest.TestCase):
                 ).read_text(encoding="utf-8")
                 payload = parse_contract_text(source)
                 self.assertEqual(payload["contract"], contract_name)
+
+    def test_researcher_source_record_example_validates(self):
+        source = (
+            PROJECT_ROOT / "skills" / "intl-legal-researcher" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        match = re.search(r"```json\r?\n([\s\S]*?)```", source)
+        self.assertIsNotNone(match)
+        payload = json.loads(match.group(1))
+        schema = load_contract_schema("SourceRecord")
+        validator_for(schema)(schema).validate(payload)
+        self.assertNotIn("contract", payload)
+
+    def test_multi_producer_contracts_do_not_pin_example_agent(self):
+        for contract_name in (
+            "JurisdictionFinding",
+            "AdversarialAssessment",
+            "Deliverable",
+        ):
+            schema = load_contract_schema(contract_name)
+            self.assertNotIn("const", schema["properties"]["agent"])
 
     def test_entry_skills_define_distinct_native_and_portable_paths(self):
         for skill_name in ("intl-legal", "intl-jurisdiction"):

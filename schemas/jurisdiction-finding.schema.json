@@ -29,7 +29,7 @@
       "type": "string"
     },
     "agent": {
-      "const": "civil-law-expert"
+      "type": "string"
     },
     "created_at": {
       "type": "string",

@@ -77,6 +77,13 @@ class RegistrationTests(unittest.TestCase):
             "intl-jurisdiction",
             "intl-orchestrator",
             "jurisdiction-resolver",
+            "intl-legal-researcher",
+            "conflict-of-laws-agent",
+            "civil-law-expert",
+            "adversary",
+            "local-counsel-gatekeeper",
+            "intl-citation-specialist",
+            "intl-summarizer",
         })
         self.assertNotIn("intl:legal", context.commands)
         for name, path in context.skills.items():

@@ -31,7 +31,7 @@
       "type": "string"
     },
     "agent": {
-      "const": "intl-summarizer"
+      "type": "string"
     },
     "created_at": {
       "type": "string",

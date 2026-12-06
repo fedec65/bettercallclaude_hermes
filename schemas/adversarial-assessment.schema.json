@@ -28,7 +28,7 @@
       "type": "string"
     },
     "agent": {
-      "const": "judicial-analyst"
+      "type": "string"
     },
     "created_at": {
       "type": "string",
