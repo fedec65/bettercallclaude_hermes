@@ -1,11 +1,46 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 
+import { buildPackages } from './build.mjs';
+
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
+
+async function evaluateCatalog(golden) {
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), 'bcc-mvp-catalog-'));
+  try {
+    const { portable } = await buildPackages({
+      rootDir: projectRoot,
+      outputDir: join(temporaryDirectory, 'dist'),
+    });
+    const skills = await readdir(join(projectRoot, 'skills'));
+    const packs = await readdir(join(projectRoot, 'packs'));
+    const nativeMcp = JSON.parse(await readFile(join(projectRoot, 'mcp.json'), 'utf8'));
+    const portableSkills = await readdir(join(portable, 'skills'));
+    const portableMcp = JSON.parse(await readFile(join(portable, 'mcp.json'), 'utf8'));
+    const expected = golden.expected;
+
+    for (const skill of expected.native_skills) {
+      assert.ok(skills.includes(skill), `Missing native skill ${skill}`);
+    }
+    for (const pack of expected.native_packs) {
+      assert.ok(packs.includes(pack), `Missing native pack ${pack}`);
+    }
+    for (const server of expected.native_mcp) {
+      assert.ok(nativeMcp.mcpServers[server], `Missing native MCP server ${server}`);
+      assert.equal(nativeMcp.mcpServers[server].type, 'http');
+    }
+    assert.deepEqual(portableSkills.sort(), [...expected.portable_skills].sort());
+    assert.deepEqual(Object.keys(portableMcp.mcpServers), expected.portable_mcp);
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
+  }
+  console.log(`${golden.id.toUpperCase()} fixture PASS (review_status: ${golden.review_status})`);
+}
 
 async function evaluate(caseId) {
   if (!/^[a-z0-9-]+$/.test(caseId)) {
@@ -20,6 +55,10 @@ async function evaluate(caseId) {
       throw new Error(`Golden case '${caseId}' not found`);
     }
     throw error;
+  }
+  if (golden.kind === 'catalog') {
+    await evaluateCatalog(golden);
+    return;
   }
   const fixture = JSON.parse(await readFile(join(projectRoot, golden.fixture), 'utf8'));
   const stages = new Map(fixture.stages.map((stage) => [stage.id, stage.payload]));

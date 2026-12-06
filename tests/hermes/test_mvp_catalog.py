@@ -82,6 +82,32 @@ class MvpCatalogTests(unittest.TestCase):
         self.assertIn("pack-de", context.skills)
         self.assertTrue(context.skills["pack-de"].is_file())
 
+    def test_orchestrator_routes_legal_families_and_loads_packs_on_demand(self):
+        source = (
+            PROJECT_ROOT / "skills" / "intl-orchestrator" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        for family, role in {
+            "common_law": "common-law-expert",
+            "civil_law": "civil-law-expert",
+            "mixed": "mixed-systems-expert",
+            "islamic_influenced": "islamic-law-influenced-expert",
+            "eu_supranational": "eu-supranational-expert",
+            "public_international": "public-intl-arbitration-expert",
+        }.items():
+            self.assertIn(f"`{family}`", source)
+            self.assertIn(f"`{role}`", source)
+        self.assertIn("only after JurisdictionResolution", source)
+        self.assertIn("pack-<code>", source)
+
+    def test_researcher_limits_live_native_queries_to_anonymized_concepts(self):
+        source = (
+            PROJECT_ROOT / "skills" / "intl-legal-researcher" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("anonymized legal concepts", source)
+        self.assertIn("privacy hook", source)
+        self.assertIn("configured native source", source)
+        self.assertIn("Portable", source)
+
     def test_islamic_role_separates_state_and_religious_principles(self):
         source = (
             PROJECT_ROOT / "skills" / "islamic-law-influenced-expert" / "SKILL.md"
