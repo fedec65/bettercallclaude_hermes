@@ -15,6 +15,21 @@ class RecordingContext:
         self.commands = {}
         self.skills = {}
         self.skill_metadata = {}
+        self.tools = {}
+        self.injected_messages = []
+        self.accept_injection = True
+
+    def register_tool(self, name, toolset, schema, handler, **kwargs):
+        self.tools[name] = {
+            "toolset": toolset,
+            "schema": schema,
+            "handler": handler,
+            "options": kwargs,
+        }
+
+    def inject_message(self, content, role="user", **kwargs):
+        self.injected_messages.append({"content": content, "role": role, **kwargs})
+        return self.accept_injection
 
     def register_command(self, name, handler, description="", args_hint=""):
         self.commands[name] = {
@@ -57,7 +72,12 @@ class RegistrationTests(unittest.TestCase):
         self.plugin.register(context)
 
         self.assertEqual(set(context.commands), {"intl-legal", "intl-jurisdiction"})
-        self.assertEqual(set(context.skills), {"intl-legal", "intl-jurisdiction"})
+        self.assertEqual(set(context.skills), {
+            "intl-legal",
+            "intl-jurisdiction",
+            "intl-orchestrator",
+            "jurisdiction-resolver",
+        })
         self.assertNotIn("intl:legal", context.commands)
         for name, path in context.skills.items():
             self.assertTrue(path.is_file(), path)
@@ -94,13 +114,48 @@ class RegistrationTests(unittest.TestCase):
             "Installation check. Do NOT use for legal research.",
         )
 
-    def test_commands_do_not_claim_legal_work_is_available(self):
+    def test_register_adds_contract_delegation_tool(self):
         context = RecordingContext()
         self.plugin.register(context)
 
-        for command in context.commands.values():
+        self.assertEqual(set(context.tools), {"bcc_delegate_contract"})
+        self.assertEqual(
+            context.tools["bcc_delegate_contract"]["toolset"],
+            "bettercallclaude-international",
+        )
+
+    def test_commands_inject_selected_operational_skill(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+
+        for command_name, command in context.commands.items():
+            result = command["handler"]("example question")
+            self.assertIsNone(result)
+            message = context.injected_messages[-1]["content"]
+            self.assertIn(f'User invoked "{command_name}"', message)
+            self.assertIn("example question", message)
+            self.assertIn("bcc_delegate_contract", message)
+
+    def test_commands_require_a_question(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+
+        for command_name, command in context.commands.items():
+            message = command["handler"]("  ")
+            self.assertIn(f"Usage: /{command_name}", message)
+        self.assertEqual(context.injected_messages, [])
+
+    def test_commands_report_rejected_injection_without_legal_analysis(self):
+        context = RecordingContext()
+        context.accept_injection = False
+        self.plugin.register(context)
+
+        for command_name, command in context.commands.items():
             message = command["handler"]("example question")
-            self.assertIn("not available", message)
+            self.assertIn(
+                f'skill_view("bettercallclaude-international:{command_name}")',
+                message,
+            )
             self.assertIn("No legal analysis was performed", message)
 
 

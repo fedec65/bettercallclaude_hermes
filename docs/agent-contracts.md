@@ -7,7 +7,7 @@
 | Related | `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md` |
 | Schema dialect | JSON Schema 2020-12 |
 
-This document defines **what agents pass to each other**. Every agent output that another agent or the orchestrator consumes MUST validate against one of these contracts. Machine-readable copies live in `schemas/*.schema.json` and are generated from this file (`npm run validate` checks they are in sync).
+This document defines **what agents pass to each other**. Every agent output that another agent or the orchestrator consumes MUST validate against one of these contracts. Machine-readable copies live in `schemas/*.schema.json` and are generated from this file with `npm run generate:contracts`; `npm run validate` checks that they are in sync.
 
 ## 0. Conventions
 
@@ -24,6 +24,8 @@ An agent returns human-readable prose for the user **and** exactly one machine b
 - The orchestrator parses only the `bcc-contract` block. Prose is never parsed.
 - If an agent cannot produce a valid contract, it returns an `AgentError` (§11) instead — never a partial or invented one.
 - Unknown fields are allowed but ignored; missing required fields are an error.
+
+Hermes delegation is the exception to the fenced representation: when `delegate_task` receives `output_schema`, its final response MUST be only the raw JSON object, without prose or a code fence. The native `bcc_delegate_contract` tool combines the requested schema with `AgentError`, forces `background: false` through Hermes's public Python delegation API, and resolves the active parent from the current turn. It accepts a result only when `schema_valid` is `true` and its contract identity is the requested one or `AgentError`. A schema-valid `AgentError` preserves its original code and recovery guidance. Otherwise the tool returns a new `AgentError` with code `contract_unfulfillable`; it never extracts a contract from an invalid summary. Direct, non-delegated agent responses continue to use exactly one `bcc-contract` block.
 
 ### 0.2 Shared types
 
@@ -49,6 +51,14 @@ An agent returns human-readable prose for the user **and** exactly one machine b
     "SourceRef": {
       "type": "string",
       "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
     }
   }
 }
@@ -90,13 +100,13 @@ Produced by `intl-orchestrator` from the user request. Contains the anonymised m
   "complexity": "integer 1-10",
   "question": "string — the legal question, anonymised",
   "facts": [
-    { "id": "F1", "text": "string", "date": "IsoDate | null", "status": "undisputed | alleged | unknown" }
+    { "id": "FactRef", "text": "string", "date": "IsoDate | null", "status": "undisputed | alleged | unknown" }
   ],
   "parties": [
     { "placeholder": "PARTY_A", "type": "natural_person | company | state | other", "seat_or_residence": "JurisdictionCode | null" }
   ],
   "documents": [
-    { "id": "D1", "type": "contract | judgment | correspondence | other", "governing_law_clause": "string | null", "forum_clause": "string | null" }
+    { "id": "DocumentRef", "type": "contract | judgment | correspondence | other", "governing_law_clause": "string | null", "forum_clause": "string | null" }
   ],
   "user_constraints": ["string"]
 }
@@ -121,7 +131,7 @@ Required: envelope, `user_language`, `privacy_mode`, `intent`, `question`.
       "legal_family": "LegalFamily",
       "roles": ["applicable_law_candidate", "forum_candidate", "enforcement", "regulatory", "comparison"],
       "connecting_factors": [
-        { "factor": "seat | residence | place_of_performance | place_of_harm | situs | choice_of_law_clause | choice_of_forum_clause | nationality | market_targeted | other", "fact_ref": "F1 | D1", "note": "string" }
+        { "factor": "seat | residence | place_of_performance | place_of_harm | situs | choice_of_law_clause | choice_of_forum_clause | nationality | market_targeted | other", "fact_ref": "FactRef | DocumentRef", "note": "string" }
       ],
       "coverage_tier_expected": "CoverageTier",
       "pack": { "id": "de", "level": "deep | light | base | none" },

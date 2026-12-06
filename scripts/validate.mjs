@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildPackages } from './build.mjs';
+import { validateContractSchemas } from './lib/contracts.mjs';
 import { validateManifests } from './lib/manifests.mjs';
 import { validateSkills } from './lib/skills.mjs';
 import { syncMcp } from './sync-mcp.mjs';
@@ -13,6 +14,7 @@ await syncMcp({ source: join(projectRoot, '.mcp.json'), destination: join(projec
 const errors = [
   ...await validateManifests(projectRoot),
   ...await validateSkills(join(projectRoot, 'skills')),
+  ...await validateContractSchemas(projectRoot),
 ];
 const temporaryDirectory = await mkdtemp(join(tmpdir(), 'bcc-validate-'));
 try {

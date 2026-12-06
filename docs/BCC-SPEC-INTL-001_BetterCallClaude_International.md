@@ -95,6 +95,10 @@ flowchart TD
 | Conoscenza | Country pack (skill) | Dati specifici per Paese caricati on demand |
 | Fonti | Server MCP | Recupero fonti primarie |
 
+### 4.3 Bridge dei contratti Hermes
+
+In M9.3 il tool nativo `bcc_delegate_contract` carica gli schemi generati in `schemas/`, risolve il parent attivo e invoca l'API Python pubblica `delegate_task` in modo sincrono con `output_schema`. Lo schema ammette il risultato richiesto oppure `AgentError`, preservando codice e recupero originali. La risposta delegata contiene solo JSON grezzo; gli output diretti non delegati mantengono il blocco `bcc-contract`. Le skill `intl-orchestrator` e `jurisdiction-resolver` coprono intake e routing, con tier atteso C quando non esistono pack o fonti. Il pacchetto Agent Plugins v1 omette l'orchestratore nativo e usa un percorso diretto ridotto, senza delega o enforcement schema. Il resolver viene selezionato tramite il qualified name pubblicato da `skills_list()` per lo stesso pacchetto; le domande bloccanti vengono poste nella sessione corrente prima di emettere il contratto. Ricerca legale, verifica delle citazioni e deliverable finale restano fuori da M9.3.
+
 ## 5. Agenti
 
 | Agente | Tipo | Input | Output | Note |
@@ -272,6 +276,7 @@ bettercallclaude-international/
   pyproject.toml             # dipendenze Python dell'adapter
   plugin.json                 # manifest Agent Plugins v1 (artefatto separato)
   mcp.json / .mcp.json
+  schemas/                    # JSON Schema generati da docs/agent-contracts.md
   dist/
     hermes-native/            # artefatto nativo generato
     agent-plugins-v1/         # artefatto portabile generato

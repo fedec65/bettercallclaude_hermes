@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "generate:contracts": "node scripts/generate-contracts.mjs",
     "lint": "markdownlint-cli2 && node scripts/lint-frontmatter.mjs",
     "validate": "node scripts/validate.mjs",
     "sync:mcp": "node scripts/sync-mcp.mjs",

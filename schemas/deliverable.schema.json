@@ -1,0 +1,592 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Deliverable",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contract",
+    "version",
+    "run_id",
+    "agent",
+    "created_at",
+    "user_language",
+    "summary",
+    "jurisdiction_table",
+    "sections",
+    "conflict_of_laws",
+    "risks_and_gaps",
+    "gatekeeper_flags",
+    "sources",
+    "disclaimers",
+    "files"
+  ],
+  "properties": {
+    "contract": {
+      "const": "Deliverable"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "agent": {
+      "const": "intl-summarizer"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "user_language": {
+      "$ref": "#/$defs/LanguageCode"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "jurisdiction_table": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "code",
+          "roles",
+          "coverage_tier",
+          "key_sources"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/JurisdictionCode"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "coverage_tier": {
+            "$ref": "#/$defs/CoverageTier"
+          },
+          "key_sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/SourceRef"
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "heading",
+          "body_markdown"
+        ],
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "body_markdown": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "conflict_of_laws": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ConflictOfLawsAnalysis"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "risks_and_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "gatekeeper_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRecord"
+      }
+    },
+    "disclaimers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "path",
+          "type"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "const": "md"
+              },
+              {
+                "const": "docx"
+              },
+              {
+                "const": "html"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
+    },
+    "ConflictOfLawsAnalysis": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "contract",
+        "version",
+        "run_id",
+        "agent",
+        "created_at",
+        "forum_analysis",
+        "applicable_law",
+        "recognition_and_enforcement",
+        "renvoi_or_divergence",
+        "confidence",
+        "sources"
+      ],
+      "properties": {
+        "contract": {
+          "const": "ConflictOfLawsAnalysis"
+        },
+        "version": {
+          "const": "0.1"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "agent": {
+          "const": "conflict-of-laws-agent"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "forum_analysis": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "forum",
+              "basis",
+              "instrument_source",
+              "jurisdiction_available",
+              "reasoning"
+            ],
+            "properties": {
+              "forum": {
+                "$ref": "#/$defs/JurisdictionCode"
+              },
+              "basis": {
+                "type": "string"
+              },
+              "instrument_source": {
+                "$ref": "#/$defs/SourceRef"
+              },
+              "jurisdiction_available": {
+                "anyOf": [
+                  {
+                    "const": "yes"
+                  },
+                  {
+                    "const": "no"
+                  },
+                  {
+                    "const": "uncertain"
+                  }
+                ]
+              },
+              "reasoning": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "applicable_law": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "issue",
+              "seen_from_forum",
+              "conflict_rule",
+              "conflict_rule_source",
+              "result",
+              "mandatory_rules_overriding",
+              "reasoning"
+            ],
+            "properties": {
+              "issue": {
+                "type": "string"
+              },
+              "seen_from_forum": {
+                "$ref": "#/$defs/JurisdictionCode"
+              },
+              "conflict_rule": {
+                "type": "string"
+              },
+              "conflict_rule_source": {
+                "$ref": "#/$defs/SourceRef"
+              },
+              "result": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/JurisdictionCode"
+                  },
+                  {
+                    "const": "uncertain"
+                  }
+                ]
+              },
+              "mandatory_rules_overriding": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": [
+                    "code",
+                    "rule",
+                    "source"
+                  ],
+                  "properties": {
+                    "code": {
+                      "$ref": "#/$defs/JurisdictionCode"
+                    },
+                    "rule": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "$ref": "#/$defs/SourceRef"
+                    }
+                  }
+                }
+              },
+              "reasoning": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "recognition_and_enforcement": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "from",
+              "to",
+              "decision_type",
+              "instrument",
+              "instrument_source",
+              "assessment",
+              "obstacles"
+            ],
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/JurisdictionCode"
+              },
+              "to": {
+                "$ref": "#/$defs/JurisdictionCode"
+              },
+              "decision_type": {
+                "anyOf": [
+                  {
+                    "const": "judgment"
+                  },
+                  {
+                    "const": "arbitral_award"
+                  },
+                  {
+                    "const": "settlement"
+                  }
+                ]
+              },
+              "instrument": {
+                "type": "string"
+              },
+              "instrument_source": {
+                "$ref": "#/$defs/SourceRef"
+              },
+              "assessment": {
+                "anyOf": [
+                  {
+                    "const": "likely"
+                  },
+                  {
+                    "const": "possible"
+                  },
+                  {
+                    "const": "unlikely"
+                  },
+                  {
+                    "const": "uncertain"
+                  }
+                ]
+              },
+              "obstacles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "renvoi_or_divergence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "SourceRecord": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "jurisdiction",
+        "type",
+        "title",
+        "citation",
+        "issuing_authority",
+        "date",
+        "in_force",
+        "language",
+        "official_url",
+        "retrieved_via",
+        "retrieved_at",
+        "source_document_id",
+        "excerpt",
+        "excerpt_locator",
+        "licence",
+        "is_primary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "jurisdiction": {
+          "$ref": "#/$defs/JurisdictionCode"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "const": "legislation"
+            },
+            {
+              "const": "case_law"
+            },
+            {
+              "const": "regulation"
+            },
+            {
+              "const": "guidance"
+            },
+            {
+              "const": "treaty"
+            },
+            {
+              "const": "gazette"
+            },
+            {
+              "const": "commentary"
+            },
+            {
+              "const": "secondary"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "citation": {
+          "type": "string"
+        },
+        "issuing_authority": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IsoDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "in_force": {
+          "anyOf": [
+            {
+              "const": "yes"
+            },
+            {
+              "const": "no"
+            },
+            {
+              "const": "partially"
+            },
+            {
+              "const": "unknown"
+            }
+          ]
+        },
+        "language": {
+          "$ref": "#/$defs/LanguageCode"
+        },
+        "official_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retrieved_via": {
+          "type": "string"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_document_id": {
+          "type": "string"
+        },
+        "excerpt": {
+          "type": "string"
+        },
+        "excerpt_locator": {
+          "type": "string"
+        },
+        "licence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_primary": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

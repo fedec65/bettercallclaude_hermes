@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MatterIntake",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contract",
+    "version",
+    "run_id",
+    "agent",
+    "created_at",
+    "user_language",
+    "privacy_mode",
+    "intent",
+    "question"
+  ],
+  "properties": {
+    "contract": {
+      "const": "MatterIntake"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "agent": {
+      "const": "intl-orchestrator"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "user_language": {
+      "$ref": "#/$defs/LanguageCode"
+    },
+    "user_jurisdiction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JurisdictionCode"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "privacy_mode": {
+      "anyOf": [
+        {
+          "const": "strict"
+        },
+        {
+          "const": "balanced"
+        },
+        {
+          "const": "cloud"
+        }
+      ]
+    },
+    "intent": {
+      "anyOf": [
+        {
+          "const": "research"
+        },
+        {
+          "const": "conflict"
+        },
+        {
+          "const": "compare"
+        },
+        {
+          "const": "draft"
+        },
+        {
+          "const": "adversarial"
+        },
+        {
+          "const": "cite"
+        },
+        {
+          "const": "horizon"
+        },
+        {
+          "const": "coverage"
+        }
+      ]
+    },
+    "complexity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "question": {
+      "type": "string"
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "text",
+          "date",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/FactRef"
+          },
+          "text": {
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/IsoDate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "const": "undisputed"
+              },
+              {
+                "const": "alleged"
+              },
+              {
+                "const": "unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "parties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "placeholder",
+          "type",
+          "seat_or_residence"
+        ],
+        "properties": {
+          "placeholder": {
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "const": "natural_person"
+              },
+              {
+                "const": "company"
+              },
+              {
+                "const": "state"
+              },
+              {
+                "const": "other"
+              }
+            ]
+          },
+          "seat_or_residence": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/JurisdictionCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "type",
+          "governing_law_clause",
+          "forum_clause"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/DocumentRef"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "const": "contract"
+              },
+              {
+                "const": "judgment"
+              },
+              {
+                "const": "correspondence"
+              },
+              {
+                "const": "other"
+              }
+            ]
+          },
+          "governing_law_clause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forum_clause": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "user_constraints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
+    }
+  }
+}

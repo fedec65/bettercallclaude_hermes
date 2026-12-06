@@ -34,6 +34,7 @@ export async function buildPackages({
 
   await copyEntries(rootDir, native, ['plugin.yaml', '__init__.py', 'pyproject.toml', 'hermes_bcc', 'skills']);
   await copyEntries(rootDir, portable, ['plugin.json', 'skills']);
+  await rm(join(portable, 'skills', 'intl-orchestrator'), { recursive: true, force: true });
   for (const artifact of [native, portable]) {
     await copyEntries(rootDir, artifact, ['mcp.json', 'LICENSE']);
     await copyEntries(rootDir, artifact, ['packs', 'schemas'], { optional: true });

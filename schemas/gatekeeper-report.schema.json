@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GatekeeperReport",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contract",
+    "version",
+    "run_id",
+    "agent",
+    "created_at",
+    "flags",
+    "delivery_allowed"
+  ],
+  "properties": {
+    "contract": {
+      "const": "GatekeeperReport"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "agent": {
+      "const": "local-counsel-gatekeeper"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "id",
+          "jurisdiction",
+          "claim_ref",
+          "severity",
+          "reason",
+          "message_for_user",
+          "recommended_action"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "jurisdiction": {
+            "$ref": "#/$defs/JurisdictionCode"
+          },
+          "claim_ref": {
+            "type": "string"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "const": "info"
+              },
+              {
+                "const": "warn"
+              },
+              {
+                "const": "block"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "const": "tier_c_claim"
+              },
+              {
+                "const": "unsourced_claim"
+              },
+              {
+                "const": "procedural_local_rule"
+              },
+              {
+                "const": "regulated_activity"
+              },
+              {
+                "const": "upl_risk"
+              },
+              {
+                "const": "outdated_source"
+              },
+              {
+                "const": "religious_vs_state_law"
+              }
+            ]
+          },
+          "message_for_user": {
+            "type": "string"
+          },
+          "recommended_action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "delivery_allowed": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
+    }
+  }
+}
