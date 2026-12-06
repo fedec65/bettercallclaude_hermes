@@ -9,6 +9,9 @@
 - Add reproducible native Hermes and Agent Plugins v1 builds with MCP schema synchronization.
 - Add native skill and command registration with installation-only safeguards.
 - Add Markdown, frontmatter, manifest and package validation with Node and Python unit tests.
+- Generate ten JSON Schema 2020-12 contracts from `docs/agent-contracts.md` and detect generated-file drift.
+- Add the native `bcc_delegate_contract` tool with synchronous `delegate_task.output_schema` validation and safe `AgentError` conversion.
+- Add operational intake and jurisdiction-routing role skills and CLI command injection; live MCP research remains disabled.
 
 ### Fixed
 

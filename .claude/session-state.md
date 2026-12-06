@@ -23,6 +23,20 @@ Auto-maintained during conversation. Do not delete.
 
 ## Modified Files
 <!-- Files touched this session -->
+- `plugin.yaml` (2026-12-06 19:04:53)
+- `hermes_bcc/commands.py` (2026-12-06 19:03:17)
+- `skills/intl-jurisdiction/SKILL.md` (2026-12-06 19:03:05)
+- `skills/intl-legal/SKILL.md` (2026-12-06 19:03:05)
+- `skills/intl-orchestrator/SKILL.md` (2026-12-06 19:03:05)
+- `hermes_bcc/contracts.py` (2026-12-06 18:59:41)
+- `tests/hermes/test_contracts.py` (2026-12-06 18:59:13)
+- `scripts/validate.mjs` (2026-12-06 18:58:08)
+- `scripts/validate.mjs` (2026-12-06 18:58:08)
+- `package.json` (2026-12-06 18:58:08)
+- `scripts/generate-contracts.mjs` (2026-12-06 18:58:08)
+- `scripts/lib/contracts.mjs` (2026-12-06 18:57:16)
+- `tests/scripts/contracts.test.mjs` (2026-12-06 18:56:11)
+- `docs/superpowers/plans/2026-12-06-m9-3-contract-bridge.md` (2026-12-06 18:55:23)
 - `pyproject.toml` (2026-12-06 18:37:03)
 - `scripts/lib/manifests.mjs` (2026-12-06 17:29:41)
 - `.gitignore` (2026-12-06 17:17:24)
@@ -62,5 +76,9 @@ Auto-maintained during conversation. Do not delete.
 - Start M9.3: generate the contract JSON Schemas, bridge them to `delegate_task.output_schema`, and replace installation-only skills with the first orchestrator/resolver role workflows. Keep live MCP disabled until the M9.5 privacy hook is complete.
 - 2026-12-06: PR #1 now includes review-fix commit `06dbbdb`; wait for a fresh Devin review and successful checks before merging `dev` into `main`.
 - 2026-12-06: replied in all three original Devin review threads with the relevant fix, regression coverage, and successful verification for commit `06dbbdb`.
+- 2026-12-06: pushed folded-YAML fix `11dfb69`, replied to the new Devin thread with verification evidence, and explicitly requested another review. Merge remains pending.
+- 2026-12-06: Devin resolved all review threads on `11dfb69`; PR #1 merged into remote `main` as `39a2319` at 2026-12-06T17:42:04Z. Remote/local `main` is synchronized, local `dev` remains checked out, and the next implementation milestone is M9.3.
+- 2026-12-06: M9.3 started on `dev` with inline execution and a green baseline. Detailed plan: `docs/superpowers/plans/2026-12-06-m9-3-contract-bridge.md`. Hermes `output_schema` requires raw JSON, while direct agent output uses one `bcc-contract` fence; the native bridge will force synchronous delegation and return `AgentError` for invalid results.
+- 2026-12-06: M9.3 implementation completed in commits `7e03589`, `02bc8ba`, and `a1b2157`: ten generated schemas, registered `bcc_delegate_contract`, four role/command skills, and CLI injection. Native manifest declares `provides_tools: [bcc_delegate_contract]`. Verification passed with 11 Node tests, 15 Python tests, native/portable doctor and validate, plus a packaged tool/command probe using mocked delegation and no live sources.
 - 2026-12-06: no automatic Devin re-review arrived within 30 minutes; explicitly requested a review of `06dbbdb` via PR comment and restarted monitoring. `main` remains unchanged pending that review.
 - 2026-12-06: Devin's second review marked the original three findings resolved but found folded YAML descriptions were reduced to `>-` by the line parser. Replaced it with Hermes `hermes_yaml.safe_load`; standalone tests use declared optional-test dependency PyYAML. This avoids requiring PyYAML in Hermes's host process, where `doctor` does not load validation-isolated dependencies. Fresh checks passed: 8 Node tests, 4 Python tests, build, and native/portable doctor/validate.

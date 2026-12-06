@@ -1,5 +1,7 @@
 name: bettercallclaude-international
 version: 0.1.0
-description: International legal research agent team with explicit source coverage. M9.2 installation scaffold.
+description: International legal-request intake and jurisdiction routing with explicit coverage forecasts. M9.3 contract bridge; no live sources.
 author: BetterCallClaude Associazione
 requires_hermes: ">=0.21.6"
+provides_tools:
+  - bcc_delegate_contract

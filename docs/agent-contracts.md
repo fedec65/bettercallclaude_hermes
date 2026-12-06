@@ -7,7 +7,7 @@
 | Related | `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md` |
 | Schema dialect | JSON Schema 2020-12 |
 
-This document defines **what agents pass to each other**. Every agent output that another agent or the orchestrator consumes MUST validate against one of these contracts. Machine-readable copies live in `schemas/*.schema.json` and are generated from this file (`npm run validate` checks they are in sync).
+This document defines **what agents pass to each other**. Every agent output that another agent or the orchestrator consumes MUST validate against one of these contracts. Machine-readable copies live in `schemas/*.schema.json` and are generated from this file with `npm run generate:contracts`; `npm run validate` checks that they are in sync.
 
 ## 0. Conventions
 
@@ -24,6 +24,8 @@ An agent returns human-readable prose for the user **and** exactly one machine b
 - The orchestrator parses only the `bcc-contract` block. Prose is never parsed.
 - If an agent cannot produce a valid contract, it returns an `AgentError` (§11) instead — never a partial or invented one.
 - Unknown fields are allowed but ignored; missing required fields are an error.
+
+Hermes delegation is the exception to the fenced representation: when `delegate_task` receives `output_schema`, its final response MUST be only the raw JSON object, without prose or a code fence. The native `bcc_delegate_contract` tool loads the schema, forces `background: false`, and accepts a result only when `schema_valid` is `true` and its contract identity matches. Otherwise it returns `AgentError` with code `contract_unfulfillable`; it never extracts a contract from an invalid summary. Direct, non-delegated agent responses continue to use exactly one `bcc-contract` block.
 
 ### 0.2 Shared types
 

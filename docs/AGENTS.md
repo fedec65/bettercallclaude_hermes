@@ -65,13 +65,15 @@ hermes_bcc/                  # Hermes-only adapter; legal content stays shared
 pyproject.toml               # bounded Python dependencies for the adapter
 ```
 
-The native adapter registers the shared skills, hyphenated slash commands and the blocking `pre_tool_call` privacy hook. Multi-agent workflows run from the main session through `delegate_task`, passing contract JSON Schemas as `output_schema`; an invalid delegated result is an `AgentError`, never a contract.
+The native adapter registers the shared skills, hyphenated slash commands, the `bcc_delegate_contract` bridge and, from M9.5, the blocking `pre_tool_call` privacy hook. Multi-agent workflows run from the main session through `bcc_delegate_contract`, which calls synchronous `delegate_task` with contract JSON Schemas as `output_schema`; an invalid delegated result is an `AgentError`, never a contract.
 
 Native Hermes commands use hyphenated names (`/intl-legal`, `/intl-jurisdiction`). Telegram menus expose underscores (`/intl_legal`, `/intl_jurisdiction`). Do not use colon names such as `/intl:legal` as canonical native commands: they work in the CLI but are rewritten inconsistently by gateway menus.
 
 Build native Hermes and Agent Plugins v1 as **separate distribution artifacts** from the same shared sources. Hermes discovery gives `plugin.yaml` precedence over a sibling `plugin.json`; a dual-manifest directory does not expose both variants.
 
 `npm run build` recreates `dist/hermes-native/` and `dist/agent-plugins-v1/`. Run Hermes doctor and validation against these generated directories, never against the repository root.
+
+M9.3 registers `intl-legal`, `intl-jurisdiction`, `intl-orchestrator`, and `jurisdiction-resolver`. Native CLI commands inject the shared command skill into the main conversation through `ctx.inject_message`; hosts that reject injection receive an explicit `skill_view` fallback. The current workflows stop after intake and jurisdiction routing. They do not perform legal research or produce a final legal deliverable.
 
 ## 3. Repository map
 
@@ -87,6 +89,7 @@ packs/<iso-code>/        Country packs (spec §7) — e.g. packs/de/, packs/us-d
 hooks/                   Privacy routing (spec §10)
 mcp/                     Source of MCP servers built by this project (TypeScript)
 docs/                    Product spec, agent contracts and architecture
+schemas/                 GENERATED — JSON Schema copies of docs/agent-contracts.md
 docs/coverage-matrix.md  GENERATED — do not edit by hand
 dist/hermes-native/     GENERATED — native Hermes artifact
 dist/agent-plugins-v1/  GENERATED — portable Agent Plugins v1 artifact
@@ -120,8 +123,9 @@ npm run build                    # recreate dist/hermes-native and dist/agent-pl
 npm run lint                     # markdownlint + frontmatter validation
 npm run validate                 # validate manifests, skills and an isolated package build
 npm run sync:mcp                 # regenerate root mcp.json from .mcp.json
+npm run generate:contracts       # regenerate schemas/ from docs/agent-contracts.md
 npm test                         # Node unit tests for build and validation scripts
-npm run test:hermes              # Python unit tests for native registration
+npm run test:hermes              # Python unit tests for native registration and contracts
 npm run check                    # lint + validation + all unit tests
 claude plugin validate .         # Claude plugin validation, if the CLI is available
 claude --plugin-dir .            # load the plugin locally in Claude Code for manual testing
