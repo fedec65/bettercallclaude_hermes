@@ -275,6 +275,14 @@
     "SourceRef": {
       "type": "string",
       "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
     }
   }
 }

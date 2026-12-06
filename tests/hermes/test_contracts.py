@@ -110,6 +110,14 @@ class ContractSchemaTests(unittest.TestCase):
         }]
         schema = load_contract_schema("JurisdictionResolution")
         validator = validator_for(schema)(schema)
+        resolution["jurisdictions"][0]["connecting_factors"] = [
+            {"factor": "seat", "fact_ref": "F2", "note": "Second supplied fact."},
+            {
+                "factor": "place_of_performance",
+                "fact_ref": "D2",
+                "note": "Second supplied document.",
+            },
+        ]
         self.assertTrue(validator.is_valid(resolution))
         resolution["jurisdictions"][0]["pack"]["level"] = "unknown"
         self.assertFalse(validator.is_valid(resolution))
@@ -272,6 +280,22 @@ class ContractSchemaTests(unittest.TestCase):
             self.assertIn("jurisdiction-resolver", source)
             self.assertIn("json bcc-contract", source)
             self.assertIn("Do not switch paths", source)
+
+    def test_portable_paths_use_catalog_namespace_and_blocking_questions(self):
+        for skill_name in ("intl-legal", "intl-jurisdiction"):
+            source = (
+                PROJECT_ROOT / "skills" / skill_name / "SKILL.md"
+            ).read_text(encoding="utf-8")
+            portable = source.split("## Agent Plugins v1 reduced package", 1)[1]
+            self.assertNotIn(
+                "bettercallclaude-international:jurisdiction-resolver",
+                portable,
+            )
+            self.assertIn("skills_list()", portable)
+            self.assertIn("same package", portable)
+            self.assertIn("blocking", portable)
+            self.assertIn("wait", portable)
+            self.assertIn("only when no blocking questions remain", portable)
 
     def test_native_tool_returns_agent_error_for_invalid_delegate_response(self):
         response = json.dumps({

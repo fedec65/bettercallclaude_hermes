@@ -51,6 +51,8 @@ test('generateContractSchemas builds all documented JSON contracts', () => {
     resolution.properties.jurisdictions.items.properties.coverage_tier_expected.$ref,
     '#/$defs/CoverageTier',
   );
+  assert.equal(resolution.$defs.FactRef.pattern, '^F[1-9][0-9]*$');
+  assert.equal(resolution.$defs.DocumentRef.pattern, '^D[1-9][0-9]*$');
   assert.deepEqual(
     resolution.properties.jurisdictions.items.properties.pack.properties.level.anyOf.map(
       (branch) => branch.const,

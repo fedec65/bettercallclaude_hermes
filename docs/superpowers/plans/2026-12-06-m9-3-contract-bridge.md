@@ -18,6 +18,8 @@
 - Children receive complete `goal` and `context`, run synchronously, and never ask the user questions.
 - Resolver forecasts use only supplied facts and installed packs. With no packs or MCP sources, use `pack.level: none`, `coverage_tier_expected: C`, and `mcp_sources: []`.
 - M9.3 performs intake and jurisdiction routing only. Legal research, legal conclusions, citation verification, and final legal deliverables wait for later milestones.
+- Portable builds omit the native orchestrator, select the resolver through the qualified name advertised for the same package, and wait for blocking clarifications before emitting a contract.
+- Shared `FactRef` and `DocumentRef` patterns identify arbitrary ordered facts and documents; sample IDs are not enums.
 
 ## Assumptions
 

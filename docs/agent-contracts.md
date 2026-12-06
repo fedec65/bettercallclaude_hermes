@@ -51,6 +51,14 @@ Hermes delegation is the exception to the fenced representation: when `delegate_
     "SourceRef": {
       "type": "string",
       "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
     }
   }
 }
@@ -92,13 +100,13 @@ Produced by `intl-orchestrator` from the user request. Contains the anonymised m
   "complexity": "integer 1-10",
   "question": "string — the legal question, anonymised",
   "facts": [
-    { "id": "F1", "text": "string", "date": "IsoDate | null", "status": "undisputed | alleged | unknown" }
+    { "id": "FactRef", "text": "string", "date": "IsoDate | null", "status": "undisputed | alleged | unknown" }
   ],
   "parties": [
     { "placeholder": "PARTY_A", "type": "natural_person | company | state | other", "seat_or_residence": "JurisdictionCode | null" }
   ],
   "documents": [
-    { "id": "D1", "type": "contract | judgment | correspondence | other", "governing_law_clause": "string | null", "forum_clause": "string | null" }
+    { "id": "DocumentRef", "type": "contract | judgment | correspondence | other", "governing_law_clause": "string | null", "forum_clause": "string | null" }
   ],
   "user_constraints": ["string"]
 }
@@ -123,7 +131,7 @@ Required: envelope, `user_language`, `privacy_mode`, `intent`, `question`.
       "legal_family": "LegalFamily",
       "roles": ["applicable_law_candidate", "forum_candidate", "enforcement", "regulatory", "comparison"],
       "connecting_factors": [
-        { "factor": "seat | residence | place_of_performance | place_of_harm | situs | choice_of_law_clause | choice_of_forum_clause | nationality | market_targeted | other", "fact_ref": "F1 | D1", "note": "string" }
+        { "factor": "seat | residence | place_of_performance | place_of_harm | situs | choice_of_law_clause | choice_of_forum_clause | nationality | market_targeted | other", "fact_ref": "FactRef | DocumentRef", "note": "string" }
       ],
       "coverage_tier_expected": "CoverageTier",
       "pack": { "id": "de", "level": "deep | light | base | none" },
