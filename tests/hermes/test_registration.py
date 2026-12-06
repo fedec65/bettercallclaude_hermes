@@ -1,7 +1,10 @@
 import importlib.util
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+
+from hermes_bcc.skills import read_frontmatter
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -71,6 +74,25 @@ class RegistrationTests(unittest.TestCase):
                 metadata["frontmatter"]["description"],
                 metadata["description"],
             )
+
+    def test_read_frontmatter_unfolds_yaml_descriptions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            skill_md = Path(directory) / "SKILL.md"
+            skill_md.write_text(
+                "---\n"
+                "name: intl-legal\n"
+                "description: >-\n"
+                "  Installation check.\n"
+                "  Do NOT use for legal research.\n"
+                "---\n",
+                encoding="utf-8",
+            )
+            frontmatter = read_frontmatter(skill_md)
+
+        self.assertEqual(
+            frontmatter["description"],
+            "Installation check. Do NOT use for legal research.",
+        )
 
     def test_commands_do_not_claim_legal_work_is_available(self):
         context = RecordingContext()

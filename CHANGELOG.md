@@ -13,4 +13,4 @@
 ### Fixed
 
 - Align product-specification and agent-contract references with the files in `docs/`.
-- Preserve skill activation metadata during native registration, reject malformed portable manifest name/author fields, and include `LICENSE` in both distribution artifacts.
+- Parse skill frontmatter with Hermes's safe YAML parser, preserve activation metadata during native registration, reject malformed portable manifest name/author fields, and include `LICENSE` in both distribution artifacts.

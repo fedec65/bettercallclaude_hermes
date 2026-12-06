@@ -23,6 +23,7 @@ Auto-maintained during conversation. Do not delete.
 
 ## Modified Files
 <!-- Files touched this session -->
+- `pyproject.toml` (2026-12-06 18:37:03)
 - `scripts/lib/manifests.mjs` (2026-12-06 17:29:41)
 - `.gitignore` (2026-12-06 17:17:24)
 - `__init__.py` (2026-12-06 15:32:15)
@@ -59,3 +60,7 @@ Auto-maintained during conversation. Do not delete.
 - Obtain approval for the native-Hermes/shared-core design, then align documentation paths and verify dual native/portable package discovery with `hermes plugins doctor . --ci` before building the scaffold.
 - Start M9.2: define separate native and portable source/build layouts, add minimal manifests and registration, then wire the project validation commands.
 - Start M9.3: generate the contract JSON Schemas, bridge them to `delegate_task.output_schema`, and replace installation-only skills with the first orchestrator/resolver role workflows. Keep live MCP disabled until the M9.5 privacy hook is complete.
+- 2026-12-06: PR #1 now includes review-fix commit `06dbbdb`; wait for a fresh Devin review and successful checks before merging `dev` into `main`.
+- 2026-12-06: replied in all three original Devin review threads with the relevant fix, regression coverage, and successful verification for commit `06dbbdb`.
+- 2026-12-06: no automatic Devin re-review arrived within 30 minutes; explicitly requested a review of `06dbbdb` via PR comment and restarted monitoring. `main` remains unchanged pending that review.
+- 2026-12-06: Devin's second review marked the original three findings resolved but found folded YAML descriptions were reduced to `>-` by the line parser. Replaced it with Hermes `hermes_yaml.safe_load`; standalone tests use declared optional-test dependency PyYAML. This avoids requiring PyYAML in Hermes's host process, where `doctor` does not load validation-isolated dependencies. Fresh checks passed: 8 Node tests, 4 Python tests, build, and native/portable doctor/validate.

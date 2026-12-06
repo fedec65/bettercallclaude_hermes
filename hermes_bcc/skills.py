@@ -1,16 +1,17 @@
 from pathlib import Path
 
+try:
+    from hermes_yaml import safe_load
+except ModuleNotFoundError:
+    from yaml import safe_load
+
 
 def read_frontmatter(skill_md):
     lines = skill_md.read_text(encoding="utf-8").splitlines()
     if not lines or lines[0] != "---" or "---" not in lines[1:]:
         return {}
-    frontmatter = {}
-    for line in lines[1:lines.index("---", 1)]:
-        key, separator, value = line.partition(":")
-        if separator:
-            frontmatter[key.strip()] = value.strip()
-    return frontmatter
+    frontmatter = safe_load("\n".join(lines[1:lines.index("---", 1)]))
+    return frontmatter if isinstance(frontmatter, dict) else {}
 
 
 def register_skills(ctx):
