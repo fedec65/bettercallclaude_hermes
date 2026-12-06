@@ -53,3 +53,23 @@ test('golden harness rejects an unknown case', () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /unknown|not found/i);
 });
+
+test('all-golden evaluation writes measured aggregate metrics', async () => {
+  const result = spawnSync(process.execPath, ['scripts/evaluate.mjs'], {
+    cwd: projectRoot,
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /TECHNICAL STATUS: pass/);
+  assert.match(result.stdout, /Pilot adoption: not_measured/);
+
+  const { readFile } = await import('node:fs/promises');
+  const report = JSON.parse(await readFile(`${projectRoot}/dist/evaluation-report.json`, 'utf8'));
+  assert.deepEqual(report.cases.map((item) => item.id), ['mvp-catalog', 'uc2']);
+  assert.equal(report.metrics.citation_accuracy.numerator, 4);
+  assert.equal(report.metrics.citation_accuracy.denominator, 4);
+  assert.equal(report.metrics.coverage_tier_accuracy.value, 1);
+  assert.equal(report.metrics.conflict_law_accuracy.value, 1);
+  assert.equal(report.metrics.tier_c_gatekeeper_violations.value, 0);
+  assert.equal(report.mvp_success_status, 'not_established');
+});

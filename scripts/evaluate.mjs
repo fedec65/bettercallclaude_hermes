@@ -1,25 +1,26 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 
 import { buildPackages } from './build.mjs';
+import { createEvaluationReport, emptySamples } from './lib/evaluation.mjs';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
-async function evaluateCatalog(golden) {
+async function evaluateCatalog(golden, rootDir) {
   const temporaryDirectory = await mkdtemp(join(tmpdir(), 'bcc-mvp-catalog-'));
   try {
     const { portable } = await buildPackages({
-      rootDir: projectRoot,
+      rootDir,
       outputDir: join(temporaryDirectory, 'dist'),
     });
-    const skills = await readdir(join(projectRoot, 'skills'));
-    const packs = await readdir(join(projectRoot, 'packs'));
-    const nativeMcp = JSON.parse(await readFile(join(projectRoot, 'mcp.json'), 'utf8'));
+    const skills = await readdir(join(rootDir, 'skills'));
+    const packs = await readdir(join(rootDir, 'packs'));
+    const nativeMcp = JSON.parse(await readFile(join(rootDir, 'mcp.json'), 'utf8'));
     const portableSkills = await readdir(join(portable, 'skills'));
     const portableMcp = JSON.parse(await readFile(join(portable, 'mcp.json'), 'utf8'));
     const expected = golden.expected;
@@ -40,27 +41,17 @@ async function evaluateCatalog(golden) {
     await rm(temporaryDirectory, { recursive: true, force: true });
   }
   console.log(`${golden.id.toUpperCase()} fixture PASS (review_status: ${golden.review_status})`);
+  return {
+    id: golden.id,
+    kind: 'catalog',
+    review_status: golden.review_status,
+    status: 'pass',
+    samples: emptySamples(),
+  };
 }
 
-async function evaluate(caseId) {
-  if (!/^[a-z0-9-]+$/.test(caseId)) {
-    throw new Error(`Invalid golden case '${caseId}'`);
-  }
-  const goldenPath = join(projectRoot, 'tests', 'golden', `${caseId}.yaml`);
-  let golden;
-  try {
-    golden = parse(await readFile(goldenPath, 'utf8'));
-  } catch (error) {
-    if (error.code === 'ENOENT') {
-      throw new Error(`Golden case '${caseId}' not found`);
-    }
-    throw error;
-  }
-  if (golden.kind === 'catalog') {
-    await evaluateCatalog(golden);
-    return;
-  }
-  const fixture = JSON.parse(await readFile(join(projectRoot, golden.fixture), 'utf8'));
+async function evaluatePipeline(caseId, golden, rootDir) {
+  const fixture = JSON.parse(await readFile(join(rootDir, golden.fixture), 'utf8'));
   const stages = new Map(fixture.stages.map((stage) => [stage.id, stage.payload]));
   const deliverable = structuredClone(stages.get('deliverable'));
   const conflict = stages.get('conflict');
@@ -78,10 +69,9 @@ async function evaluate(caseId) {
     Object.fromEntries(deliverable.jurisdiction_table.map((row) => [row.code, row.coverage_tier])),
     expected.coverage,
   );
-  assert.deepEqual(
-    [...new Set(conflict.applicable_law.map((item) => item.result))],
-    expected.conflict_results,
-  );
+  const actualConflictResults = [...new Set(conflict.applicable_law.map((item) => item.result))].sort();
+  const expectedConflictResults = [...expected.conflict_results].sort();
+  assert.deepEqual(actualConflictResults, expectedConflictResults);
   assert.equal(gatekeeper.delivery_allowed, expected.gatekeeper_delivery_allowed);
   assert.equal(citation.delivery_allowed, expected.citation_delivery_allowed);
   assert.equal(citation.summary.match, expected.citation_match);
@@ -97,7 +87,7 @@ async function evaluate(caseId) {
     expected.source_ids,
   );
   const schema = JSON.parse(
-    await readFile(join(projectRoot, 'schemas', 'deliverable.schema.json'), 'utf8'),
+    await readFile(join(rootDir, 'schemas', 'deliverable.schema.json'), 'utf8'),
   );
   const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
   const validate = ajv.compile(schema);
@@ -107,18 +97,101 @@ async function evaluate(caseId) {
   if (citation.summary.mismatch > 0 || citation.summary.unverified > 0) {
     throw new Error('Citation gate blocks delivery');
   }
+
+  const gatedClaims = new Set(
+    gatekeeper.flags.map((flag) => `${flag.jurisdiction}:${flag.claim_ref}`),
+  );
+  const tierCViolations = fixture.stages
+    .filter((stage) => stage.contract === 'JurisdictionFinding' && stage.payload.coverage_tier === 'C')
+    .flatMap((stage) => stage.payload.claims
+      .filter((claim) => !gatedClaims.has(`${stage.payload.jurisdiction}:${claim.id}`))
+      .map((claim) => `${stage.payload.jurisdiction}:${claim.id}`));
+  assert.deepEqual(tierCViolations, [], 'Tier C claims require matching gatekeeper flags');
+  const coverageByCode = Object.fromEntries(
+    deliverable.jurisdiction_table.map((row) => [row.code, row.coverage_tier]),
+  );
+  const coverageCorrect = Object.entries(expected.coverage)
+    .filter(([code, tier]) => coverageByCode[code] === tier).length;
+
   console.log(
     `${caseId.toUpperCase()} fixture PASS (review_status: ${golden.review_status}; sources=${deliverable.sources.length}; conflict=validated)`,
   );
+
+  return {
+    id: caseId,
+    kind: 'pipeline',
+    review_status: golden.review_status,
+    status: 'pass',
+    samples: {
+      citations: {
+        match: citation.results.filter((result) => result.status === 'MATCH').length,
+        total: citation.results.length,
+      },
+      coverage: { correct: coverageCorrect, total: Object.keys(expected.coverage).length },
+      conflict: { correct: 1, total: 1 },
+      tierC: { violations: tierCViolations.length },
+    },
+  };
 }
 
-const args = process.argv.slice(2);
-const caseId = args[0] === '--case' ? args[1] : undefined;
-if (!caseId) {
-  console.error('Usage: npm run eval -- --case <id>');
-  process.exitCode = 1;
-} else {
-  evaluate(caseId).catch((error) => {
+export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {
+  if (!/^[a-z0-9-]+$/.test(caseId)) {
+    throw new Error(`Invalid golden case '${caseId}'`);
+  }
+  const goldenPath = join(rootDir, 'tests', 'golden', `${caseId}.yaml`);
+  let golden;
+  try {
+    golden = parse(await readFile(goldenPath, 'utf8'));
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      throw new Error(`Golden case '${caseId}' not found`);
+    }
+    throw error;
+  }
+  assert.equal(golden.id, caseId);
+  assert.ok(golden.review_status, `${caseId}: missing review_status`);
+  return golden.kind === 'catalog'
+    ? evaluateCatalog(golden, rootDir)
+    : evaluatePipeline(caseId, golden, rootDir);
+}
+
+export async function evaluateAll({ rootDir = projectRoot } = {}) {
+  const directory = join(rootDir, 'tests', 'golden');
+  const names = (await readdir(directory)).filter((name) => name.endsWith('.yaml')).sort();
+  const cases = [];
+  for (const name of names) {
+    cases.push(await evaluateCase(name.slice(0, -5), { rootDir }));
+  }
+  return createEvaluationReport(cases);
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.length === 0) {
+    const report = await evaluateAll();
+    const output = join(projectRoot, 'dist', 'evaluation-report.json');
+    await mkdir(join(projectRoot, 'dist'), { recursive: true });
+    await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
+    for (const [name, metric] of Object.entries(report.metrics)) {
+      const value = metric.value === null ? 'not_measured' : String(metric.value);
+      console.log(`${name}: ${value} (${metric.status})`);
+    }
+    console.log(`TECHNICAL STATUS: ${report.technical_status}`);
+    console.log(`MVP SUCCESS STATUS: ${report.mvp_success_status}`);
+    console.log('Pilot adoption: not_measured');
+    if (report.technical_status !== 'pass') {
+      process.exitCode = 1;
+    }
+    return;
+  }
+  if (args[0] !== '--case' || !args[1] || args.length !== 2) {
+    throw new Error('Usage: npm run eval -- --case <id>');
+  }
+  await evaluateCase(args[1]);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
     console.error(error.message);
     process.exitCode = 1;
   });
