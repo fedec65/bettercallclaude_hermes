@@ -1,6 +1,6 @@
 # M9.4 UC2 Fixture Slice Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Execute the UC2 cross-border contract workflow end to end with recorded official sources, contract-validated role outputs, and a reproducible golden fixture.
 
@@ -16,7 +16,7 @@
 - Coverage tier appears for every jurisdiction; every tier C claim creates a gatekeeper warning.
 - `CitationVerification.delivery_allowed` is false for any MISMATCH or UNVERIFIED result. Final delivery requires both gatekeeper and citation approval.
 - No legal advice positioning, invented legal facts, invented citations, or invented URLs.
-- `tests/golden/uc2.yaml` is explicitly `review_status: pending_jurist`. Opening a PR is allowed, but merging the golden legal outcome requires human jurist review even if Devin and software checks pass.
+- `tests/golden/uc2.yaml` began as `pending_jurist`; the user reported jurist approval on 2026-12-06, recorded as `approved` with reviewer identity not recorded. Devin and software checks remain required.
 
 ## Official Fixture Sources
 
@@ -31,7 +31,7 @@
 
 **Files:**
 
-- Create: `tests/fixtures/uc2/pipeline.json`
+- Create: `fixtures/uc2/pipeline.json`
 - Create: `tests/golden/uc2.yaml`
 - Create: `scripts/evaluate.mjs`
 - Modify: `package.json`
@@ -42,7 +42,7 @@
 - Consumes: existing `bcc_delegate_contract({contract, goal, context, run_id, agent})`.
 - Produces: ordered fixture stages and `npm run eval -- --case uc2`.
 
-- [ ] **Step 1: Write the failing fixture-pipeline test**
+- [x] **Step 1: Write the failing fixture-pipeline test**
 
 Load `pipeline.json`, invoke the registered native tool for every stage through the existing Hermes test double, validate each returned payload with its generated schema, and assert the final deliverable contains tier B for CH and FR, a supported conflict result, and both delivery gates enabled.
 
@@ -55,30 +55,30 @@ self.assertEqual(fixture['deliverable']['jurisdiction_table'][0]['coverage_tier'
 
 Add a negative fixture mutation with one `UNVERIFIED` citation and assert the harness blocks delivery rather than editing the expected legal result.
 
-- [ ] **Step 2: Run the test and verify RED**
+- [x] **Step 2: Run the test and verify RED**
 
 Run: `python3 -m unittest discover -s tests/hermes -v`
 Expected: failure because the UC2 fixture and pipeline test module do not exist.
 
-- [ ] **Step 3: Add official recorded source and stage fixtures**
+- [x] **Step 3: Add official recorded source and stage fixtures**
 
 Record exact source excerpts with stable official URLs, retrieval timestamp `2026-12-06`, original excerpt language, and primary-source markers. Use anonymized `PARTY_A` (CH seller) and `PARTY_B` (FR distributor). Include intake, resolution, four sources, conflict analysis, CH/FR findings, adversarial assessment, gatekeeper report, citation verification, and final deliverable.
 
 The legal outcome must remain tied to the excerpts: Rome I article 4(1)(f) points to the distributor's habitual residence; LDIP article 117 uses closest connection and characteristic performance; Lugano supplies defendant-domicile/contract jurisdiction and recognition/application-for-enforcement rules. Uncertain procedure remains flagged for local counsel.
 
-- [ ] **Step 4: Implement the golden command**
+- [x] **Step 4: Implement the golden command**
 
-Add `scripts/evaluate.mjs` and `npm run eval -- --case uc2`. Parse the YAML manifest, require the named fixture, validate structural expectations and delivery gates, and print the pending-jurist status without treating it as a software failure.
+Add `scripts/evaluate.mjs` and `npm run eval -- --case uc2`. Parse the YAML manifest, require the named fixture, validate structural expectations and delivery gates, and print the recorded review status without treating the initial pending state as a software failure.
 
-- [ ] **Step 5: Verify fixture and harness**
+- [x] **Step 5: Verify fixture and harness**
 
 Run: `python3 -m unittest discover -s tests/hermes -v && npm run eval -- --case uc2`
-Expected: all fixture contracts validate; UC2 reports PASS plus `pending_jurist`.
+Expected: all fixture contracts validate; UC2 reports PASS and the recorded review status.
 
-- [ ] **Step 6: Commit the fixture slice**
+- [x] **Step 6: Commit the fixture slice**
 
 ```bash
-git add tests/fixtures/uc2 tests/golden/uc2.yaml tests/hermes/test_uc2_pipeline.py scripts/evaluate.mjs package.json
+git add fixtures/uc2 tests/golden/uc2.yaml tests/hermes/test_uc2_pipeline.py scripts/evaluate.mjs package.json
 git commit -m "test(uc2): add fixture pipeline and golden case"
 ```
 
@@ -103,7 +103,7 @@ git commit -m "test(uc2): add fixture pipeline and golden case"
 - Produces: native skills for every UC2 stage and support for schema-valid non-envelope `SourceRecord` results.
 - Consumes: `pipeline.json` fixtures only; no host source tools.
 
-- [ ] **Step 1: Write failing role and SourceRecord tests**
+- [x] **Step 1: Write failing role and SourceRecord tests**
 
 Assert all eleven native skills register. Validate each contract-bearing role's single `bcc-contract` example and the researcher's raw `SourceRecord` example against their declared contracts. Verify a schema-valid `SourceRecord` can pass through `parse_delegated_result` without inventing a contract envelope.
 
@@ -112,23 +112,23 @@ result = {'schema_valid': True, 'summary': json.dumps(source_record)}
 self.assertEqual(parse_delegated_result(result, 'SourceRecord', run_id, agent), source_record)
 ```
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Run: `python3 -m unittest discover -s tests/hermes -v`
 Expected: missing role skills and SourceRecord identity failure.
 
-- [ ] **Step 3: Implement role boundaries and examples**
+- [x] **Step 3: Implement role boundaries and examples**
 
 Each role prompt states inputs, output contract, procedure, do-not boundaries, fixture-only behavior, and one valid example. Researchers select only supplied records. Conflict agents analyze from each possible forum. Civil-law experts use primary-source claims and tier B. Adversary tests only supported positions. Gatekeeper enforces block/warn rules. Citation specialist verifies claim/source entailment from excerpts. Summarizer refuses delivery when either gate blocks.
 
 Change multi-producer contract examples (`JurisdictionFinding`, `AdversarialAssessment`, `Deliverable`) from a fixed example agent to `string`, regenerate schemas, and keep all consumers synchronized.
 
-- [ ] **Step 4: Regenerate and verify GREEN**
+- [x] **Step 4: Regenerate and verify GREEN**
 
 Run: `npm run generate:contracts && npm run check`
 Expected: all role examples and native registration tests pass.
 
-- [ ] **Step 5: Commit role workflows**
+- [x] **Step 5: Commit role workflows**
 
 ```bash
 git add skills hermes_bcc/contracts.py docs/agent-contracts.md schemas tests/hermes
@@ -151,27 +151,27 @@ git commit -m "feat(uc2): add fixture-driven role skills"
 - Consumes: all role skills and `bcc_delegate_contract`.
 - Produces: native UC2 routing-to-deliverable sequence with explicit fixture provenance and delivery gates.
 
-- [ ] **Step 1: Write failing workflow-policy tests**
+- [x] **Step 1: Write failing workflow-policy tests**
 
 Assert the orchestrator names every UC2 stage in dependency order, requires `needs_conflict_analysis`, asks blocking questions in the parent, forbids live tools, checks both delivery gates, and labels fixture-only tier B output. Portable paths remain direct routing-only and do not claim the native end-to-end workflow.
 
-- [ ] **Step 2: Run tests and verify RED**
+- [x] **Step 2: Run tests and verify RED**
 
 Run: `python3 -m unittest discover -s tests/hermes -v`
 Expected: the M9.3 boundary text and missing stage policy cause failure.
 
-- [ ] **Step 3: Replace the M9.3 native boundary with the M9.4 sequence**
+- [x] **Step 3: Replace the M9.3 native boundary with the M9.4 sequence**
 
 Orchestrator order: intake → resolver → fixture researcher → conflict analysis when required → CH/FR findings → adversary → gatekeeper → citation verification → summarizer. Pass complete prior outputs in each child context and use the named output contract. Stop on `AgentError`, blocking clarification, failed gate, or unavailable fixture. Do not add a final deliverable to the portable reduced path.
 
 Update manifest descriptions to distinguish native fixture-driven UC2 from portable routing-only behavior.
 
-- [ ] **Step 4: Verify the activated workflow**
+- [x] **Step 4: Verify the activated workflow**
 
 Run: `npm run check && npm run eval -- --case uc2`
-Expected: all tests and the UC2 golden harness pass; golden still reports pending jurist.
+Expected: all tests and the UC2 golden harness pass; the final golden records jurist approval.
 
-- [ ] **Step 5: Commit activation**
+- [x] **Step 5: Commit activation**
 
 ```bash
 git add skills plugin.yaml plugin.json tests/hermes
@@ -187,11 +187,11 @@ git commit -m "feat(uc2): activate native fixture workflow"
 - Modify: `CHANGELOG.md`
 - Modify: `.claude/session-state.md`
 
-- [ ] **Step 1: Align documentation**
+- [x] **Step 1: Align documentation**
 
-Document the fixture-only UC2 sequence, four official sources, tier B rationale, `npm run eval -- --case uc2`, role registration, SourceRecord bridge support, and the pending-jurist merge gate. Update obsolete M9.4 boundary references.
+Document the fixture-only UC2 sequence, four official sources, tier B rationale, `npm run eval -- --case uc2`, role registration, SourceRecord bridge support, and the recorded jurist-approval gate. Update obsolete M9.4 boundary references.
 
-- [ ] **Step 2: Run all software checks**
+- [x] **Step 2: Run all software checks**
 
 ```bash
 npm run check
@@ -205,11 +205,11 @@ hermes plugins validate dist/agent-plugins-v1 --json
 
 Expected: all software checks pass with no live source calls and no plugin warnings.
 
-- [ ] **Step 3: Exercise the packaged native workflow**
+- [x] **Step 3: Exercise the packaged native workflow**
 
 Run every UC2 fixture stage through `dist/hermes-native` in bootstrapped Hermes with the model call replaced by controlled fixture responses. Verify the final contract, both delivery gates, and all official source IDs. Confirm the portable artifact still contains routing skills but not the native orchestrator.
 
-- [ ] **Step 4: Commit documentation and open review**
+- [x] **Step 4: Commit documentation and open review**
 
 ```bash
 git add docs CHANGELOG.md .claude/session-state.md

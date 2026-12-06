@@ -12,7 +12,7 @@ from hermes_bcc.contracts import register_contract_tool
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-FIXTURE_PATH = PROJECT_ROOT / "tests" / "fixtures" / "uc2" / "pipeline.json"
+FIXTURE_PATH = PROJECT_ROOT / "fixtures" / "uc2" / "pipeline.json"
 
 
 class Context:
@@ -95,9 +95,9 @@ class Uc2PipelineTests(unittest.TestCase):
                 "finding-ch",
                 "finding-fr",
                 "adversary",
+                "deliverable",
                 "gatekeeper",
                 "citation",
-                "deliverable",
             ],
         )
         deliverable = outputs["deliverable"]
@@ -140,9 +140,9 @@ class Uc2PipelineTests(unittest.TestCase):
             "conflict-of-laws-agent",
             "civil-law-expert",
             "adversary",
+            "intl-summarizer",
             "local-counsel-gatekeeper",
             "intl-citation-specialist",
-            "intl-summarizer",
         ]
         positions = [source.index(role) for role in roles]
         self.assertEqual(positions, sorted(positions))
@@ -152,6 +152,10 @@ class Uc2PipelineTests(unittest.TestCase):
         self.assertIn("tier B", source)
         self.assertIn("AgentError", source)
         self.assertIn("No live MCP", source)
+        self.assertIn("exact draft", source)
+        self.assertIn("without substantive revision", source)
+        self.assertIn("present the successful JurisdictionResolution", source)
+        self.assertIn("Routing does not require source fixtures", source)
         self.assertNotIn("before the later M9.4", source)
 
     def test_portable_entries_remain_routing_only(self):

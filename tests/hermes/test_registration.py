@@ -152,6 +152,19 @@ class RegistrationTests(unittest.TestCase):
             self.assertIn(f"Usage: /{command_name}", message)
         self.assertEqual(context.injected_messages, [])
 
+    def test_uc2_fixture_command_includes_bundled_official_records(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+
+        result = context.commands["intl-legal"]["handler"]("--fixture uc2")
+
+        self.assertIsNone(result)
+        message = context.injected_messages[-1]["content"]
+        self.assertIn("explicitly requested the bundled UC2 fixture", message)
+        self.assertIn("S-ROM-I-4", message)
+        self.assertIn("S-LUGANO-ENFORCEMENT", message)
+        self.assertIn("PARTY_A", message)
+
     def test_commands_report_rejected_injection_without_legal_analysis(self):
         context = RecordingContext()
         context.accept_injection = False

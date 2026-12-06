@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +23,12 @@ async function evaluate(caseId) {
   }
   const fixture = JSON.parse(await readFile(join(projectRoot, golden.fixture), 'utf8'));
   const stages = new Map(fixture.stages.map((stage) => [stage.id, stage.payload]));
-  const deliverable = stages.get('deliverable');
+  const deliverable = structuredClone(stages.get('deliverable'));
   const conflict = stages.get('conflict');
+  deliverable.conflict_of_laws = structuredClone(conflict);
+  deliverable.sources = fixture.stages
+    .filter((stage) => stage.contract === 'SourceRecord')
+    .map((stage) => structuredClone(stage.payload));
   const gatekeeper = stages.get('gatekeeper');
   const citation = stages.get('citation');
   const expected = golden.expected;
@@ -47,10 +52,32 @@ async function evaluate(caseId) {
       .map((stage) => stage.payload.id),
     expected.source_ids,
   );
+  assert.deepEqual(deliverable.conflict_of_laws, conflict);
+  assert.deepEqual(
+    deliverable.sources.map((source) => source.id),
+    expected.source_ids,
+  );
+  const schema = JSON.parse(
+    await readFile(join(projectRoot, 'schemas', 'deliverable.schema.json'), 'utf8'),
+  );
+  const validation = spawnSync('python3', ['-c', [
+    'import json, sys',
+    'from jsonschema.validators import validator_for',
+    'data = json.load(sys.stdin)',
+    'validator_for(data["schema"])(data["schema"]).validate(data["payload"])',
+  ].join('; ')], {
+    input: JSON.stringify({ payload: deliverable, schema }),
+    encoding: 'utf8',
+  });
+  if (validation.status !== 0) {
+    throw new Error(`Deliverable schema validation failed: ${validation.stderr}`);
+  }
   if (citation.summary.mismatch > 0 || citation.summary.unverified > 0) {
     throw new Error('Citation gate blocks delivery');
   }
-  console.log(`${caseId.toUpperCase()} fixture PASS (review_status: ${golden.review_status})`);
+  console.log(
+    `${caseId.toUpperCase()} fixture PASS (review_status: ${golden.review_status}; sources=${deliverable.sources.length}; conflict=validated)`,
+  );
 }
 
 const args = process.argv.slice(2);

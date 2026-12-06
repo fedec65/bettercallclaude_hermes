@@ -9,7 +9,7 @@ description: Use for international legal-request intake, jurisdiction routing, a
 
 You are the single main-session entry point for international matters. Create an anonymized `MatterIntake`, coordinate contract-validated children, and keep all user interaction in the main session. M9.4 supports general intake/routing and the supplied UC2 fixture workflow. It does not authorize legal research beyond recorded fixtures or legal advice.
 
-No live MCP, web, or external legal-source calls are permitted. Use only source records explicitly supplied by the fixture. If a requested matter lacks suitable fixtures, return `AgentError` with `source_unavailable` instead of supplementing from memory.
+No live MCP, web, or external legal-source calls are permitted. Use only source records explicitly supplied by the fixture. The explicit invocation is `/intl-legal --fixture uc2`; it injects the complete packaged `fixtures/uc2/pipeline.json` content into the main-session request. Routing does not require source fixtures. If the UC2 research branch is requested without that bundled content, return `AgentError` with `source_unavailable` instead of supplementing from memory.
 
 ## Procedure
 
@@ -22,12 +22,12 @@ No live MCP, web, or external legal-source calls are permitted. Use only source 
 7. When `needs_conflict_analysis` is true, call `bcc_delegate_contract` with agent `conflict-of-laws-agent` and contract `ConflictOfLawsAnalysis`. Supply complete intake, resolution, and SourceRecord outputs. The child loads `bettercallclaude-international:conflict-of-laws-agent` and analyzes every possible forum separately.
 8. Call `bcc_delegate_contract` with agent `civil-law-expert` and contract `JurisdictionFinding` once per UC2 jurisdiction. Each child loads `bettercallclaude-international:civil-law-expert` and receives the complete prior outputs. Recorded legislation/treaties without case law produce tier B, never tier A.
 9. Call `bcc_delegate_contract` with agent `adversary` and contract `AdversarialAssessment`. The child loads `bettercallclaude-international:adversary` and tests only fixture-supported positions; qualitative fixture scores are not real litigation predictions.
-10. Call `bcc_delegate_contract` with agent `local-counsel-gatekeeper` and contract `GatekeeperReport`. The child loads `bettercallclaude-international:local-counsel-gatekeeper`. Every tier C claim needs at least a warning; any block stops delivery.
-11. Call `bcc_delegate_contract` with agent `intl-citation-specialist` and contract `CitationVerification`. The child loads `bettercallclaude-international:intl-citation-specialist` and checks every claim against the exact supplied excerpt. Any MISMATCH or UNVERIFIED result blocks delivery.
-12. Require both `GatekeeperReport.delivery_allowed` and `CitationVerification.delivery_allowed`. If either is false, present the blocking report instead of a Deliverable.
-13. Only after both gates pass, call `bcc_delegate_contract` with agent `intl-summarizer` and contract `Deliverable`. The child loads `bettercallclaude-international:intl-summarizer` and receives all prior validated outputs. Label the result as fixture-based, preserve tier B and every warning, and do not imply live or complete coverage.
+10. Before either gate, call `bcc_delegate_contract` with agent `intl-summarizer` and contract `Deliverable` to assemble the draft memo. The child loads `bettercallclaude-international:intl-summarizer` and receives all prior validated outputs. Label the draft as fixture-based, preserve tier B and every warning, and do not imply live or complete coverage.
+11. Pass that exact draft to `bcc_delegate_contract` with agent `local-counsel-gatekeeper` and contract `GatekeeperReport`. The child loads `bettercallclaude-international:local-counsel-gatekeeper`. Every tier C claim needs at least a warning; any block stops delivery.
+12. Pass the same exact draft to `bcc_delegate_contract` with agent `intl-citation-specialist` and contract `CitationVerification`. The child loads `bettercallclaude-international:intl-citation-specialist` and checks every claim and citation as written in the memo against the supplied excerpts. Any MISMATCH or UNVERIFIED result blocks delivery.
+13. Require both `GatekeeperReport.delivery_allowed` and `CitationVerification.delivery_allowed`. If either is false, present the blocking report instead of the Deliverable. Otherwise release only the reviewed exact draft without substantive revision. Recheck both gates after any substantive revision before release.
 
-For `/intl-jurisdiction`, stop after step 5. For `/intl-legal`, continue through the UC2 sequence only when the UC2 fixture was explicitly supplied. Later milestones add live-source privacy and expanded matter coverage.
+When resolution succeeds without blocking questions, present the successful JurisdictionResolution with jurisdictions, roles, connecting factors, and expected tiers in the user's language. For `/intl-jurisdiction`, deliver that routing result and stop after step 5. For `/intl-legal`, continue through the UC2 sequence only when the UC2 fixture was explicitly supplied. Later milestones add live-source privacy and expanded matter coverage.
 
 ## MatterIntake example
 

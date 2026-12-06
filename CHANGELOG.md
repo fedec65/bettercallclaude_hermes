@@ -12,7 +12,7 @@
 - Generate ten JSON Schema 2020-12 contracts from `docs/agent-contracts.md` and detect generated-file drift.
 - Add the native `bcc_delegate_contract` tool with synchronous `delegate_task.output_schema` validation and safe `AgentError` conversion.
 - Add operational intake and jurisdiction-routing role skills and CLI command injection; live MCP research remains disabled.
-- Add the native UC2 fixture pipeline with seven role skills, official LDIP/Rome I/Lugano records, gated Deliverable output, and `npm run eval -- --case uc2`; the golden legal outcome is pending human jurist review.
+- Add the native UC2 fixture pipeline with seven role skills, official LDIP/Rome I/Lugano records, gated Deliverable output, and `npm run eval -- --case uc2`; jurist approval was reported by the maintainer on 2026-12-06.
 
 ### Fixed
 

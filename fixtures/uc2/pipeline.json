@@ -80,7 +80,10 @@
           {
             "code": "ch",
             "legal_family": "civil_law",
-            "roles": ["applicable_law_candidate", "enforcement"],
+            "roles": [
+              "applicable_law_candidate",
+              "enforcement"
+            ],
             "connecting_factors": [
               {
                 "factor": "seat",
@@ -98,7 +101,10 @@
           {
             "code": "fr",
             "legal_family": "civil_law",
-            "roles": ["applicable_law_candidate", "forum_candidate"],
+            "roles": [
+              "applicable_law_candidate",
+              "forum_candidate"
+            ],
             "connecting_factors": [
               {
                 "factor": "seat",
@@ -322,13 +328,17 @@
           {
             "id": "C1",
             "text": "Under LDIP Article 117, the recorded characteristic service obligation of the distributor points to its French establishment.",
-            "sources": ["S-LDIP-117"],
+            "sources": [
+              "S-LDIP-117"
+            ],
             "basis": "primary_source"
           },
           {
             "id": "C4",
             "text": "Under Lugano Articles 33(1) and 38(1), a qualifying French judgment is recognized in Switzerland and may be enforced after an application for a declaration of enforceability.",
-            "sources": ["S-LUGANO-ENFORCEMENT"],
+            "sources": [
+              "S-LUGANO-ENFORCEMENT"
+            ],
             "basis": "primary_source"
           }
         ],
@@ -359,13 +369,17 @@
           {
             "id": "C2",
             "text": "Rome I Article 4(1)(f) governs this distribution contract through the distributor's habitual residence in France.",
-            "sources": ["S-ROM-I-4"],
+            "sources": [
+              "S-ROM-I-4"
+            ],
             "basis": "primary_source"
           },
           {
             "id": "C3",
             "text": "Lugano Article 2(1) supports suing the French-domiciled defendant in France.",
-            "sources": ["S-LUGANO-JURISDICTION"],
+            "sources": [
+              "S-LUGANO-JURISDICTION"
+            ],
             "basis": "primary_source"
           }
         ],
@@ -394,7 +408,9 @@
           {
             "text": "The defendant's French domicile supports the general jurisdictional rule in Lugano Article 2(1).",
             "strength": 0.8,
-            "sources": ["S-LUGANO-JURISDICTION"]
+            "sources": [
+              "S-LUGANO-JURISDICTION"
+            ]
           }
         ],
         "arguments_against": [
@@ -407,9 +423,78 @@
         "synthesis": "General defendant-domicile jurisdiction favors France; additional procedural and contractual arguments cannot be resolved by this fixture.",
         "success_probability": {
           "estimate": 0.65,
-          "range": [0.45, 0.8],
+          "range": [
+            0.45,
+            0.8
+          ],
           "basis": "Qualitative fixture assessment only; this is not a litigation probability for a real matter."
         }
+      }
+    },
+    {
+      "id": "deliverable",
+      "contract": "Deliverable",
+      "agent": "intl-summarizer",
+      "goal": "Produce the gated UC2 fixture deliverable from all previous outputs.",
+      "context": "Complete intake, resolution, conflict analysis, findings, adversarial assessment, gatekeeper, and citation verification.",
+      "payload": {
+        "contract": "Deliverable",
+        "version": "0.1",
+        "run_id": "2026-12-06-uc2-alfa-beta",
+        "agent": "intl-summarizer",
+        "created_at": "2026-12-06T18:56:07Z",
+        "user_language": "it",
+        "summary": "Gli strumenti registrati indicano la Francia per la legge applicabile al contratto di distribuzione e per il foro generale del convenuto.\nIl riconoscimento in Svizzera è previsto dalla Convenzione di Lugano; l'esecuzione richiede una decisione già esecutiva in Francia e la relativa domanda in Svizzera.\nEntrambe le giurisdizioni restano in tier B perché mancano giurisprudenza e pack procedurali completi.",
+        "jurisdiction_table": [
+          {
+            "code": "ch",
+            "roles": [
+              "applicable_law_candidate",
+              "enforcement"
+            ],
+            "coverage_tier": "B",
+            "key_sources": [
+              "S-LDIP-117",
+              "S-LUGANO-ENFORCEMENT"
+            ]
+          },
+          {
+            "code": "fr",
+            "roles": [
+              "applicable_law_candidate",
+              "forum_candidate"
+            ],
+            "coverage_tier": "B",
+            "key_sources": [
+              "S-ROM-I-4",
+              "S-LUGANO-JURISDICTION"
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Legge applicabile",
+            "body_markdown": "Dal foro francese, Roma I art. 4(1)(f) rinvia alla dimora abituale del distributore in Francia [S-ROM-I-4]. Dal foro svizzero, LDIP art. 117 collega la prestazione caratteristica del servizio alla stabile organizzazione francese del distributore [S-LDIP-117]."
+          },
+          {
+            "heading": "Foro, riconoscimento ed esecuzione",
+            "body_markdown": "Lugano art. 2(1) sostiene il foro della dimora del convenuto in Francia [S-LUGANO-JURISDICTION]. Gli artt. 33(1) e 38(1) disciplinano riconoscimento in Svizzera ed esecuzione previa domanda, alle condizioni della Convenzione [S-LUGANO-ENFORCEMENT]."
+          }
+        ],
+        "conflict_of_laws": null,
+        "risks_and_gaps": [
+          "Il contratto completo e i fatti procedurali non sono inclusi nel fixture.",
+          "Non sono registrati precedenti o pack procedurali completi; il tier B non deve essere presentato come copertura completa."
+        ],
+        "gatekeeper_flags": [
+          "G1"
+        ],
+        "sources": [],
+        "disclaimers": [
+          "Risultato di ricerca basato esclusivamente su fixture ufficiali registrate; non costituisce consulenza legale.",
+          "Prima di utilizzare il risultato in una materia reale, consultare un avvocato francese e verificare il contratto e la procedura completi."
+        ],
+        "files": []
       }
     },
     {
@@ -417,7 +502,7 @@
       "contract": "GatekeeperReport",
       "agent": "local-counsel-gatekeeper",
       "goal": "Apply local-counsel and coverage guardrails to the UC2 draft.",
-      "context": "Complete findings, adversarial assessment, and draft deliverable inputs.",
+      "context": "All findings, adversarial assessment, and the exact assembled Deliverable draft.",
       "payload": {
         "contract": "GatekeeperReport",
         "version": "0.1",
@@ -443,7 +528,7 @@
       "contract": "CitationVerification",
       "agent": "intl-citation-specialist",
       "goal": "Verify every UC2 claim against its recorded official excerpt.",
-      "context": "All findings, conflict analysis, source fixtures, and gatekeeper report.",
+      "context": "All findings, conflict analysis, source fixtures, and the exact assembled Deliverable draft.",
       "payload": {
         "contract": "CitationVerification",
         "version": "0.1",
@@ -495,58 +580,6 @@
           "unverified": 0
         },
         "delivery_allowed": true
-      }
-    },
-    {
-      "id": "deliverable",
-      "contract": "Deliverable",
-      "agent": "intl-summarizer",
-      "goal": "Produce the gated UC2 fixture deliverable from all previous outputs.",
-      "context": "Complete intake, resolution, conflict analysis, findings, adversarial assessment, gatekeeper, and citation verification.",
-      "payload": {
-        "contract": "Deliverable",
-        "version": "0.1",
-        "run_id": "2026-12-06-uc2-alfa-beta",
-        "agent": "intl-summarizer",
-        "created_at": "2026-12-06T18:56:07Z",
-        "user_language": "it",
-        "summary": "Gli strumenti registrati indicano la Francia per la legge applicabile al contratto di distribuzione e per il foro generale del convenuto.\nIl riconoscimento in Svizzera è previsto dalla Convenzione di Lugano; l'esecuzione richiede una decisione già esecutiva in Francia e la relativa domanda in Svizzera.\nEntrambe le giurisdizioni restano in tier B perché mancano giurisprudenza e pack procedurali completi.",
-        "jurisdiction_table": [
-          {
-            "code": "ch",
-            "roles": ["applicable_law_candidate", "enforcement"],
-            "coverage_tier": "B",
-            "key_sources": ["S-LDIP-117", "S-LUGANO-ENFORCEMENT"]
-          },
-          {
-            "code": "fr",
-            "roles": ["applicable_law_candidate", "forum_candidate"],
-            "coverage_tier": "B",
-            "key_sources": ["S-ROM-I-4", "S-LUGANO-JURISDICTION"]
-          }
-        ],
-        "sections": [
-          {
-            "heading": "Legge applicabile",
-            "body_markdown": "Dal foro francese, Roma I art. 4(1)(f) rinvia alla dimora abituale del distributore in Francia [S-ROM-I-4]. Dal foro svizzero, LDIP art. 117 collega la prestazione caratteristica del servizio alla stabile organizzazione francese del distributore [S-LDIP-117]."
-          },
-          {
-            "heading": "Foro, riconoscimento ed esecuzione",
-            "body_markdown": "Lugano art. 2(1) sostiene il foro della dimora del convenuto in Francia [S-LUGANO-JURISDICTION]. Gli artt. 33(1) e 38(1) disciplinano riconoscimento in Svizzera ed esecuzione previa domanda, alle condizioni della Convenzione [S-LUGANO-ENFORCEMENT]."
-          }
-        ],
-        "conflict_of_laws": null,
-        "risks_and_gaps": [
-          "Il contratto completo e i fatti procedurali non sono inclusi nel fixture.",
-          "Non sono registrati precedenti o pack procedurali completi; il tier B non deve essere presentato come copertura completa."
-        ],
-        "gatekeeper_flags": ["G1"],
-        "sources": [],
-        "disclaimers": [
-          "Risultato di ricerca basato esclusivamente su fixture ufficiali registrate; non costituisce consulenza legale.",
-          "Prima di utilizzare il risultato in una materia reale, consultare un avvocato francese e verificare il contratto e la procedura completi."
-        ],
-        "files": []
       }
     }
   ]

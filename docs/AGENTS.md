@@ -93,6 +93,7 @@ schemas/                 GENERATED — JSON Schema copies of docs/agent-contract
 docs/coverage-matrix.md  GENERATED — do not edit by hand
 dist/hermes-native/     GENERATED — native Hermes artifact
 dist/agent-plugins-v1/  GENERATED — portable Agent Plugins v1 artifact
+fixtures/uc2/           Packaged native-only UC2 source and stage data
 tests/hermes/            Native adapter unit tests
 tests/scripts/           Build and validation unit tests
 tests/golden/            Golden legal test cases (see §7)
@@ -131,7 +132,7 @@ claude plugin validate .         # Claude plugin validation, if the CLI is avail
 claude --plugin-dir .            # load the plugin locally in Claude Code for manual testing
 ```
 
-`npm run eval -- --case uc2` runs the offline UC2 golden fixture and reports its `pending_jurist` status. `npm run coverage` will be added with country packs and is not available yet.
+`npm run eval -- --case uc2` runs the offline UC2 golden fixture and reports its `review_status`. `npm run coverage` will be added with country packs and is not available yet.
 
 Run `npm run check` before declaring any task done. For Hermes changes, also run:
 

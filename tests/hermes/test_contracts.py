@@ -296,6 +296,16 @@ class ContractSchemaTests(unittest.TestCase):
             schema = load_contract_schema(contract_name)
             self.assertNotIn("const", schema["properties"]["agent"])
 
+    def test_summarizer_releases_only_the_reviewed_draft(self):
+        source = (
+            PROJECT_ROOT / "skills" / "intl-summarizer" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        source = source.lower()
+        self.assertIn("draft", source)
+        self.assertIn("exact draft", source)
+        self.assertIn("before delivery", source)
+        self.assertIn("without substantive revision", source)
+
     def test_entry_skills_define_distinct_native_and_portable_paths(self):
         for skill_name in ("intl-legal", "intl-jurisdiction"):
             source = (

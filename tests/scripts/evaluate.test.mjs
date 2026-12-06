@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const projectRoot = fileURLToPath(new URL('../..', import.meta.url));
 
-test('UC2 golden harness passes and reports pending jurist review', () => {
+test('UC2 golden harness passes and reports jurist approval', () => {
   const result = spawnSync(
     process.execPath,
     ['scripts/evaluate.mjs', '--case', 'uc2'],
@@ -13,7 +13,9 @@ test('UC2 golden harness passes and reports pending jurist review', () => {
   );
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /UC2.*PASS/);
-  assert.match(result.stdout, /pending_jurist/);
+  assert.match(result.stdout, /approved/);
+  assert.match(result.stdout, /sources=4/);
+  assert.match(result.stdout, /conflict=validated/);
 });
 
 test('golden harness rejects an unknown case', () => {

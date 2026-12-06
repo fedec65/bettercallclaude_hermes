@@ -39,6 +39,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - M9.3 is merged and remote branch content is aligned. No active PR or background task.
 - M9.4 started on `dev`; plan: `docs/superpowers/plans/2026-12-06-m9-4-uc2-fixture-slice.md`. Official fixture sources are Fedlex LDIP and EUR-Lex Rome I/Lugano. Golden UC2 will be `pending_jurist`; software completion does not authorize merging its legal outcome without human jurist approval.
 - M9.4 software is complete in commits `3a14049`, `b0a8020`, and `fad1eb2`. Verification: 13 Node tests, 26 Python tests, UC2 eval `pending_jurist`, both artifact validations, and packaged runtime pipeline with 11 skills/12 stages/tier B/both gates/four official sources. No live calls. PR review may proceed, but merge remains blocked pending human jurist approval of `tests/golden/uc2.yaml`.
+- M9.4 pushed through `abcd9f9`; PR #3 is open at https://github.com/fedec65/bettercallclaude_hermes/pull/3 with an explicit do-not-merge jurist gate. Devin review is being awaited.
+- Devin PR #3 found five software issues: packaged fixture loading, portable allowlist, draft-before-gates, routing success output, and identical assembled/validated memo in eval. All were corrected with regression coverage. User subsequently reported jurist approval; `tests/golden/uc2.yaml` is now `approved` on 2026-12-06 with reviewer identity not recorded. A fresh Devin review is required before merge.
 
 ## Next Steps
 

@@ -1,7 +1,11 @@
 id: uc2
 description: Cross-border distribution contract using recorded official LDIP, Rome I, and Lugano fixtures.
-fixture: tests/fixtures/uc2/pipeline.json
-review_status: pending_jurist
+fixture: fixtures/uc2/pipeline.json
+review_status: approved
+approval:
+  reported_by: maintainer
+  approved_at: 2026-12-06
+  note: Jurist approval reported by the user; reviewer identity not recorded.
 expected:
   final_contract: Deliverable
   coverage:

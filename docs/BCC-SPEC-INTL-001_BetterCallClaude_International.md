@@ -101,7 +101,7 @@ In M9.3 il tool nativo `bcc_delegate_contract` carica gli schemi generati in `sc
 
 ### 4.4 Vertical slice UC2 su fixture
 
-M9.4 esegue il flusso UC2 nativo da intake a Deliverable usando esclusivamente fixture registrate da [Fedlex LDIP](https://www.fedlex.admin.ch/eli/cc/1988/1776_1776_1776/it), [Roma I su EUR-Lex](https://eur-lex.europa.eu/eli/reg/2008/593/oj/eng) e [Lugano su EUR-Lex](https://eur-lex.europa.eu/eli/convention/2007/712/oj). Il fixture si trova in `tests/fixtures/uc2/pipeline.json`; `npm run eval -- --case uc2` verifica contratti, tier e gate. La copertura è B perché mancano giurisprudenza e pack procedurali completi. Il golden `tests/golden/uc2.yaml` resta `pending_jurist`: il merge del risultato legale richiede review umana oltre a quella software. Il pacchetto portatile resta routing-only.
+M9.4 esegue il flusso UC2 nativo da intake a Deliverable usando esclusivamente fixture registrate da [Fedlex LDIP](https://www.fedlex.admin.ch/eli/cc/1988/1776_1776_1776/it), [Roma I su EUR-Lex](https://eur-lex.europa.eu/eli/reg/2008/593/oj/eng) e [Lugano su EUR-Lex](https://eur-lex.europa.eu/eli/convention/2007/712/oj). Il fixture si trova in `fixtures/uc2/pipeline.json`; `npm run eval -- --case uc2` verifica contratti, tier e gate. La copertura è B perché mancano giurisprudenza e pack procedurali completi. Il golden `tests/golden/uc2.yaml` è `approved`: l'approvazione giuridica è stata riportata dall'utente il 2026-12-06 senza registrare l'identità del revisore. Il pacchetto portatile resta routing-only.
 
 ## 5. Agenti
 
