@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+
+import { buildPackages } from '../../scripts/build.mjs';
+
+async function exists(path) {
+  try {
+    await access(path, constants.F_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+test('buildPackages creates isolated native and portable artifacts', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'bcc-build-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const rootDir = join(directory, 'source');
+  const outputDir = join(directory, 'dist');
+  const files = {
+    'plugin.yaml': 'name: bettercallclaude-international\n',
+    'plugin.json': JSON.stringify({
+      $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+      name: 'bettercallclaude-international',
+    }),
+    '__init__.py': 'from hermes_bcc.registration import register\n',
+    'pyproject.toml': '[project]\nname = "bettercallclaude-international"\n',
+    'LICENSE': 'GNU AFFERO GENERAL PUBLIC LICENSE\n',
+    '.mcp.json': JSON.stringify({ mcpServers: {} }),
+    'hermes_bcc/__init__.py': '',
+    'hermes_bcc/registration.py': 'def register(ctx):\n    pass\n',
+    'hermes_bcc/__pycache__/cached.pyc': 'cached',
+    'skills/intl-legal/SKILL.md': '---\nname: intl-legal\n---\n',
+    'packs/de/SKILL.md': '---\nname: pack-de\n---\n',
+    'schemas/source-record.schema.json': '{"type":"object"}\n',
+  };
+  for (const [path, content] of Object.entries(files)) {
+    const destination = join(rootDir, path);
+    await mkdir(join(destination, '..'), { recursive: true });
+    await writeFile(destination, content);
+  }
+  await mkdir(join(outputDir, 'hermes-native'), { recursive: true });
+  await writeFile(join(outputDir, 'hermes-native', 'stale.txt'), 'stale');
+
+  await buildPackages({ rootDir, outputDir });
+
+  const native = join(outputDir, 'hermes-native');
+  const portable = join(outputDir, 'agent-plugins-v1');
+  assert.equal(await exists(join(native, 'plugin.yaml')), true);
+  assert.equal(await exists(join(native, '__init__.py')), true);
+  assert.equal(await exists(join(native, 'hermes_bcc', 'registration.py')), true);
+  assert.equal(await exists(join(native, 'hermes_bcc', '__pycache__')), false);
+  assert.equal(await exists(join(native, 'plugin.json')), false);
+  assert.equal(await exists(join(native, 'stale.txt')), false);
+  assert.equal(await exists(join(portable, 'plugin.json')), true);
+  assert.equal(await exists(join(portable, 'plugin.yaml')), false);
+  assert.equal(await exists(join(portable, '__init__.py')), false);
+  assert.equal(await exists(join(portable, 'hermes_bcc')), false);
+  for (const artifact of [native, portable]) {
+    assert.equal(await exists(join(artifact, 'LICENSE')), true);
+    assert.equal(await readFile(join(artifact, 'LICENSE'), 'utf8'), files.LICENSE);
+    assert.equal(await readFile(join(artifact, 'skills', 'intl-legal', 'SKILL.md'), 'utf8'), files['skills/intl-legal/SKILL.md']);
+    assert.equal(await readFile(join(artifact, 'packs', 'de', 'SKILL.md'), 'utf8'), files['packs/de/SKILL.md']);
+    assert.equal(await readFile(join(artifact, 'schemas', 'source-record.schema.json'), 'utf8'), files['schemas/source-record.schema.json']);
+    assert.deepEqual(JSON.parse(await readFile(join(artifact, 'mcp.json'), 'utf8')), {
+      $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+      mcpServers: {},
+    });
+  }
+});

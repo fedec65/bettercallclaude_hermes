@@ -1,0 +1,361 @@
+# BCC-SPEC-INTL-001 — BetterCallClaude International
+
+| Campo | Valore |
+|---|---|
+| Documento | Specifiche di prodotto |
+| Prodotto | BetterCallClaude International (`bettercallclaude-international`) |
+| Versione documento | 0.1 — bozza |
+| Data | 2026-12-06 |
+| Autore | Federico Cesconi — BetterCallClaude Associazione |
+| Stato | Draft per revisione |
+| Riferimenti | Whiteboard "BetterCallClaude International — architecture"; edizioni Svizzera (v4.7.0), Italia (v1.0.8), España |
+
+---
+
+## 1. Visione
+
+Un plugin che mette a disposizione di avvocati, giuristi d'impresa e compliance officer un **team internazionale di agenti legali**, capace di lavorare su qualunque giurisdizione: **una sola squadra di agenti, ogni giurisdizione, con dichiarazione onesta di quanto sono coperte le fonti**.
+
+A differenza delle edizioni nazionali, l'edizione International non replica un set di agenti per ogni Paese. Combina:
+
+1. un livello di **routing** che individua i sistemi giuridici coinvolti;
+2. esperti per **famiglia giuridica**;
+3. **specialisti funzionali** riusati dalle edizioni esistenti;
+4. **country pack** caricati on demand;
+5. **fonti primarie via MCP**, con Lawstronaut come fonte principale multi-giurisdizione.
+
+## 2. Obiettivi e non-obiettivi
+
+### 2.1 Obiettivi
+
+- O1 — Rispondere a questioni giuridiche che coinvolgono una o più giurisdizioni, indicando sempre il livello di copertura delle fonti.
+- O2 — Gestire nativamente le questioni **transfrontaliere**: legge applicabile, foro competente, riconoscimento ed esecuzione.
+- O3 — Fondare ogni affermazione su fonti primarie recuperate e verificate (nessuna citazione non verificata nel deliverable).
+- O4 — Riutilizzare al massimo le edizioni CH / IT / ES come country pack "deep".
+- O5 — Essere portabile: Claude (plugin marketplace) come target primario; plugin Hermes nativo, formato Agent Plugins v1 e versione web BCC come target secondari.
+
+### 2.2 Non-obiettivi
+
+- Sostituire il parere di un avvocato abilitato nella giurisdizione interessata.
+- Copertura "deep" di tutte le 130+ giurisdizioni nella prima release.
+- Deposito atti, gestione pratiche, fatturazione.
+- Ricerca semantica full-text proprietaria (si usano le capacità delle fonti MCP).
+
+## 3. Utenti e casi d'uso
+
+### 3.1 Utenti target
+
+| Persona | Bisogno principale |
+|---|---|
+| Avvocato d'affari in studio medio (CH/IT/ES) | Questioni con controparti o asset esteri |
+| Giurista d'impresa di gruppo multinazionale | Contratti e compliance in più Paesi |
+| Compliance officer | Monitoraggio normativo multi-giurisdizione, sanzioni |
+| Studente / docente (learn.bettercallclaude.ch) | Diritto comparato e formazione |
+
+### 3.2 Casi d'uso principali
+
+| ID | Caso d'uso | Esempio |
+|---|---|---|
+| UC1 | Ricerca su giurisdizione singola estera | "Termini di prescrizione per vizi della cosa venduta in Germania" |
+| UC2 | Questione transfrontaliera | "Contratto di distribuzione tra società svizzera e distributore francese, nessuna scelta di legge: quale legge si applica e dove si fa causa?" |
+| UC3 | Diritto comparato | "Confronta la responsabilità degli amministratori in UK, DE, US-Delaware" |
+| UC4 | Redazione contratto internazionale | Contratto con clausola di legge applicabile e arbitrato |
+| UC5 | Stress-test avversariale | Advocate / adversary / judicial analyst su posizione multi-giurisdizione |
+| UC6 | Regulatory watch | Horizon scan settimanale su AI Act e normative nazionali di attuazione |
+| UC7 | Verifica citazioni | Validazione di un memo con fonti di più Paesi |
+| UC8 | Enforcement | "Posso eseguire in Svizzera una sentenza inglese / un lodo ICC?" |
+
+## 4. Architettura
+
+### 4.1 Vista d'insieme
+
+```mermaid
+flowchart TD
+    U[Utente] --> O[International orchestrator]
+    O --> R[Jurisdiction resolver]
+    R -->|sistemi coinvolti + tier| F[Esperti per famiglia giuridica]
+    R --> C[Conflict-of-laws / PIL]
+    F --> S[Specialisti funzionali]
+    C --> S
+    S --> G[Local-counsel gatekeeper]
+    G --> V[citation-content-verify]
+    V --> OUT[Deliverable con coverage tier]
+    R -.carica.-> P[(Country pack)]
+    S -.interroga.-> M[(MCP: Lawstronaut, CourtListener, openlaw, server BCC...)]
+```
+
+### 4.2 Livelli
+
+| Livello | Componenti | Responsabilità |
+|---|---|---|
+| Routing | Orchestrator, Jurisdiction resolver | Classificazione intento, individuazione giurisdizioni, assegnazione tier, piano di esecuzione |
+| Famiglie giuridiche | Common law, Civil law, Sistemi misti, Sistemi di influenza islamica, UE / sovranazionale, Diritto internazionale pubblico e arbitrato | Metodo di ragionamento, gerarchia delle fonti, interpretazione tipica della famiglia |
+| Specialisti (riusati) | Researcher, Citation verifier, Drafter, Translator, Compliance, Advocate · Adversary · Judicial analyst | Esecuzione funzionale |
+| Nuovi agenti | Conflict-of-laws / PIL, Local-counsel gatekeeper | Questioni transfrontaliere; limite di competenza |
+| Conoscenza | Country pack (skill) | Dati specifici per Paese caricati on demand |
+| Fonti | Server MCP | Recupero fonti primarie |
+
+## 5. Agenti
+
+| Agente | Tipo | Input | Output | Note |
+|---|---|---|---|---|
+| `intl-orchestrator` | Nuovo | Richiesta utente | Piano di esecuzione, dispatch | Unico punto di ingresso; esegue i passaggi multi-agente a livello di sessione principale |
+| `jurisdiction-resolver` | Nuovo | Fatti, parti, luoghi, contratti | Elenco giurisdizioni + ruolo (legge applicabile / foro / esecuzione) + coverage tier | Chiede chiarimenti se mancano elementi di collegamento |
+| `common-law-expert` | Nuovo | Questione + pack | Analisi per precedenti, stare decisis | UK, US, CA, AU, IN, SG, HK… |
+| `civil-law-expert` | Nuovo | Questione + pack | Analisi per codice, dottrina, giurisprudenza | DE, FR, IT, ES, CH, AT, BR, JP… |
+| `mixed-systems-expert` | Nuovo | Questione + pack | Analisi sistemi misti | Scozia, Québec, Sudafrica, Louisiana, Israele |
+| `islamic-law-influenced-expert` | Nuovo | Questione + pack | Analisi con fonti statali e sharia ove rilevante | Paesi del Golfo, Egitto, Malesia; distinzione netta tra diritto statale e principi religiosi |
+| `eu-supranational-expert` | Nuovo | Questione | Diritto UE primario/derivato, CGUE, CEDU | Generalizza `eur-lex-ita` / `eu-law-esp` |
+| `public-intl-arbitration-expert` | Nuovo | Questione | Trattati, ICJ, arbitrato commerciale e di investimento | ICSID, UNCITRAL, CAS |
+| `conflict-of-laws-agent` | **Nuovo — chiave** | Fatti transfrontalieri | Legge applicabile, foro, riconoscimento/esecuzione | Roma I/II, Bruxelles I bis, Lugano, Convenzioni dell'Aja, Convenzione di New York, LDIP |
+| `local-counsel-gatekeeper` | **Nuovo — chiave** | Bozza di risposta + tier | Segnalazioni "consultare avvocato locale" | Blocca affermazioni non supportate da fonti nel tier C |
+| `intl-legal-researcher` | Riusato | Query | Memo di ricerca con fonti | Usa Lawstronaut + fonti per Paese |
+| `intl-citation-specialist` | Riusato | Citazioni | Citazioni formattate per Paese | Formati dal country pack |
+| `intl-legal-drafter` | Riusato | Piano + ricerca | Contratti, pareri, memo | Clausole legge applicabile / arbitrato |
+| `legal-translator` | Riusato | Testo | Traduzione giuridica | Termdat / IATE ove disponibili |
+| `compliance-officer` | Riusato | Questione regolamentare | Gap analysis | Sanzioni via OpenSanctions |
+| `advocate` / `adversary` / `judicial-analyst` | Riusati | Posizione | Analisi avversariale con probabilità | Struttura del ragionamento adattata alla famiglia giuridica |
+| `intl-summarizer` | Riusato | Output pipeline | Sintesi deduplicata | `--short / --medium / --long` |
+
+## 6. Comandi e skill
+
+| Comando | Funzione |
+|---|---|
+| `/intl:legal` | Ingresso principale: classifica, risolve giurisdizioni, instrada |
+| `/intl:jurisdiction` | Solo analisi delle giurisdizioni coinvolte e coverage tier |
+| `/intl:conflict` | Legge applicabile, foro, riconoscimento ed esecuzione |
+| `/intl:research` | Ricerca su una o più giurisdizioni |
+| `/intl:compare` | Analisi di diritto comparato (tabella per Paese) |
+| `/intl:draft` | Redazione documenti internazionali |
+| `/intl:adversarial` | Analisi avversariale a tre agenti |
+| `/intl:cite` / `/intl:validate` | Verifica e formattazione citazioni |
+| `/intl:horizon` | Regulatory watch tramite `horizon-scan` di Lawstronaut |
+| `/intl:coverage` | Mostra cosa è coperto per un Paese (pack, fonti, tier) |
+| `/intl:privacy` | Profilo di segreto professionale e modalità privacy |
+| `/intl:doctor` | Diagnostica dei server MCP |
+| `/intl:start` | Onboarding e playbook locale (giurisdizioni di interesse, fonti abilitate) |
+
+Nella tabella `/intl:` indica il namespace logico. Il plugin Hermes nativo usa comandi canonici con trattini (`/intl-legal`, `/intl-jurisdiction`, ecc.); i menu Telegram li espongono con underscore (`/intl_legal`, `/intl_jurisdiction`). Le skill restano in kebab-case e ricevono il namespace dal host.
+
+Si riusano inoltre le skill trasversali delle edizioni nazionali: `legal-goal` / `legal-loop`, `legal-chronology`, `legal-wayfinder`, `citation-content-verify`, `output-conventions`.
+
+## 7. Country pack
+
+### 7.1 Struttura
+
+Ogni pack è una skill caricata solo quando il resolver indica quel Paese.
+
+```text
+packs/
+  de/
+    SKILL.md            # metadati, famiglia giuridica, tier di default
+    references/
+      sources.md        # fonti ufficiali, portali Lawstronaut, API
+      courts.md         # gerarchia dei tribunali
+      citation.md       # formati di citazione + esempi
+      procedure.md      # termini chiave, prescrizione, rimedi
+      privilege.md      # segreto professionale locale
+      glossary.md       # terminologia (lingua originale ↔ EN)
+```
+
+### 7.2 Livelli di pack
+
+| Livello | Paesi (release iniziale) | Contenuto |
+|---|---|---|
+| Deep | CH, IT, ES | Delega ai plugin nazionali esistenti e ai loro server MCP |
+| Light | UK, US (federale + DE-Delaware, NY, CA), DE, FR | Fonti, tribunali, citazioni, termini principali, segreto professionale |
+| Base | Tutti gli altri coperti da Lawstronaut | Famiglia giuridica, portali, formato citazioni minimo; ragionamento sui principi + segnalazione |
+
+## 8. Coverage tier e formato della risposta
+
+Ogni risposta indica il tier per **ciascuna** giurisdizione trattata.
+
+| Tier | Definizione | Comportamento |
+|---|---|---|
+| **A — Fonti primarie complete** | Legislazione e giurisprudenza recuperate e verificate via MCP | Risposta piena con citazioni verificate |
+| **B — Fonti parziali** | Solo legislazione, o solo metadati, o fonti secondarie | Risposta con avvertenze esplicite sulle lacune |
+| **C — Solo principi generali** | Nessuna fonte primaria recuperata | Analisi a livello di famiglia giuridica + segnalazione obbligatoria del gatekeeper "consultare avvocato locale" |
+
+Formato standard della risposta:
+
+1. Sintesi (3–5 righe)
+2. Tabella giurisdizioni: Paese · ruolo (legge applicabile / foro / esecuzione) · tier · fonti principali
+3. Analisi per giurisdizione
+4. Questioni di conflitto di leggi (se presenti)
+5. Rischi e lacune
+6. Fonti (con link ufficiali, data di consultazione)
+7. Avvertenze (deduplicate dal summarizer)
+
+## 9. Fonti MCP
+
+### 9.1 Server per la release iniziale
+
+| Server | Copertura | Stato | Autenticazione | Note |
+|---|---|---|---|---|
+| **Lawstronaut** | 132 giurisdizioni (69 Paesi, 63 sub-statali), UE, standard internazionali; legislazione, giurisprudenza, guidance, gazzette | Da integrare | Bearer token dal developer portal (Microsoft SSO); entitlement per abbonamento | Filtri solo su metadati, nessuna ricerca semantica; `horizon_scan` max 100 risultati per giurisdizione; URL firmati validi 1 h; `document_id` a volte intero, a volte stringa; nome portale deve corrispondere esattamente; endpoint da confermare |
+| **CourtListener** (Free Law Project) | US: giurisprudenza, PACER, rete di citazioni, giudici | Disponibile | Token API | Fonte US principale |
+| **openlaw-mcp** | UK (Find Case Law, legislation.gov.uk), EUR-Lex, HUDOC | Da valutare | Nessuna / open data | Provenienza e licenza nei risultati |
+| **swiss-caselaw**, entscheidsuche, bge-search, fedlex-sparql, onlinekommentar | CH + CEDU, CGUE, ICJ, organi ONU | In produzione | — | Pack deep CH |
+| normattiva, cassazione, corte-costituzionale, giustizia-amministrativa, eur-lex-ita | IT | In produzione | — | Pack deep IT |
+| boe-legislacion, cendoj, tribunal-constitucional, eu-law-esp | ES | In produzione | — | Pack deep ES |
+| tas-jurisprudence | Arbitrato sportivo (CAS/TAS) | In produzione | — | Esperto arbitrato |
+| legal-citations (generalizzato) | Parsing/validazione citazioni multi-Paese | Da estendere | — | Formati dai pack |
+
+### 9.2 Server da costruire o valutare (fase 2+)
+
+| Fonte | Paese | Note |
+|---|---|---|
+| Légifrance / Judilibre (API PISTE) | FR | Pack light FR |
+| rechtsinformationen.bund.de | DE | Pack light DE |
+| GovInfo, Congress.gov, Open States | US | Statuti federali e statali |
+| CanLII | CA | API con chiave, condizioni restrittive |
+| rechtspraak.nl open data | NL | |
+| LexML | BR | |
+| Indian Kanoon | IN | |
+| e-Gov law API | JP | |
+| WIPO Lex, UN Treaty Collection | Internazionale | Trattati e PI |
+| italaw / ICSID | Arbitrato investimenti | |
+| OpenSanctions, GLEIF | Compliance | Screening sanzioni, dati entità |
+
+Tutti i nuovi server seguono lo standard BCC: TypeScript, deploy su Railway (o hosting svizzero), Streamable HTTP, nessun SSE.
+
+## 10. Privacy e segreto professionale
+
+Il routing Anwaltsgeheimnis delle edizioni nazionali viene generalizzato in **profili di segreto professionale per giurisdizione**, applicati dallo stesso hook `PreToolUse`.
+
+| Profilo | Riferimento |
+|---|---|
+| CH | Art. 321 CP, art. 13 LLCA |
+| IT | Art. 622 CP, L. 247/2012 |
+| ES | Art. 542 LOPJ, art. 199 CP |
+| US | Attorney-client privilege, work product doctrine |
+| UK | Legal advice privilege, litigation privilege |
+| UE | Limiti per i giuristi d'impresa (caso Akzo Nobel) |
+
+- Modalità `strict / balanced / cloud` come nelle edizioni nazionali.
+- In `strict`: nessun dato del cliente inviato a MCP esterni; anonimizzazione obbligatoria o modello locale (Ollama).
+- Il profilo attivo è quello più restrittivo tra le giurisdizioni coinvolte.
+- Nessun dato del cliente nei parametri di ricerca verso Lawstronaut o altre fonti terze; si interrogano solo concetti giuridici.
+
+## 11. Guardrail e qualità
+
+| Guardrail | Requisito |
+|---|---|
+| Coverage tier | Obbligatorio su ogni risposta e per ogni giurisdizione |
+| Verifica citazioni | `citation-content-verify` obbligatorio prima della consegna; MISMATCH o UNVERIFIED bloccano la consegna automatica |
+| Gatekeeper | Ogni affermazione in tier C porta la segnalazione "consultare avvocato locale" |
+| Esercizio abusivo della professione (UPL) | Avvertenze adattate alla giurisdizione dell'utente e a quelle trattate; nessuna formulazione da "consulenza legale" |
+| Datazione | Ogni fonte con data di consultazione; avviso se la fonte non è consolidata |
+| Lingua | Risposta nella lingua dell'utente; citazioni nella lingua originale con traduzione |
+| Distinzione religiosa/statale | Nei sistemi di influenza islamica si separa sempre il diritto positivo statale dai principi religiosi |
+
+## 12. Requisiti non funzionali
+
+| Area | Requisito |
+|---|---|
+| Portabilità | Plugin Claude come target primario; plugin Hermes nativo per orchestrazione e hook di privacy; pacchetto Agent Plugins v1 (skill + `mcp.json`) come variante portabile ridotta. Gli artefatti Hermes nativo e Agent Plugins v1 sono separati e condividono skill, pack, contratti e configurazione MCP. |
+| Modelli | Compatibile con modelli Claude; ammessi modelli svizzeri/locali nella versione web, con valutazione di qualità per modello sulle pipeline multi-agente |
+| Lingue | UI e risposte: IT, DE, FR, EN, ES; fonti in lingua originale |
+| Prestazioni | Risposta tier A su singola giurisdizione: obiettivo < 3 min; pipeline multi-giurisdizione: < 10 min |
+| Robustezza | Un MCP non disponibile degrada il tier, non blocca la risposta; `/intl:doctor` diagnostica |
+| Output | Convenzione `bcc-output/YYYY-MM-DD-slug/` come nelle edizioni nazionali |
+| Licenza | Open source (licenza come edizioni esistenti); fonti a pagamento opzionali e configurate dall'utente |
+
+## 13. Struttura del repository
+
+```text
+bettercallclaude-international/
+  .claude-plugin/plugin.json
+  plugin.yaml                # manifest Hermes nativo (artefatto separato)
+  __init__.py                # registrazione skill, comandi e hook Hermes
+  hermes_bcc/                # adapter nativo Hermes
+  pyproject.toml             # dipendenze Python dell'adapter
+  plugin.json                 # manifest Agent Plugins v1 (artefatto separato)
+  mcp.json / .mcp.json
+  dist/
+    hermes-native/            # artefatto nativo generato
+    agent-plugins-v1/         # artefatto portabile generato
+  agents/                     # sezione 5
+  skills/
+    intl-legal/ ...           # comandi della sezione 6
+    citation-content-verify/
+    privacy-routing/
+  packs/                      # sezione 7
+  hooks/
+    privacy-routing.*         # PreToolUse
+  docs/
+    coverage-matrix.md        # Paese × fonti × tier (generata)
+  tests/
+    golden/                   # casi di test per giurisdizione
+```
+
+## 14. MVP e roadmap
+
+### Fase 1 — MVP
+
+- Orchestrator, resolver, conflict-of-laws agent, local-counsel gatekeeper
+- Esperti common law, civil law, UE
+- Specialisti riusati: researcher, citation verifier, drafter, adversarial
+- MCP: Lawstronaut, CourtListener, openlaw-mcp + server BCC esistenti
+- Pack: deep CH/IT/ES (delega), light UK, US, DE, FR
+- Coverage tier, citation-content-verify, profili privacy CH/IT/ES/US/UK/UE
+- Comandi: `/intl:legal`, `/intl:jurisdiction`, `/intl:conflict`, `/intl:research`, `/intl:cite`, `/intl:coverage`, `/intl:doctor`
+
+### Fase 2
+
+- Esperti sistemi misti, sistemi di influenza islamica, diritto internazionale e arbitrato
+- `/intl:compare`, `/intl:horizon`, `/intl:draft` completo
+- Nuovi MCP: Légifrance/Judilibre, rechtsinformationen.bund.de, GovInfo, OpenSanctions, GLEIF
+- Pack light aggiuntivi (NL, AT, BE, SG, AE)
+
+### Fase 3
+
+- Pacchetto plugin Hermes nativo e pacchetto Agent Plugins v1 separato
+- Integrazione nella versione web multi-tenant BCC
+- Coverage matrix pubblica su bettercallclaude.ch
+- Moduli di formazione su learn.bettercallclaude.ch
+
+## 15. Metriche di successo
+
+| Metrica | Obiettivo MVP |
+|---|---|
+| Accuratezza citazioni (verificate MATCH) | ≥ 95 % |
+| Risposte con coverage tier corretto (valutazione manuale) | ≥ 90 % |
+| Casi transfrontalieri con legge applicabile corretta (golden set) | ≥ 85 % |
+| Affermazioni tier C senza segnalazione gatekeeper | 0 |
+| Avvocati pilota attivi | 10 in 3 giurisdizioni diverse |
+
+## 16. Rischi
+
+| Rischio | Impatto | Mitigazione |
+|---|---|---|
+| Risposte apparentemente competenti ma errate su giurisdizioni poco coperte | Alto | Tier obbligatorio, gatekeeper, verifica citazioni |
+| Responsabilità / esercizio abusivo della professione | Alto | Avvertenze per giurisdizione, posizionamento come strumento di ricerca |
+| Dipendenza da Lawstronaut (prezzo, condizioni, disponibilità) | Medio | Fonti alternative per i pack light; degradazione del tier |
+| Licenze delle fonti incompatibili con l'open source | Medio | Fonti a pagamento solo come configurazione dell'utente |
+| Qualità con modelli non-Claude | Medio | Benchmark per modello prima di abilitarlo |
+| Crescita del contesto in pipeline multi-giurisdizione | Medio | Pack on demand, summarizer, subagent isolati |
+
+## 17. Questioni aperte
+
+1. Endpoint, trasporto (Streamable HTTP?) e condizioni di licenza di Lawstronaut per un plugin open source.
+2. Modello di accesso: ogni utente con proprio abbonamento Lawstronaut, o accordo tramite l'Associazione?
+3. Nome definitivo e prefisso dei comandi (`/intl:` o `/bcc-intl:`).
+4. Le edizioni nazionali restano plugin separati o diventano pack deep dell'edizione International?
+5. Quali avvocati pilota e in quali giurisdizioni per il golden set.
+6. Politica sulla giurisdizione dell'utente per le avvertenze UPL (rilevata o dichiarata nel playbook?).
+
+---
+
+## Appendice A — Esempio di flusso (UC2)
+
+**Richiesta:** contratto di distribuzione tra Alfa AG (Zurigo) e Beta SAS (Lione), nessuna scelta di legge né di foro; Beta non paga tre fatture.
+
+1. **Orchestrator** classifica: questione contrattuale transfrontaliera, complessità 6.
+2. **Resolver** individua CH (sede venditore), FR (sede distributore, luogo di esecuzione), quadro Convenzione di Lugano; assegna tier A a CH, tier A/B a FR.
+3. **Conflict-of-laws agent**: legge applicabile secondo LDIP svizzera / Roma I (lato francese); foro competente secondo la Convenzione di Lugano; esecuzione della sentenza nell'altro Stato.
+4. **Civil-law expert** + pack CH (deep) e FR (light): obblighi di pagamento, interessi di mora, prescrizione.
+5. **Researcher** interroga swiss-caselaw, Lawstronaut (portali FR), EUR-Lex.
+6. **Adversary** valuta le eccezioni di Beta (difetti, compensazione).
+7. **Gatekeeper** segnala i punti di procedura francese da verificare con un avvocato locale.
+8. **Citation verifier** controlla tutte le citazioni; **summarizer** produce il memo finale con tabella delle giurisdizioni e tier.
