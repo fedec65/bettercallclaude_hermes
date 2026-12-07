@@ -1,0 +1,156 @@
+# BetterCallClaude International
+
+An open-source legal AI plugin for **international legal work**: one team of agents that answers questions across jurisdictions and always states how well each jurisdiction is covered by primary sources.
+
+The plugin ships in two independent distribution artifacts:
+
+| Artifact | Folder | What it gives you |
+|---|---|---|
+| **Native Hermes plugin** | `dist/hermes-native/` | Full orchestration, contract-enforced agent hand-off, live source retrieval through a privacy-guarded tool, and a fail-closed privacy hook |
+| **Portable Agent Plugins v1 package** | `dist/agent-plugins-v1/` | A reduced, routing-only package: intake, jurisdiction resolution and the shared skills. No MCP servers, no native enforcement, no hooks |
+
+> This is a research tool. It is not legal advice, and it does not replace counsel licensed in the jurisdiction at hand.
+
+## Requirements
+
+- Node.js **>= 22** — build and validation tooling
+- Python **>= 3.11** — native Hermes adapter
+- Hermes **>= 0.21.6** — for the native plugin only
+
+## Install
+
+### 1. Native Hermes plugin (recommended)
+
+```bash
+git clone https://github.com/fedec65/bettercallclaude_hermes.git
+cd bettercallclaude_hermes
+npm install
+npm run build
+```
+
+`npm run build` recreates `dist/hermes-native/` and `dist/agent-plugins-v1/`. Never point Hermes at the repository root: it carries both manifests and Hermes gives precedence to one of them.
+
+Validate the generated artifact exactly as it will be installed:
+
+```bash
+hermes plugins validate dist/hermes-native --install-deps
+hermes plugins doctor dist/hermes-native --ci
+```
+
+Then register the plugin directory with Hermes. For a self-cloned checkout, `hermes plugins adopt <directory-name>` records the provenance and turns it into a tracked install; `hermes plugins install <git-url>` performs the same for a remote source.
+
+After installation, confirm what Hermes actually registered:
+
+```bash
+hermes plugins list
+hermes plugins capabilities
+```
+
+### 2. Portable Agent Plugins v1 package
+
+The portable package contains `plugin.json`, three shared skills (`intl-legal`, `intl-jurisdiction`, `jurisdiction-resolver`), the country packs and an **empty** `mcp.json`. Hosts that read Agent Plugins v1 can install it directly; Hermes installs portable packages disabled, so enable it explicitly afterwards.
+
+Portable mode is intentionally reduced: it routes and explains coverage, but it cannot delegate between agents, enforce output schemas, or apply the native privacy hook.
+
+### 3. Release artifacts
+
+Each GitHub release ships the two deterministic archives plus their metadata:
+
+```text
+bettercallclaude-international-hermes-native-0.1.0.tar.gz
+bettercallclaude-international-agent-plugins-v1-0.1.0.tar.gz
+evaluation-report.json
+release-manifest.json
+SHA256SUMS
+```
+
+Verify before installing:
+
+```bash
+shasum -a 256 -c SHA256SUMS
+```
+
+The archives are byte-reproducible: fixed USTAR metadata, no timestamps, one top-level directory each.
+
+## Configure your legal sources
+
+The bundled MCP catalog is a **catalog only** — it never creates connections by itself. For every source you want to use, configure the endpoint and grant the source to the plugin:
+
+```jsonc
+{
+  "mcp_servers": {
+    "fedlex-sparql": { "type": "http", "url": "https://mcp.bettercallclaude.ch/fedlex-sparql/mcp" }
+  },
+  "plugins": {
+    "entries": {
+      "bettercallclaude-international": {
+        "mcp_allowlist": ["fedlex-sparql"]
+      }
+    }
+  }
+}
+```
+
+- Flat installs use the key `bettercallclaude-international`. Categorized installs use the effective `ctx.plugin_id` of the installed plugin.
+- Missing grants or unreachable endpoints degrade to `source_unavailable` with setup guidance instead of failing the whole answer.
+- The catalog covers 18 existing CH/IT/ES HTTP endpoints. No SSE server and no Ollama stdio entry is packaged.
+
+## Commands
+
+Native Hermes commands use hyphens; Telegram menus expose underscores (`/intl_legal`).
+
+| Command | Purpose |
+|---|---|
+| `/intl-legal` | Main entry point: classify the request, resolve jurisdictions, route to the right roles |
+| `/intl-jurisdiction` | Jurisdictions involved and their coverage tier only |
+| `/intl-conflict` | Applicable law, forum, recognition and enforcement |
+| `/intl-research` | Research across one or more jurisdictions |
+| `/intl-cite` | Citation formatting and verification |
+| `/intl-coverage` | What is covered for a country: pack, sources, tier |
+| `/intl-doctor` | MCP source diagnostics (no health call is made for you) |
+| `/intl-privacy` | Effective privilege and privacy profile |
+
+## Tools, hook and catalog
+
+- **Tools:** `bcc_delegate_contract` (schema-enforced agent hand-off), `bcc_delivery_guard` (final delivery gate), `bcc_research_query` (privacy-reviewed live retrieval).
+- **Hook:** `pre_tool_call` — the privacy routing hook. It blocks or requires approval for external calls depending on the effective mode.
+- **Catalog:** 28 shared skills and 10 country packs (`ch`, `it`, `es`, `de`, `fr`, `gb`, `us`, `us-de`, `us-ny`, `us-ca`). The generated coverage matrix lives in `docs/coverage-matrix.md`.
+
+## Privacy and guardrails
+
+- **Coverage tier on every answer**, per jurisdiction: `A` (complete primary sources), `B` (partial), `C` (general principles only, always flagged for local counsel).
+- **Citation verification is mandatory.** A mismatch or unverified citation blocks delivery.
+- **No client data to third-party sources.** Queries carry legal concepts only. The `pre_tool_call` hook enforces this; do not weaken or disable it.
+- **Privacy modes** `strict` / `balanced` / `cloud`, default `balanced`, configured under `plugins.entries.bettercallclaude-international.settings.privacy_mode`. With several jurisdictions the most restrictive profile applies; `jurisdiction_modes` can only raise the effective level. Ollama is exempt only with `local_ollama: true` and no remote endpoint in the payload.
+- Live retrieval is possible only through `bcc_research_query`; direct calls to legal MCP servers are blocked by the hook.
+
+## Development
+
+```bash
+npm install
+npm run check          # lint + validation + Node and Python unit tests
+npm run eval           # evaluate every golden, write dist/evaluation-report.json
+npm run eval -- --case uc2
+npm run coverage       # regenerate docs/coverage-matrix.md from pack metadata
+npm run package        # build, evaluate and produce dist/release/
+npm run release:check  # checks + release-mode validation + packaging
+
+BCC_RELEASE=1 npm run validate   # rejects unreviewed legal content
+```
+
+## Status and honest limitations
+
+- This release is a **technical release candidate**. The measured metrics come from the approved offline golden set — one cross-border case — so they are a smoke signal, not a statistically representative sample.
+- **MVP success is not established.** The pilot-adoption target (10 lawyers across 3 jurisdictions) has no data source in this repository and is reported as `not_measured`.
+- The portable artifact is routing-only and must not be presented as equivalent to the native plugin.
+- Coverage tiers describe source availability, not the correctness of a legal conclusion.
+
+## Documentation
+
+- Product specification: `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md`
+- Agent contracts: `docs/agent-contracts.md`
+- Contribution and architecture rules: `docs/AGENTS.md`
+
+## License
+
+GNU Affero General Public License v3.0 — see `LICENSE`. Paid sources stay optional and are configured by the operator.
