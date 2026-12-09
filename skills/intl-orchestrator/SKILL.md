@@ -51,7 +51,7 @@ Every final Deliverable follows the same draft, gatekeeper, citation, and `bcc_d
 
 ## Output
 
-The main session emits exactly one `json bcc-contract` block and no other contract block. When a stage fails, the only contract to emit is `AgentError`, and its `code` must be one of `missing_input`, `source_unavailable`, `out_of_scope`, `privacy_blocked`, `contract_unfulfillable`. Any other code is rejected by the contract schema, so never invent one.
+For the final response, emit exactly one `json bcc-contract` block containing the outcome of the selected workflow. If a stage failure ends the workflow without a valid outcome, emit only `AgentError`. If the workflow recovers from a stage failure, such as by degrading to tier C, emit the final outcome rather than the intermediate error. An `AgentError` code must be one of `missing_input`, `source_unavailable`, `out_of_scope`, `privacy_blocked`, `contract_unfulfillable`. Never invent another code.
 
 ## MatterIntake example
 
