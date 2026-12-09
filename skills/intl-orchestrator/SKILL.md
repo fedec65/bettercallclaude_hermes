@@ -49,6 +49,10 @@ Load the selected country pack with `skill_view("bettercallclaude-international:
 
 Every final Deliverable follows the same draft, gatekeeper, citation, and `bcc_delivery_guard` sequence. Portable packages remain routing-only and never use the native live-source path.
 
+## Output
+
+The main session emits exactly one `json bcc-contract` block and no other contract block. When a stage fails, the only contract to emit is `AgentError`, and its `code` must be one of `missing_input`, `source_unavailable`, `out_of_scope`, `privacy_blocked`, `contract_unfulfillable`. Any other code is rejected by the contract schema, so never invent one.
+
 ## MatterIntake example
 
 ```json bcc-contract
