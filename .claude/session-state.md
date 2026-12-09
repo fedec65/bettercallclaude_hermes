@@ -11,6 +11,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Portable MCP is always empty. Native live retrieval uses only `bcc_research_query` with explicit privacy review; direct legal MCP calls are blocked by the `pre_tool_call` hook.
 - M9.7 separates `technical_status` (measurable §15 technical metrics) from `mvp_success_status` (always `not_established`: pilot adoption has no repository data source).
 - Do not modify national editions or production MCP, deploy, invent legal facts, or add sources without updating the spec and asking.
+- E2E install path: the published native artifact installs into a real Hermes with `hermes plugins install file://<git-repo-of-release-tarball> --enable`; the repository root must never be used (dual manifest). Durable source kept at `~/.hermes/plugin-sources/bettercallclaude-international-0.1.0` (commit `effc155`).
 
 ## Key Context
 
@@ -19,6 +20,10 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Legal gates: `tests/golden/uc2.yaml` and `tests/golden/mvp-catalog.yaml` are `approved`; packs reviewed by `user-maintainer`. `BCC_RELEASE=1 npm run validate` rejects unreviewed content; `npm run package` now runs the same pack/manifest gate and refuses to publish.
 - Non-blocking warnings: four low dev-only npm advisories through KaTeX; Hermes bundled `solstice` may warn about missing `httpx`.
 - Operational note: the subagent dispatch mechanism broke during M9.7 (every dispatch, even trivial ones, terminated immediately with no output). Task 4, Task 5 and the branch review were executed in-session.
+- Hermes 0.21.6 local runtime verified: the plugin registers 8 commands, 37 skills (27 shared + 10 packs) and 3 tools (`hermes prompt-size` shows the 3 plugin tools in the toolset list; all 37 skills are in the prompt index). `hermes plugins capabilities` reports nothing because the manifest declares `provides_tools`/`provides_hooks`, not the consent block `capabilities:` — not a defect, but a misleading README instruction.
+- Plugin slash commands are dispatched only by the interactive TUI (`hermes_cli/cli_tui_runtime_mixin.py:102` skips dispatch for seeded queries), so `hermes chat -q` / `-z` cannot exercise `/intl-*`; the portable `skill_view` fallback is the non-interactive path.
+- The M9.7 "subagent dispatch broke" note does not reproduce on Hermes 0.21.6: a live `/intl-legal --fixture uc2` run spawned 20 real subagents through `bcc_delegate_contract`.
+- Privacy hook verified live through Hermes' own `_dispatch_pre_tool_call_hooks`: direct native legal MCP calls blocked, privileged content escalates to approval and fails closed without an interactive user, neutral traffic passes.
 
 ## Important Files
 
@@ -39,9 +44,11 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - M9.7 measured results: citations 4/4, coverage 2/2, conflict 1/1, zero tier C violations, pilot adoption `not_measured`. One cross-border golden only — a smoke signal, not a representative sample.
 - Two deviations from the M9.7 plan, both spec-aligned: conflict-of-laws eligibility follows `expected.conflict_results` declaration; code-point sorting replaces `localeCompare` for byte-identical archives.
 - Nothing is deployed: the repository release is the only published artifact.
+- Real-Hermes E2E (2026-12-09): release tarball checksums verified, artifact installed and enabled in Hermes 0.21.6, `plugins doctor` passes (3 tools, 1 hook), `/intl-doctor` and `/intl-legal --fixture uc2` dispatch and inject their skill, 20 delegations ran without error. The UC2 run was cut at the citation-verification stage by a 25-minute wall-clock budget, so the live contract block and delivery-guard verdict are still unproven (covered offline by `npm run eval`).
 
 ## Next Steps
 
 - Future work starts on request only; the M9.1–M9.7 series is closed.
 - Before any completion claim run `npm run check`, `npm run build`, `npm run release:check` and Hermes doctor/validate against both generated artifacts.
 - Keep this file under ~50 lines and commit it; it is overwritten by checkout if left dirty.
+- README fixes pending user approval: "28 shared skills" should be 27, and `hermes plugins capabilities` should be replaced by `hermes plugins show` / `doctor` in the post-install check.
