@@ -37,7 +37,26 @@ hermes plugins validate dist/hermes-native --install-deps
 hermes plugins doctor dist/hermes-native --ci
 ```
 
-Then register the plugin directory with Hermes. For a self-cloned checkout, `hermes plugins adopt <directory-name>` records the provenance and turns it into a tracked install; `hermes plugins install <git-url>` performs the same for a remote source.
+Then install it. Hermes installs from a git source, so the artifact has to be a git repository:
+
+```bash
+cd dist/hermes-native
+git init -q && git add -A && git commit -qm "bettercallclaude-international v0.1.0"
+hermes plugins install "file://$PWD" --enable --yes-deps
+```
+
+`--yes-deps` answers the Python dependency consent automatically; without it the install asks.
+
+The same works from a downloaded release archive:
+
+```bash
+mkdir bcc-plugin
+tar -xzf bettercallclaude-international-hermes-native-0.1.0.tar.gz -C bcc-plugin --strip-components=1
+cd bcc-plugin && git init -q && git add -A && git commit -qm "bettercallclaude-international v0.1.0"
+hermes plugins install "file://$PWD" --enable --yes-deps
+```
+
+Installing the repository root directly is possible but needs `--force`: Hermes' install scan flags 24 findings in this repository's own design documents, so `hermes plugins install https://github.com/fedec65/bettercallclaude_hermes.git` is blocked. The artifact route above installs the same plugin (37 skills, 3 tools, 1 hook) without overriding a security check.
 
 After installation, confirm what Hermes actually registered:
 
