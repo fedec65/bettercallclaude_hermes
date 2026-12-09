@@ -29,6 +29,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Delivery guard verified live with the real UC2 fixture payload (Deliverable + 2 JurisdictionFinding + GatekeeperReport + CitationVerification) dispatched through Hermes' `tools.registry`: `delivery_allowed: true`, no errors, one French local-counsel warning.
 - `skill_view` fallback verified live: `skill_view("bettercallclaude-international:jurisdiction-resolver")` resolves in a real session and the agent follows the loaded skill (this is the non-interactive path the command handler suggests).
 - Method note: in a bare Python process `get_plugin_manager()` does not load plugins; call `pm.discover_and_load()` before their tools appear in `tools.registry` (`hermes plugins doctor` loads them on its own).
+- The documented install route was broken and is now fixed (`52533d5`): `hermes plugins adopt <dir>` on a build output fails with "manual, not self-cloned", and `hermes plugins install <git-url>` is BLOCKED by Hermes' install scan (24 findings in this repository's own design documents) unless `--force` is used. The working route, now in the README, is: artifact → `git init` + commit → `hermes plugins install "file://$PWD" --enable --yes-deps` (a git source is required; `file://` on a plain directory fails to clone). Rehearsed verbatim in an isolated `HERMES_HOME`.
+- `npm run build && npm run package` reproduces the published archives byte for byte: the regenerated `SHA256SUMS` is identical to the released one.
 
 ## Important Files
 
