@@ -30,3 +30,6 @@
 - Display non-blocking gatekeeper guidance alongside the unchanged reviewed UC2 memo and validate golden deliverables with Ajv 8.20.0 without requiring Python.
 - Require complete claim/source citation pairs and finding-matched coverage tiers; restrict the Ollama exemption to explicitly configured local endpoints and reject malformed jurisdiction maps.
 - Pass actual findings to citation review and preserve existing claim IDs regardless of memo order.
+- Correct the README skill count, replace the empty `hermes plugins capabilities` check with `hermes plugins show` and `doctor`, and state that the native and portable artifacts share one plugin id, so a Hermes profile holds one or the other.
+- Replace the non-working Hermes install instructions with the verified artifact route: `hermes plugins adopt` rejects a built artifact, and installing the repository root is blocked by Hermes' install scan.
+- Document the allowed `AgentError` codes and the single-contract-block rule in the orchestrator and intake skills, so a live agent cannot emit a code the contract schema rejects; a regression test keeps the prompt and the schema in sync.
