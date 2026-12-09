@@ -43,14 +43,19 @@ After installation, confirm what Hermes actually registered:
 
 ```bash
 hermes plugins list
-hermes plugins capabilities
+hermes plugins show bettercallclaude-international
+hermes plugins doctor ~/.hermes/plugins/bettercallclaude-international --ci
 ```
+
+`show` reports the installed key, status and source; `doctor` reports the runtime registrations (3 tools, 1 hook). `hermes plugins capabilities` is **not** a check for this plugin: the manifest declares its tools and hooks through `provides_tools` / `provides_hooks`, which the capability-consent view does not read.
 
 ### 2. Portable Agent Plugins v1 package
 
 The portable package contains `plugin.json`, three shared skills (`intl-legal`, `intl-jurisdiction`, `jurisdiction-resolver`), the country packs and an **empty** `mcp.json`. Hosts that read Agent Plugins v1 can install it directly; Hermes installs portable packages disabled, so enable it explicitly afterwards.
 
 Portable mode is intentionally reduced: it routes and explains coverage, but it cannot delegate between agents, enforce output schemas, or apply the native privacy hook.
+
+Both artifacts declare the same plugin name (`bettercallclaude-international`), so Hermes gives them the same plugin key: **one Hermes profile holds the native plugin or the portable package, never both**. Installing one over the other replaces it without a warning. The portable package also registers its three skills under a generated namespace (`agent-plugin-bettercallclaude-international-<hash>:<skill>`), so a host must read the namespace from `skills_list()` instead of assuming `bettercallclaude-international:<skill>`.
 
 ### 3. Release artifacts
 
@@ -114,7 +119,7 @@ Native Hermes commands use hyphens; Telegram menus expose underscores (`/intl_le
 
 - **Tools:** `bcc_delegate_contract` (schema-enforced agent hand-off), `bcc_delivery_guard` (final delivery gate), `bcc_research_query` (privacy-reviewed live retrieval).
 - **Hook:** `pre_tool_call` — the privacy routing hook. It blocks or requires approval for external calls depending on the effective mode.
-- **Catalog:** 28 shared skills and 10 country packs (`ch`, `it`, `es`, `de`, `fr`, `gb`, `us`, `us-de`, `us-ny`, `us-ca`). The generated coverage matrix lives in `docs/coverage-matrix.md`.
+- **Catalog:** 27 shared skills and 10 country packs (`ch`, `it`, `es`, `de`, `fr`, `gb`, `us`, `us-de`, `us-ny`, `us-ca`). The generated coverage matrix lives in `docs/coverage-matrix.md`.
 
 ## Privacy and guardrails
 
