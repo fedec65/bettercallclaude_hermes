@@ -26,6 +26,9 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Privacy hook verified live through Hermes' own `_dispatch_pre_tool_call_hooks`: direct native legal MCP calls blocked, privileged content escalates to approval and fails closed without an interactive user, neutral traffic passes.
 - Portable package in Hermes: installs and enables, registers its 3 skills under a different namespace (`agent-plugin-bettercallclaude-international-<hash>:<skill>`), with 0 tools and 0 hooks. Both artifacts share the plugin name, hence the same Hermes key: installing one silently replaces the other and they cannot coexist in one profile.
 - Live UC2 run on a local 30B model reached the gates: 24 subagent delegations, gatekeeper passed (`delivery_allowed: true`, 4 warnings, no blocks) and one stage correctly returned `AgentError(contract_unfulfillable)` on invalid delegated JSON (fail-closed). The final contract block was never emitted: the citation-verification stage was still running when the wall-clock budget expired.
+- Delivery guard verified live with the real UC2 fixture payload (Deliverable + 2 JurisdictionFinding + GatekeeperReport + CitationVerification) dispatched through Hermes' `tools.registry`: `delivery_allowed: true`, no errors, one French local-counsel warning.
+- `skill_view` fallback verified live: `skill_view("bettercallclaude-international:jurisdiction-resolver")` resolves in a real session and the agent follows the loaded skill (this is the non-interactive path the command handler suggests).
+- Method note: in a bare Python process `get_plugin_manager()` does not load plugins; call `pm.discover_and_load()` before their tools appear in `tools.registry` (`hermes plugins doctor` loads them on its own).
 
 ## Important Files
 
@@ -54,4 +57,5 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Before any completion claim run `npm run check`, `npm run build`, `npm run release:check` and Hermes doctor/validate against both generated artifacts.
 - Keep this file under ~50 lines and commit it; it is overwritten by checkout if left dirty.
 - README fixes pending user approval: "28 shared skills" should be 27, `hermes plugins capabilities` should be replaced by `hermes plugins show` / `doctor` in the post-install check, and the install section should state that the native and portable artifacts share one plugin id (mutually exclusive in a Hermes profile).
+- README corrections landed in `a205e98` (skill count, post-install commands, artifact id collision + portable skill namespace). No release/tag/merge was performed.
 - To close the live E2E, rerun `/intl-legal --fixture uc2` with a longer wall-clock budget (the 55-minute run reached the citation stage) or with a stronger local model: the 30B model produced one non-JSON delegation.
