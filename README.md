@@ -41,18 +41,18 @@ Then install it. Hermes installs from a git source, so the artifact has to be a 
 
 ```bash
 cd dist/hermes-native
-git init -q && git add -A && git commit -qm "bettercallclaude-international v0.1.0"
+git init -q && git add -A && git commit -qm "bettercallclaude-international release"
 hermes plugins install "file://$PWD" --enable --yes-deps
 ```
 
 `--yes-deps` answers the Python dependency consent automatically; without it the install asks.
 
-The same works from a downloaded release archive:
+The same works from a downloaded release archive, where `<version>` is the version you downloaded:
 
 ```bash
 mkdir bcc-plugin
-tar -xzf bettercallclaude-international-hermes-native-0.1.0.tar.gz -C bcc-plugin --strip-components=1
-cd bcc-plugin && git init -q && git add -A && git commit -qm "bettercallclaude-international v0.1.0"
+tar -xzf bettercallclaude-international-hermes-native-<version>.tar.gz -C bcc-plugin --strip-components=1
+cd bcc-plugin && git init -q && git add -A && git commit -qm "bettercallclaude-international release"
 hermes plugins install "file://$PWD" --enable --yes-deps
 ```
 
@@ -81,8 +81,8 @@ Both artifacts declare the same plugin name (`bettercallclaude-international`), 
 Each GitHub release ships the two deterministic archives plus their metadata:
 
 ```text
-bettercallclaude-international-hermes-native-0.1.0.tar.gz
-bettercallclaude-international-agent-plugins-v1-0.1.0.tar.gz
+bettercallclaude-international-hermes-native-<version>.tar.gz
+bettercallclaude-international-agent-plugins-v1-<version>.tar.gz
 evaluation-report.json
 release-manifest.json
 SHA256SUMS

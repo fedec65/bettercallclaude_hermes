@@ -29,10 +29,11 @@ test('release packaging is reproducible and checksums verify', async (t) => {
   const first = await packageRelease({ rootDir: projectRoot, outputDir: join(directory, 'one') });
   const second = await packageRelease({ rootDir: projectRoot, outputDir: join(directory, 'two') });
   const names = (await readdir(first.releaseDir)).sort();
+  const { version } = JSON.parse(await readFile(join(projectRoot, 'package.json'), 'utf8'));
   assert.deepEqual(names, [
     'SHA256SUMS',
-    'bettercallclaude-international-agent-plugins-v1-0.1.0.tar.gz',
-    'bettercallclaude-international-hermes-native-0.1.0.tar.gz',
+    `bettercallclaude-international-agent-plugins-v1-${version}.tar.gz`,
+    `bettercallclaude-international-hermes-native-${version}.tar.gz`,
     'evaluation-report.json',
     'release-manifest.json',
   ]);
@@ -76,10 +77,11 @@ test('packaging rejects unreviewed legal content', async (t) => {
 
 test('packaging rejects a plugin manifest that does not match the package version', async (t) => {
   const root = await copyProject(t);
+  const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   const manifest = join(root, 'plugin.yaml');
   await writeFile(
     manifest,
-    (await readFile(manifest, 'utf8')).replace('version: 0.1.0', 'version: 0.1.1'),
+    (await readFile(manifest, 'utf8')).replace(`version: ${version}`, 'version: 9.9.9'),
   );
   await assert.rejects(
     packageRelease({ rootDir: root, outputDir: join(root, 'dist') }),
