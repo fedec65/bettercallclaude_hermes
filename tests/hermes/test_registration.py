@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import sys
 import tempfile
 import unittest
@@ -206,6 +207,17 @@ class RegistrationTests(unittest.TestCase):
                 message,
             )
             self.assertIn("No legal analysis was performed", message)
+
+    def test_every_skill_view_reference_resolves_to_a_registered_skill(self):
+        context = RecordingContext()
+        self.plugin.register(context)
+
+        pattern = re.compile(r'skill_view\(\s*"bettercallclaude-international:([a-z0-9-]+)"')
+        for skill_file in sorted(PROJECT_ROOT.glob("skills/*/SKILL.md")):
+            source = skill_file.read_text(encoding="utf-8")
+            for referenced in pattern.findall(source):
+                with self.subTest(skill=skill_file.parent.name, reference=referenced):
+                    self.assertIn(referenced, context.skills)
 
 
 if __name__ == "__main__":
