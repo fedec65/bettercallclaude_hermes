@@ -1,11 +1,11 @@
 id: mvp-catalog
 kind: catalog
 description: Native international MVP role, pack, command, and source catalog with reduced portable output.
-review_status: pending_jurist
+review_status: approved
 approval:
   approved_by: user-maintainer
   approved_at: 2026-12-11
-  note: The user confirmed they are a jurist and approved the M9.6 pack/catalog content; the M10 Fase 2 command entries (intl-compare, intl-draft, intl-horizon) were added on the maintainer's instruction of 2026-12-11 and carry no legal content. The M10 light packs NL, AT, BE, SG and AE are UNREVIEWED and pending jurist review, so this catalog is pending until the maintainer reports that approval.
+  note: The user confirmed they are a jurist and approved the M9.6 pack/catalog content; the M10 Fase 2 command entries (intl-compare, intl-draft, intl-horizon) were added on the maintainer's instruction of 2026-12-11 and carry no legal content. The user reported their jurist approval of the M10 light packs NL, AT, BE, SG and AE on 2026-12-11.
 expected:
   native_skills:
     - adversary

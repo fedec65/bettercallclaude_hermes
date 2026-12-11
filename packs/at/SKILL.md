@@ -12,12 +12,11 @@ metadata:
     mcp_sources: []
     lawstronaut_portals: []
     privilege_profile: null
+    reviewed_by: user-maintainer
     verified: 2026-12-11
 ---
 
 # Austria source pack
-
-<!-- UNREVIEWED: pending jurist review of this pack; no local legal facts are included. -->
 
 The Legal Information System of the Republic of Austria (RIS) is the official consolidated legislation and Federal Law Gazette index.
 

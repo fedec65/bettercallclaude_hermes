@@ -12,12 +12,11 @@ metadata:
     mcp_sources: []
     lawstronaut_portals: []
     privilege_profile: null
+    reviewed_by: user-maintainer
     verified: 2026-12-11
 ---
 
 # Singapore source pack
-
-<!-- UNREVIEWED: pending jurist review of this pack; no local legal facts are included. -->
 
 Singapore Statutes Online is the official legislation index; judgments are published on the Judiciary's eLitigation service.
 

@@ -12,12 +12,11 @@ metadata:
     mcp_sources: []
     lawstronaut_portals: []
     privilege_profile: null
+    reviewed_by: user-maintainer
     verified: 2026-12-11
 ---
 
 # Netherlands source pack
-
-<!-- UNREVIEWED: pending jurist review of this pack; no local legal facts are included. -->
 
 Consolidated national legislation is published on the official government portal; case law is published by the Council for the Judiciary.
 

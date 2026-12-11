@@ -12,12 +12,11 @@ metadata:
     mcp_sources: []
     lawstronaut_portals: []
     privilege_profile: null
+    reviewed_by: user-maintainer
     verified: 2026-12-11
 ---
 
 # United Arab Emirates source pack
-
-<!-- UNREVIEWED: pending jurist review of this pack; no local legal facts are included. -->
 
 Federal and free-zone legal frameworks coexist. Always separate state positive law from religious principles, and never state which regime applies without a retrieved source.
 

@@ -12,12 +12,11 @@ metadata:
     mcp_sources: []
     lawstronaut_portals: []
     privilege_profile: null
+    reviewed_by: user-maintainer
     verified: 2026-12-11
 ---
 
 # Belgium source pack
-
-<!-- UNREVIEWED: pending jurist review of this pack; no local legal facts are included. -->
 
 Belgian legislation is published on the federal justice portal; identify whether the federal or the regional level is relevant before relying on any rule.
 
