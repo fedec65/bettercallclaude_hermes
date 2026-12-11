@@ -208,6 +208,11 @@ Formato standard della risposta:
 | boe-legislacion, cendoj, tribunal-constitucional, eu-law-esp | ES | In produzione | — | Pack deep ES |
 | tas-jurisprudence | Arbitrato sportivo (CAS/TAS) | In produzione | — | Esperto arbitrato |
 | legal-citations (generalizzato) | Parsing/validazione citazioni multi-Paese | Da estendere | — | Formati dai pack |
+| **Légifrance / Judilibre** (PISTE) | FR: legislazione consolidata, giurisprudenza in open data | Da integrare | OAuth2 PISTE per l'API; open data senza token | Indici ufficiali già registrati nel pack `fr` (`legifrance.gouv.fr`, `data.gouv.fr`, verificati 2026-12-11); il server MCP è fornito dall'operatore e non è incluso nel pacchetto |
+| **rechtsinformationen.bund.de** | DE: legislazione federale, atti promulgati | Da integrare | — | Indice federale `gesetze-im-internet.de` già registrato nel pack `de`; `rechtsinformationen.bund.de` non era raggiungibile dalla macchina di build il 2026-12-11, endpoint da confermare |
+| **GovInfo** | US: Federal Register, US Code, atti del Congresso | Da integrare | Nessuna / chiave API opzionale | Indice ufficiale `govinfo.gov` già registrato nel pack `us` e verificato 2026-12-11; il server MCP è fornito dall'operatore |
+| **OpenSanctions** | Sanzioni e PEP globali | Da integrare | Chiave API | `opensanctions.org` verificato 2026-12-11; non è una fonte di diritto positivo e non può sostenere un tier A |
+| **GLEIF** | Identificativi LEI delle entità | Da integrare | Nessuna | `gleif.org` verificato 2026-12-11; dato identificativo, non una fonte di diritto positivo |
 
 ### 9.2 Server da costruire o valutare (fase 2+)
 
