@@ -26,6 +26,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - The M9.7 note "subagent dispatch broke" does not reproduce: live runs spawned 24 delegations.
 - Non-blocking warnings: four low dev-only npm advisories through KaTeX; Hermes' bundled `solstice` warns about missing `httpx`.
 - Method: in a bare Python process call `pm.discover_and_load()` before plugin tools appear in `tools.registry`.
+- Per-model benchmark (`docs/model-benchmark.md`, PR #14): `kimi-k3:cloud` ran the delegated pipeline (18 delegations, 13 accepted, 5 refused as `contract_unfulfillable` for prose instead of raw JSON) and delivered a `Deliverable` the guard accepted; `qwen4:latest` delegated nothing — it reasoned that the fixture already contains every stage and assembled the deliverable directly, valid output but no stage validated by the bridge; `gemma4:31b` ran at ~2 tokens/s and did not finish. The models differ in process adherence, not in output validity. The plugin pins no model: children inherit the session model unless the operator sets `delegation.model` in the Hermes config.
+- Operational gotcha: two concurrent Hermes sessions over the same plugin directory left the plugin tools unexposed in one of them (`Tool 'bcc_delegate_contract' does not exist`), which invalidated one benchmark run. Run the models sequentially.
 
 ## Important Files
 
@@ -44,6 +46,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 ## Next Steps
 
 - The objective "fix the v0.1.0 notes, then execute Fase 2" is complete: notes corrected, Fase 2 commands and packs shipped in v0.1.2 and v0.1.3, §9.1 documents the operator-provided MCP sources.
+- PR #14 (`dev` → `main`) carries the model requirement in the README and the per-model benchmark: Devin "No Issues Found", CLEAN and MERGEABLE, awaiting the merge approval.
 - Future work starts on request only.
 - Before any completion claim run `npm run check`, `npm run build`, `npm run release:check` and Hermes doctor/validate on both generated artifacts.
 - Keep this file under ~60 lines and commit it; a checkout overwrites it if left dirty.
