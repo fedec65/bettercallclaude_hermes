@@ -21,6 +21,8 @@
 - Detect missing MCP grants/connections and failed Hermes envelopes as `source_unavailable`, with host `mcp_servers` and effective-plugin `mcp_allowlist` setup guidance; validation errors direct users to correct request arguments, while authentication, denied approval, and unknown envelopes retain source-specific or neutral guidance.
 - Add an aggregate offline evaluation with the §15 technical metrics, a fail-closed release gate, deterministic native and portable release archives with SHA-256 checksums, and a release manifest that separates technical readiness from the unmeasured MVP pilot target.
 - Add the Fase 2 commands `/intl-compare`, `/intl-horizon` and `/intl-draft` as thin native wrappers over the existing role skills, with per-country source, coverage-tier and local-counsel rules for the comparison, dated proposal-versus-adopted entries for the watch, and validated-input-only drafting with placeholders and the requested summary length; no new contract, portable package unchanged.
+- Add the five Fase 2 MCP source targets (Légifrance/Judilibre, rechtsinformationen.bund.de, GovInfo, OpenSanctions, GLEIF) to the product specification with the verification status of each official portal; the servers stay operator-provided and no endpoint was invented.
+- Add the five light country packs NL, AT, BE, SG and AE as index-only packs listing the verified official source registries, reviewed by the maintainer as jurist on 2026-12-11, with the generated coverage matrix covering all fifteen packs.
 
 ### Fixed
 
