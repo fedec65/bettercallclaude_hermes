@@ -162,7 +162,21 @@ class Uc2PipelineTests(unittest.TestCase):
         self.assertIn("bcc_delivery_guard", source)
         self.assertIn("returned delivery_allowed is true", source)
         self.assertIn("returned errors", source)
+        self.assertIn("exactly one `json bcc-contract` block", source)
         self.assertNotIn("before the later M9.4", source)
+
+    def test_skills_document_the_schema_agent_error_codes(self):
+        schema = json.loads(
+            (PROJECT_ROOT / "schemas" / "agent-error.schema.json").read_text(encoding="utf-8")
+        )
+        allowed = {option["const"] for option in schema["properties"]["code"]["anyOf"]}
+        self.assertTrue(allowed)
+        for skill_name in ("intl-legal", "intl-orchestrator"):
+            source = (
+                PROJECT_ROOT / "skills" / skill_name / "SKILL.md"
+            ).read_text(encoding="utf-8")
+            for code in allowed:
+                self.assertIn(f"`{code}`", source)
 
     def test_portable_entries_remain_routing_only(self):
         for skill_name in ("intl-legal", "intl-jurisdiction"):

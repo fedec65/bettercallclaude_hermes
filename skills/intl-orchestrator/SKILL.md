@@ -49,6 +49,10 @@ Load the selected country pack with `skill_view("bettercallclaude-international:
 
 Every final Deliverable follows the same draft, gatekeeper, citation, and `bcc_delivery_guard` sequence. Portable packages remain routing-only and never use the native live-source path.
 
+## Output
+
+For the final response, emit exactly one `json bcc-contract` block containing the outcome of the selected workflow. If a stage failure ends the workflow without a valid outcome, emit only `AgentError`. If the workflow recovers from a stage failure, such as by degrading to tier C, emit the final outcome rather than the intermediate error. An `AgentError` code must be one of `missing_input`, `source_unavailable`, `out_of_scope`, `privacy_blocked`, `contract_unfulfillable`. Never invent another code.
+
 ## MatterIntake example
 
 ```json bcc-contract
