@@ -13,6 +13,12 @@ The plugin ships in two independent distribution artifacts:
 
 ## What's new
 
+### v0.1.3 — the five light country packs
+
+- New light packs for the Netherlands (`nl`), Austria (`at`), Belgium (`be`), Singapore (`sg`) and the United Arab Emirates (`ae`). Each one lists the official source registries and states that only retrieved records may be used: no local legal fact, `light` level, `C` default tier.
+- The jurisdiction resolver can select these countries, and the generated coverage matrix now lists all fifteen packs with their legal family, languages, configured sources and review status.
+- The five Fase 2 MCP source targets (Légifrance/Judilibre, rechtsinformationen.bund.de, GovInfo, OpenSanctions, GLEIF) are documented with the verification status of each official portal. The servers themselves are operator-provided and are not part of this release.
+
 ### v0.1.2 — the Fase 2 commands
 
 - `/intl-compare` — comparative analysis as one table row per country, with the legal family, the rule for the compared question, the source reference, the coverage tier and the local-counsel flag. No row without a retrieved source or an explicit tier C forecast.
@@ -27,7 +33,7 @@ Each command is a thin native wrapper over an existing role skill: no new contra
 - The output rule applies to the outcome of the selected workflow: a run that recovers, for example by degrading to tier C, emits its final outcome, and `AgentError` is reserved for a failure that ends the workflow without a valid outcome.
 - README: the verified Hermes install path (the artifact as a git source), the 27 shared skills, the post-install checks, and the shared plugin id that makes the native and portable artifacts mutually exclusive in one Hermes profile.
 
-The light country packs NL, AT, BE, SG and AE and the additional MCP sources are still pending jurist review and are not in these releases.
+The light country packs NL, AT, BE, SG and AE were reviewed by the maintainer as jurist and ship from v0.1.3; the additional MCP sources are documented in the product specification and their servers remain operator-provided.
 
 ## Requirements
 
