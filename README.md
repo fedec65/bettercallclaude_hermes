@@ -11,6 +11,24 @@ The plugin ships in two independent distribution artifacts:
 
 > This is a research tool. It is not legal advice, and it does not replace counsel licensed in the jurisdiction at hand.
 
+## What's new
+
+### v0.1.2 — the Fase 2 commands
+
+- `/intl-compare` — comparative analysis as one table row per country, with the legal family, the rule for the compared question, the source reference, the coverage tier and the local-counsel flag. No row without a retrieved source or an explicit tier C forecast.
+- `/intl-horizon` — regulatory watch as dated entries that distinguish a proposal from an adopted text, with the scope asked for rather than invented, and `source_unavailable` with the operator guidance when no permitted source is configured.
+- `/intl-draft` — drafting from validated content only, with placeholders for every party and fact, the requested summary length (`--short`, `--medium`, `--long`), and the gatekeeper, citation and delivery gates run on the exact draft before any draft text is shown.
+
+Each command is a thin native wrapper over an existing role skill: no new contract was introduced, the `json bcc-contract` rule and the delivery gates are unchanged, and the portable package stays routing-only.
+
+### v0.1.1 — the skills matched to the contract
+
+- The orchestrator and intake skills state the allowed `AgentError` codes and the single-`json bcc-contract`-block rule, so a live agent cannot emit a code the contract schema rejects; a regression test keeps the prompt and the schema in sync.
+- The output rule applies to the outcome of the selected workflow: a run that recovers, for example by degrading to tier C, emits its final outcome, and `AgentError` is reserved for a failure that ends the workflow without a valid outcome.
+- README: the verified Hermes install path (the artifact as a git source), the 27 shared skills, the post-install checks, and the shared plugin id that makes the native and portable artifacts mutually exclusive in one Hermes profile.
+
+The light country packs NL, AT, BE, SG and AE and the additional MCP sources are still pending jurist review and are not in these releases.
+
 ## Requirements
 
 - Node.js **>= 22** — build and validation tooling
@@ -129,6 +147,9 @@ Native Hermes commands use hyphens; Telegram menus expose underscores (`/intl_le
 | `/intl-jurisdiction` | Jurisdictions involved and their coverage tier only |
 | `/intl-conflict` | Applicable law, forum, recognition and enforcement |
 | `/intl-research` | Research across one or more jurisdictions |
+| `/intl-compare` | Comparative analysis, one table row per country |
+| `/intl-draft` | Draft an international document from validated content |
+| `/intl-horizon` | Regulatory watch over a configured source |
 | `/intl-cite` | Citation formatting and verification |
 | `/intl-coverage` | What is covered for a country: pack, sources, tier |
 | `/intl-doctor` | MCP source diagnostics (no health call is made for you) |

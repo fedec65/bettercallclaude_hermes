@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bettercallclaude-international",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Reduced routing-only intake with no MCP servers, native UC2 deliverable, delegation, schema enforcement, or privacy hooks.",
   "author": {
     "name": "BetterCallClaude Associazione"
