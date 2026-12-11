@@ -80,6 +80,9 @@ class RegistrationTests(unittest.TestCase):
             "intl-jurisdiction",
             "intl-conflict",
             "intl-research",
+            "intl-compare",
+            "intl-draft",
+            "intl-horizon",
             "intl-cite",
             "intl-coverage",
             "intl-doctor",
@@ -97,6 +100,9 @@ class RegistrationTests(unittest.TestCase):
             "local-counsel-gatekeeper",
             "intl-citation-specialist",
             "intl-summarizer",
+            "intl-compare",
+            "intl-draft",
+            "intl-horizon",
         }.issubset(set(context.skills)))
         self.assertNotIn("intl:legal", context.commands)
         for name, path in context.skills.items():
