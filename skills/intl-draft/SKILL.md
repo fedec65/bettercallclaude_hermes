@@ -9,4 +9,6 @@ Ask what instrument is needed, which jurisdictions it has to work in, and for wh
 
 Draft only from validated inputs: supplied content, retrieved sources, and the installed country packs. Use placeholders for every party, client, and factual element, and never carry client data into a source call. Preserve the source reference and the coverage tier of every legal statement; keep tier C statements to general principles with a local-counsel flag.
 
-The output is a draft: say so, list what is still missing, and run the gatekeeper, citation, and delivery gates before presenting any part of it as final.
+The summary follows the requested length — `--short`, `--medium` by default, `--long` — while the rest of the memo is always complete.
+
+Label the output as a draft and list what is still missing. Before showing any draft text or returning a `Deliverable`, run the gatekeeper, citation, and native delivery gates on the exact draft. If any gate blocks delivery or cannot run, report the reason and what would unblock it without releasing the draft.

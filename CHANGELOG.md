@@ -20,7 +20,7 @@
 - Separate routing/UC2/expanded native branches, gate translated drafts, package coverage data, use ISO `gb`, and enforce native research through privacy-reviewed `bcc_research_query` while blocking direct legal MCP calls.
 - Detect missing MCP grants/connections and failed Hermes envelopes as `source_unavailable`, with host `mcp_servers` and effective-plugin `mcp_allowlist` setup guidance; validation errors direct users to correct request arguments, while authentication, denied approval, and unknown envelopes retain source-specific or neutral guidance.
 - Add an aggregate offline evaluation with the §15 technical metrics, a fail-closed release gate, deterministic native and portable release archives with SHA-256 checksums, and a release manifest that separates technical readiness from the unmeasured MVP pilot target.
-- Add the Fase 2 commands `/intl-compare`, `/intl-horizon` and `/intl-draft` as thin native wrappers over the existing role skills, with per-country source, coverage-tier and local-counsel rules for the comparison, dated proposal-versus-adopted entries for the watch, and validated-input-only drafting with placeholders; no new contract, portable package unchanged.
+- Add the Fase 2 commands `/intl-compare`, `/intl-horizon` and `/intl-draft` as thin native wrappers over the existing role skills, with per-country source, coverage-tier and local-counsel rules for the comparison, dated proposal-versus-adopted entries for the watch, and validated-input-only drafting with placeholders and the requested summary length; no new contract, portable package unchanged.
 
 ### Fixed
 
