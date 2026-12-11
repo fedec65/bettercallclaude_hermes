@@ -40,6 +40,13 @@ The light country packs NL, AT, BE, SG and AE were reviewed by the maintainer as
 - Node.js **>= 22** — build and validation tooling
 - Python **>= 3.11** — native Hermes adapter
 - Hermes **>= 0.21.6** — for the native plugin only
+- **A Claude-class model** for the multi-agent pipeline — the plugin pins no model, and every delegated stage inherits the model of the session that started it
+
+### Model and delegation
+
+The native plugin never selects a model: the main session runs on the model the operator configured in Hermes, and each delegated child inherits it. Only the orchestration quality depends on that choice — the contract enforcement, the privacy hook, the delivery gates and the coverage tiers are model-independent.
+
+An operator can run the session on one model and the delegated children on another by pinning `delegation.model` (and `delegation.provider`) in the Hermes `config.yaml`. Benchmark a model before enabling it on a multi-agent pipeline: a weaker model may return a delegated output that does not satisfy the contract, and the bridge correctly turns that into an `AgentError` instead of a fabricated contract.
 
 ## Install
 
