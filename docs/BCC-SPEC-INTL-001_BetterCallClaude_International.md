@@ -328,6 +328,12 @@ bettercallclaude-international/
 
 Il catalogo Hermes nativo include dieci ruoli esperti/riusati aggiuntivi, sei comandi, dieci country pack e diciotto endpoint HTTP nazionali CH/IT/ES già esistenti. Non vengono usati SSE o server Ollama non packaged. Il portatile resta routing-only e senza MCP. `npm run coverage` genera la matrix; `BCC_RELEASE=1 npm run validate` rifiuta i contenuti `UNREVIEWED`. I nuovi pack e `tests/golden/mvp-catalog.yaml` sono `approved`: l'utente ha confermato di essere un giurista e ha approvato il contenuto il 2026-12-06; l'identità è registrata come `user-maintainer`. La ricerca live nativa usa soltanto `bcc_research_query` con privacy review esplicita; le chiamate MCP legali dirette sono bloccate. Il catalogo packaged non crea connessioni: l'operatore configura `mcp_servers.<name>.url` e concede la fonte in `plugins.entries.bettercallclaude-international.mcp_allowlist`. Per installazioni categorizzate, il grant usa `ctx.plugin_id` effettivo invece della chiave flat. Grant mancanti e connessioni fallite degradano a `source_unavailable`; gli errori di validazione riconoscibili richiedono correzione di richiesta o argomenti; autenticazione e approvazione negata seguono l'azione operatore indicata da Hermes, mentre gli altri envelope ricevono guidance neutrale. Nessun deploy o health call live è incluso.
 
+### Stato M10
+
+La Fase 2 aggiunge i comandi `/intl-compare`, `/intl-horizon` e `/intl-draft` come wrapper nativi sottili su skill esistenti (`intl-compare`, `intl-horizon`, `intl-legal-drafter`): non viene introdotto alcun contratto nuovo, la regola del blocco `json bcc-contract` e i gate restano quelli di `docs/agent-contracts.md`, e il pacchetto portatile resta routing-only. Il confronto produce una tabella per Paese con fonte, tier e segnalazione di consulenza locale; il watch produce voci datate con distinzione tra proposta e testo adottato; la redazione usa solo contenuti validati e placeholder.
+
+I light pack NL, AT, BE, SG e AE e le nuove fonti MCP sono in lavorazione: ogni contenuto legale parte `UNREVIEWED`/`pending_jurist` e viene pubblicato solo dopo l'approvazione giuridica riportata dal maintainer. Una fonte entra nel catalogo solo con un endpoint reale verificato; le fonti senza endpoint confermato restano fuori e degradano a `source_unavailable` con la guida di configurazione dell'operatore. Nessun deploy e nessuna health call live sono inclusi.
+
 ## 15. Metriche di successo
 
 | Metrica | Obiettivo MVP |

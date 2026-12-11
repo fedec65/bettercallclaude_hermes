@@ -4,8 +4,8 @@ description: Native international MVP role, pack, command, and source catalog wi
 review_status: approved
 approval:
   approved_by: user-maintainer
-  approved_at: 2026-12-06
-  note: The user confirmed they are a jurist and approved the M9.6 pack/catalog content.
+  approved_at: 2026-12-11
+  note: The user confirmed they are a jurist and approved the M9.6 pack/catalog content; the M10 Fase 2 command entries (intl-compare, intl-draft, intl-horizon) were added on the maintainer's instruction of 2026-12-11 and carry no legal content. The M10 country packs remain pending jurist review.
 expected:
   native_skills:
     - adversary
@@ -17,9 +17,12 @@ expected:
     - eu-supranational-expert
     - intl-citation-specialist
     - intl-cite
+    - intl-compare
     - intl-conflict
     - intl-coverage
     - intl-doctor
+    - intl-draft
+    - intl-horizon
     - intl-jurisdiction
     - intl-legal
     - intl-legal-drafter
