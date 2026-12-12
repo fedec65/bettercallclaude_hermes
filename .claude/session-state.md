@@ -12,6 +12,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - `technical_status` (measurable §15 metrics) is separate from `mvp_success_status` (always `not_established`: pilot adoption has no repository data source).
 - Install route for a built artifact (the only working one): make it a git repository, then `hermes plugins install "file://$PWD" --enable --yes-deps`. `hermes plugins adopt` rejects a build output and a repository-root install is blocked by Hermes' install scan.
 - New legal content starts `UNREVIEWED`/`pending_jurist` and needs the user's jurist approval reported before merge; `BCC_RELEASE=1 npm run validate` refuses unreviewed content. Merge, tag, release and deployment need explicit approval each time.
+- MCP milestone design: the user rejected an NL-first rollout. All 15 country packs must enter the same registry, selection, validation and review framework at once; actual source availability and coverage tiers must remain evidence-based rather than artificially equal.
 
 ## Key Context
 
@@ -28,6 +29,8 @@ Auto-maintained during conversation. Keep only information needed to continue co
 - Method: in a bare Python process call `pm.discover_and_load()` before plugin tools appear in `tools.registry`.
 - Per-model benchmark (`docs/model-benchmark.md`, PR #14): `kimi-k3:cloud` ran the delegated pipeline (18 delegations, 13 accepted, 5 refused as `contract_unfulfillable` for prose instead of raw JSON) and delivered a `Deliverable` the guard accepted; `qwen4:latest` delegated nothing — it reasoned that the fixture already contains every stage and assembled the deliverable directly, valid output but no stage validated by the bridge; `gemma4:31b` ran at ~2 tokens/s and did not finish. The models differ in process adherence, not in output validity. The plugin pins no model: children inherit the session model unless the operator sets `delegation.model` in the Hermes config.
 - Operational gotcha: two concurrent Hermes sessions over the same plugin directory left the plugin tools unexposed in one of them (`Tool 'bcc_delegate_contract' does not exist`), which invalidated one benchmark run. Run the models sequentially.
+- MCP discovery (2026-12-12): AIBase Law and Compliance is a directory of 113 independent servers, not one MCP endpoint. Native research accepts only packaged HTTP source names plus operator `mcp_servers` and `mcp_allowlist` grants; portable has no MCP. A curated capability registry and per-case source recommendation were discussed, not approved or implemented.
+- Lawve (`https://mcp.lawve.ai/mcp`) is a separate OAuth Streamable HTTP MCP exposing searchable practitioner-authored skills/workflows through `lawvable_search_skills` and `lawvable_get_skill_manifest`. It is a candidate optional `method_library`, not primary legal authority or a verified proxy for third-party MCPs. Anonymous access returned 401; no authenticated or live tool call was made.
 
 ## Important Files
 
@@ -40,6 +43,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 ## Current Focus
 
 - v0.1.5 is published (2026-12-12, tag `v0.1.5` on `main` `07ea822`, https://github.com/fedec65/bettercallclaude_hermes/releases/tag/v0.1.5): the README now tells an operator how to have a Hermes agent install the plugin, and the catalog counts are refreshed (30 shared skills, 15 packs, 45 registered). The agent-driven install was exercised for real: a Hermes 0.21.6 session was asked to run `hermes plugins install https://github.com/fedec65/bettercallclaude_hermes.git --force --enable --yes-deps`, the agent ran it, and the result was v0.1.4 enabled with doctor passing. Published checksums verify and the user's Hermes now runs the published 0.1.5 artifact.
+- New milestone requested: optional Lawve MCP plus selective national MCP integration. The user approved the design on 2026-12-12; the written spec is `docs/superpowers/specs/2026-12-12-m11-selective-mcp-registry-lawve-design.md`. The user must review the spec before the implementation plan; implementation has not started.
 - Measured results unchanged: citations 4/4, coverage 2/2, conflict 1/1, zero tier C violations, pilot adoption `not_measured`. One cross-border golden only — a smoke signal.
 - Nothing is deployed: the repository release is the only published artifact.
 
