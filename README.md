@@ -92,7 +92,20 @@ cd bcc-plugin && git init -q && git add -A && git commit -qm "bettercallclaude-i
 hermes plugins install "file://$PWD" --enable --yes-deps
 ```
 
-Installing the repository root directly is possible but needs `--force`: Hermes' install scan flags 24 findings in this repository's own design documents, so `hermes plugins install https://github.com/fedec65/bettercallclaude_hermes.git` is blocked. The artifact route above installs the same plugin (37 skills, 3 tools, 1 hook) without overriding a security check.
+Installing the repository root directly is possible but needs `--force`: Hermes' install scan flags 24 findings in this repository's own design documents, so `hermes plugins install https://github.com/fedec65/bettercallclaude_hermes.git` is blocked. The artifact route above installs the same plugin (45 skills, 3 tools, 1 hook) without overriding a security check.
+
+### Let a Hermes agent install it
+
+The plugin is not in the Hermes curated catalog, so there is no catalogue card to click. A Hermes agent with terminal access can install it on your behalf — ask it to run:
+
+```bash
+hermes plugins install https://github.com/fedec65/bettercallclaude_hermes.git --force --enable --yes-deps
+hermes gateway restart
+```
+
+Then open a new session: a plugin installed while a session is running does not expose its tools to that session.
+
+`--force` is needed because the install scan reads the whole repository, and this one carries its own design documents and plans as prose. The artifact route above is the scan-clean alternative and installs the same plugin without any override.
 
 After installation, confirm what Hermes actually registered:
 
@@ -177,7 +190,7 @@ Native Hermes commands use hyphens; Telegram menus expose underscores (`/intl_le
 
 - **Tools:** `bcc_delegate_contract` (schema-enforced agent hand-off), `bcc_delivery_guard` (final delivery gate), `bcc_research_query` (privacy-reviewed live retrieval).
 - **Hook:** `pre_tool_call` — the privacy routing hook. It blocks or requires approval for external calls depending on the effective mode.
-- **Catalog:** 27 shared skills and 10 country packs (`ch`, `it`, `es`, `de`, `fr`, `gb`, `us`, `us-de`, `us-ny`, `us-ca`). The generated coverage matrix lives in `docs/coverage-matrix.md`.
+- **Catalog:** 30 shared skills and 15 country packs (`ch`, `it`, `es`, `de`, `fr`, `gb`, `us`, `us-de`, `us-ny`, `us-ca`, `nl`, `at`, `be`, `sg`, `ae`). The generated coverage matrix lives in `docs/coverage-matrix.md`.
 
 ## Privacy and guardrails
 
