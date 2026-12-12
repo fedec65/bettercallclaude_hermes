@@ -50,6 +50,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 ## Next Steps
 
 - The objective "fix the v0.1.0 notes, then execute Fase 2" is complete: notes corrected, Fase 2 commands and packs shipped in v0.1.2 and v0.1.3, the model requirement and per-model benchmark published in v0.1.4, the agent install instructions in v0.1.5.
+- M11 implementation is code-complete on `dev`: validated MCP source registry, packaged Lawve catalog entry, all-pack candidate lifecycle, native `bcc_source_select`, retrieval lifecycle/tool guardrails, prompt routing, source-selection golden and documentation. Lawve and candidates remain `pending_jurist`; Lawve also remains technically `unverified` until the operator completes OAuth/tool verification. No push, merge, release or live MCP call is authorized.
 - Future work starts on request only.
 - Before any completion claim run `npm run check`, `npm run build`, `npm run release:check` and Hermes doctor/validate on both generated artifacts.
 - Keep this file under ~60 lines and commit it; a checkout overwrites it if left dirty.
