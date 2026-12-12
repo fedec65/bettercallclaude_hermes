@@ -48,7 +48,7 @@ def lifecycle_reason(source):
         reasons.append(f"technical review is {source.get('technical_review')}")
     if source.get("legal_review") != "approved":
         reasons.append(f"legal review is {source.get('legal_review')}")
-    return "; ".join(reasons) if reasons else "source is not packaged"
+    return "; ".join(reasons) if reasons else "no lifecycle blockers recorded"
 
 
 def find_source(source_id):
@@ -102,7 +102,7 @@ def jurisdiction_state(sources, jurisdiction, requested_capabilities):
     if exact:
         return {
             "state": "limited",
-            "reason": "configured sources do not cover the requested capability",
+            "reason": "available sources do not cover the requested capability",
         }
     return {
         "state": "unavailable",

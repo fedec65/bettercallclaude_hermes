@@ -60,12 +60,22 @@ async function evaluateSourceSelection(golden, rootDir) {
   ].join('\n');
   const actual = await new Promise((resolve, reject) => {
     const child = spawn('python3', ['-c', selectorScript], { cwd: rootDir });
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     let stdout = '';
     let stderr = '';
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      reject(new Error('source selector subprocess timed out after 30000 ms'));
+    }, 30000);
     child.stdout.on('data', (data) => { stdout += data; });
     child.stderr.on('data', (data) => { stderr += data; });
-    child.on('error', reject);
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
     child.on('close', (code) => {
+      clearTimeout(timer);
       if (code !== 0) {
         reject(new Error(`source selector exited ${code}: ${stderr || stdout}`));
         return;

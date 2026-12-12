@@ -57,10 +57,19 @@ DISCRIMINATOR_PATH = re.compile(
     re.IGNORECASE,
 )
 NETWORK_COMMAND = re.compile(r"\b(curl|wget|ssh|scp|sftp|ftp|nc|ncat)\b", re.IGNORECASE)
+
+
+_NATIVE_SERVERS_CACHE = None
+
+
 def configured_native_servers():
+    global _NATIVE_SERVERS_CACHE
+    if _NATIVE_SERVERS_CACHE is not None:
+        return _NATIVE_SERVERS_CACHE
     package_root = Path(__file__).resolve().parent.parent
     mcp = json.loads((package_root / "mcp.json").read_text(encoding="utf-8"))
-    return set(mcp.get("mcpServers", {}))
+    _NATIVE_SERVERS_CACHE = set(mcp.get("mcpServers", {}))
+    return _NATIVE_SERVERS_CACHE
 
 
 def is_ollama_tool(tool_name):
@@ -151,7 +160,10 @@ def privacy_decision(tool_name, args, mode, jurisdiction_modes=None, allow_ollam
 
 
 def is_native_legal_call(tool_name):
-    servers = configured_native_servers()
+    try:
+        servers = configured_native_servers()
+    except (OSError, json.JSONDecodeError):
+        return tool_name.startswith("mcp__")
     return any(
         tool_name.startswith(f"mcp__{server}__") or f"__{server}__" in tool_name
         for server in servers
