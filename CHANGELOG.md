@@ -24,6 +24,7 @@
 - Add the five Fase 2 MCP source targets (Légifrance/Judilibre, rechtsinformationen.bund.de, GovInfo, OpenSanctions, GLEIF) to the product specification with the verification status of each official portal; the servers stay operator-provided and no endpoint was invented.
 - Add the five light country packs NL, AT, BE, SG and AE as index-only packs listing the verified official source registries, reviewed by the maintainer as jurist on 2026-12-11, with the generated coverage matrix covering all fifteen packs.
 - Document the model requirement of the multi-agent pipeline and the operator's `delegation.model` pin, and add the per-model benchmark the product specification requires, with the first measured evidence that the models differ in process adherence rather than in output validity.
+- Document how a Hermes agent installs the plugin on the operator's behalf, and refresh the catalog counts to the shipped thirty shared skills and fifteen country packs.
 
 ### Fixed
 

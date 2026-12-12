@@ -13,6 +13,11 @@ The plugin ships in two independent distribution artifacts:
 
 ## What's new
 
+### v0.1.5 — let a Hermes agent install it
+
+- The README now tells an operator how to have a **Hermes agent install the plugin on their behalf**: the commands are given verbatim, together with the two things that surprise people — the install needs `--force` (Hermes' install scan reads this repository, including its own design documents), and a plugin installed while a session is running does not expose its tools to that session, so a new session or a gateway restart is needed.
+- The catalog counts are refreshed: 30 shared skills and 15 country packs, 45 registered skills in total.
+
 ### v0.1.4 — the model requirement and the per-model benchmark
 
 - The README now states the model requirement for the multi-agent pipeline and how an operator pins a different model for the delegated children (`delegation.model` / `delegation.provider` in the Hermes `config.yaml`): the plugin never selects a model, and every delegated child inherits the model of the session that started it.

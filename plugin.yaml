@@ -1,5 +1,5 @@
 name: bettercallclaude-international
-version: 0.1.4
+version: 0.1.5
 description: Native international MVP with existing CH/IT/ES HTTP sources, privacy egress hook, delivery guard, and explicit coverage tiers.
 author: BetterCallClaude Associazione
 requires_hermes: ">=0.21.6"
