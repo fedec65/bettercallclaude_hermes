@@ -1,0 +1,28 @@
+id: mcp-routing
+kind: source-selection
+description: Multi-jurisdiction MCP selection with configured, national-candidate, unavailable and pending-method states.
+review_status: pending_jurist
+approval:
+  approved_by: null
+  approved_at: null
+  note: Synthetic source-routing case with no legal facts; pending user-maintainer jurist approval because it asserts the M11 source lifecycle.
+expected:
+  request:
+    jurisdictions: [ch, it, de, nl, at]
+    intent: research
+    include_methods: true
+  configured:
+    ch: [bge-search, entscheidsuche, fedlex-sparql, onlinekommentar]
+    it:
+      - cassazione
+      - citation-verify-ita
+      - corte-costituzionale
+      - eur-lex-ita
+      - giustizia-amministrativa
+      - legal-citations-ita
+      - normattiva
+  candidates:
+    de: [german-federal-law]
+    nl: [dutch-law]
+  unavailable: [at]
+  method_candidates: [lawve]

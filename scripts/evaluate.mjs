@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -44,6 +45,68 @@ async function evaluateCatalog(golden, rootDir) {
   return {
     id: golden.id,
     kind: 'catalog',
+    review_status: golden.review_status,
+    status: 'pass',
+    samples: emptySamples(),
+  };
+}
+
+async function evaluateSourceSelection(golden, rootDir) {
+  const expected = golden.expected;
+  const selectorScript = [
+    'import json, sys',
+    'from hermes_bcc.sources import select_sources',
+    'print(json.dumps(select_sources(**json.load(sys.stdin)), ensure_ascii=False))',
+  ].join('\n');
+  const actual = await new Promise((resolve, reject) => {
+    const child = spawn('python3', ['-c', selectorScript], { cwd: rootDir });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (data) => { stdout += data; });
+    child.stderr.on('data', (data) => { stderr += data; });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code !== 0) {
+        reject(new Error(`source selector exited ${code}: ${stderr || stdout}`));
+        return;
+      }
+      try {
+        resolve(JSON.parse(stdout));
+      } catch (error) {
+        reject(new Error(`source selector returned invalid JSON: ${stdout}`));
+      }
+    });
+    child.stdin.write(JSON.stringify(expected.request));
+    child.stdin.end();
+  });
+
+  for (const [jurisdiction, sourceIds] of Object.entries(expected.configured)) {
+    assert.deepEqual(
+      actual.jurisdiction_status[jurisdiction]?.source_ids?.sort(),
+      [...sourceIds].sort(),
+    );
+    assert.equal(actual.jurisdiction_status[jurisdiction]?.state, 'configured');
+  }
+  for (const [jurisdiction, sourceIds] of Object.entries(expected.candidates)) {
+    assert.deepEqual(
+      actual.jurisdiction_status[jurisdiction]?.candidate_ids?.sort(),
+      [...sourceIds].sort(),
+    );
+    assert.equal(actual.jurisdiction_status[jurisdiction]?.state, 'candidate');
+  }
+  assert.deepEqual(
+    actual.unavailable.map((item) => item.jurisdiction).sort(),
+    [...expected.unavailable].sort(),
+  );
+  assert.deepEqual(
+    actual.method_candidates.map((source) => source.id).sort(),
+    [...expected.method_candidates].sort(),
+  );
+  assert.equal(actual.method_sources.length, 0);
+  console.log(`${golden.id.toUpperCase()} fixture PASS (review_status: ${golden.review_status})`);
+  return {
+    id: golden.id,
+    kind: 'source-selection',
     review_status: golden.review_status,
     status: 'pass',
     samples: emptySamples(),
@@ -156,9 +219,13 @@ export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {
   }
   assert.equal(golden.id, caseId);
   assert.ok(golden.review_status, `${caseId}: missing review_status`);
-  return golden.kind === 'catalog'
-    ? evaluateCatalog(golden, rootDir)
-    : evaluatePipeline(caseId, golden, rootDir);
+  if (golden.kind === 'catalog') {
+    return evaluateCatalog(golden, rootDir);
+  }
+  if (golden.kind === 'source-selection') {
+    return evaluateSourceSelection(golden, rootDir);
+  }
+  return evaluatePipeline(caseId, golden, rootDir);
 }
 
 export async function evaluateAll({ rootDir = projectRoot } = {}) {
