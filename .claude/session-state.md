@@ -39,14 +39,13 @@ Auto-maintained during conversation. Keep only information needed to continue co
 
 ## Current Focus
 
-- v0.1.3 is published (2026-12-11, tag `v0.1.3` on `main` `f3603fe`, https://github.com/fedec65/bettercallclaude_hermes/releases/tag/v0.1.3): the five light packs NL/AT/BE/SG/AE, approved by the user as jurist, merged through PR #12 (`b2fd85c`) and released from PR #13. The published archive carries all fifteen packs, all four checksums verify after download, and the published native archive installs through the documented flow (doctor: 3 tools, 1 hook; 11 commands; 15 packs) — the user's Hermes now runs 0.1.3.
+- v0.1.4 is published (2026-12-12, tag `v0.1.4` on `main` `3b14b81`, https://github.com/fedec65/bettercallclaude_hermes/releases/tag/v0.1.4): documentation release carrying the README model requirement and `docs/model-benchmark.md` (PR #14 → `fa2e97a`, PR #15 → `3b14b81`). All four published checksums verify after download, and the published native archive installs through the documented flow (doctor: 3 tools, 1 hook; 11 commands; 15 packs) — the user's Hermes now runs 0.1.4. The portable archive asset was first uploaded with a mistyped name and was replaced before the verification.
 - Measured results unchanged: citations 4/4, coverage 2/2, conflict 1/1, zero tier C violations, pilot adoption `not_measured`. One cross-border golden only — a smoke signal.
 - Nothing is deployed: the repository release is the only published artifact.
 
 ## Next Steps
 
-- The objective "fix the v0.1.0 notes, then execute Fase 2" is complete: notes corrected, Fase 2 commands and packs shipped in v0.1.2 and v0.1.3, §9.1 documents the operator-provided MCP sources.
-- PR #14 (`dev` → `main`) carries the model requirement in the README and the per-model benchmark: Devin "No Issues Found", CLEAN and MERGEABLE, awaiting the merge approval.
+- The objective "fix the v0.1.0 notes, then execute Fase 2" is complete: notes corrected, Fase 2 commands and packs shipped in v0.1.2 and v0.1.3, the model requirement and the per-model benchmark published in v0.1.4.
 - Future work starts on request only.
 - Before any completion claim run `npm run check`, `npm run build`, `npm run release:check` and Hermes doctor/validate on both generated artifacts.
 - Keep this file under ~60 lines and commit it; a checkout overwrites it if left dirty.
