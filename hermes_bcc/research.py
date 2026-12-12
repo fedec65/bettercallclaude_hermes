@@ -4,6 +4,7 @@ from pathlib import Path
 
 from .contracts import agent_error
 from .privacy import privacy_decision
+from .sources import find_source, is_source_eligible, lifecycle_reason
 
 
 FORBIDDEN_FIELDS = {
@@ -55,6 +56,38 @@ def research_query(ctx, args):
         return json.dumps(privacy_error(run_id, "Client, fact, document, and free-text content fields are not allowed."))
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", tool):
         return json.dumps(privacy_error(run_id, "Invalid MCP tool name."))
+
+    registry_source = find_source(source)
+    if registry_source is None:
+        return json.dumps(agent_error(
+            run_id,
+            "intl-legal-researcher",
+            f"Native source '{source}' is not registered.",
+            code="source_unavailable",
+        ))
+    if not is_source_eligible(registry_source):
+        return json.dumps(agent_error(
+            run_id,
+            "intl-legal-researcher",
+            f"Native source '{source}' is not eligible for live retrieval: {lifecycle_reason(registry_source)}.",
+            code="source_unavailable",
+            suggested_next_step=(
+                f"Complete technical verification and jurist approval for MCP source '{source}' "
+                "before live retrieval; candidates are discovery metadata only."
+            ),
+        ))
+    allowed_tools = registry_source.get("allowed_tools")
+    if allowed_tools is not None and tool not in allowed_tools:
+        return json.dumps(agent_error(
+            run_id,
+            "intl-legal-researcher",
+            f"MCP tool '{tool}' is not allowed on native source '{source}'.",
+            code="source_unavailable",
+            suggested_next_step=(
+                "Correct the source integration tool allowlist or the request arguments; "
+                "do not retry the disallowed tool."
+            ),
+        ))
 
     package_root = Path(__file__).resolve().parent.parent
     configured = json.loads((package_root / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]

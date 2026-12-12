@@ -126,6 +126,23 @@ class PrivacyTests(unittest.TestCase):
         self.assertIn("unavailable", result["message"])
         self.assertIsNone(context.hooks["pre_tool_call"]("read_file", {"path": "/tmp/public"}))
 
+    def test_direct_packaged_lawve_call_is_blocked(self):
+        class HookContext:
+            def __init__(self):
+                self.hooks = {}
+
+            def register_hook(self, name, callback):
+                self.hooks[name] = callback
+
+        context = HookContext()
+        register_privacy_hook(context)
+        result = context.hooks["pre_tool_call"](
+            "mcp__lawve__lawvable_search_skills",
+            {"query": "data processing agreement"},
+        )
+        self.assertEqual(result["action"], "block")
+        self.assertIn("bcc_research_query", result["message"])
+
 
 if __name__ == "__main__":
     unittest.main()

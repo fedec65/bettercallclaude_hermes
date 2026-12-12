@@ -162,6 +162,62 @@ class ResearchTests(unittest.TestCase):
         result = json.loads(context.tool["handler"](public_request()))
         self.assertTrue(result["success"])
 
+    def test_pending_lifecycle_blocks_packaged_source_before_mcp(self):
+        class InertContext(Context):
+            def call_mcp(self, server, tool, arguments=None, **kwargs):
+                raise AssertionError("pending source must not be called")
+
+        request = public_request()
+        request["source"] = "lawve"
+        request["tool"] = "lawvable_search_skills"
+        result = json.loads(research_query(InertContext(), request))
+
+        self.assertEqual(result["contract"], "AgentError")
+        self.assertEqual(result["code"], "source_unavailable")
+        self.assertIn("pending_jurist", result["message"])
+
+    def test_explicit_tool_allowlist_is_enforced_for_approved_source(self):
+        from unittest.mock import patch
+
+        approved_lawve = {
+            "id": "lawve",
+            "role": "method_library",
+            "jurisdictions": ["*"],
+            "capabilities": ["method_search"],
+            "transport": "http",
+            "endpoint_url": "https://mcp.lawve.ai/mcp",
+            "authentication": {"type": "oauth"},
+            "allowed_tools": ["lawvable_search_skills"],
+            "bundle_status": "packaged",
+            "technical_review": "verified",
+            "legal_review": "approved",
+            "evidence_role": "method_only",
+            "provider": "Lawve AI",
+            "provenance": "https://lawve.ai/features/mcp",
+            "coverage": "Synthetic test source.",
+        }
+
+        class InertContext(Context):
+            def call_mcp(self, server, tool, arguments=None, **kwargs):
+                raise AssertionError("unapproved tool must not be called")
+
+        request = public_request()
+        request["source"] = "lawve"
+        request["tool"] = "lawvable_get_skill_manifest"
+        with patch("hermes_bcc.research.find_source", return_value=approved_lawve):
+            result = json.loads(research_query(InertContext(), request))
+
+        self.assertEqual(result["code"], "source_unavailable")
+        self.assertIn("not allowed", result["message"])
+
+        request["tool"] = "lawvable_search_skills"
+        request["privacy_review"]["status"] = "public"
+        with patch("hermes_bcc.research.find_source", return_value=approved_lawve):
+            allowed_context = Context()
+            result = json.loads(research_query(allowed_context, request))
+        self.assertTrue(result["success"])
+        self.assertEqual(allowed_context.calls[0]["tool"], "lawvable_search_skills")
+
 
 if __name__ == "__main__":
     unittest.main()
