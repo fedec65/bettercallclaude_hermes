@@ -43,7 +43,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 ## Current Focus
 
 - v0.1.5 is published (2026-12-12, tag `v0.1.5` on `main` `07ea822`, https://github.com/fedec65/bettercallclaude_hermes/releases/tag/v0.1.5): the README now tells an operator how to have a Hermes agent install the plugin, and the catalog counts are refreshed (30 shared skills, 15 packs, 45 registered). The agent-driven install was exercised for real: a Hermes 0.21.6 session was asked to run `hermes plugins install https://github.com/fedec65/bettercallclaude_hermes.git --force --enable --yes-deps`, the agent ran it, and the result was v0.1.4 enabled with doctor passing. Published checksums verify and the user's Hermes now runs the published 0.1.5 artifact.
-- New milestone requested: optional Lawve MCP plus selective national MCP integration. The user approved the design on 2026-12-12; the written spec is `docs/superpowers/specs/2026-12-12-m11-selective-mcp-registry-lawve-design.md`. The user must review the spec before the implementation plan; implementation has not started.
+- New milestone requested: optional Lawve MCP plus selective national MCP integration. The user approved the design and spec on 2026-12-12; the spec is `docs/superpowers/specs/2026-12-12-m11-selective-mcp-registry-lawve-design.md` and the implementation plan is `docs/superpowers/plans/2026-12-12-m11-selective-mcp-registry-lawve.md`. Execution has not started; the user must choose subagent-driven or inline execution.
 - Measured results unchanged: citations 4/4, coverage 2/2, conflict 1/1, zero tier C violations, pilot adoption `not_measured`. One cross-border golden only — a smoke signal.
 - Nothing is deployed: the repository release is the only published artifact.
 
