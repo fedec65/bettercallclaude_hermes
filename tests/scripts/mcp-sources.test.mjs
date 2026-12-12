@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { validateMcpSources } from '../../scripts/lib/mcp-sources.mjs';
@@ -128,4 +129,34 @@ test('validateMcpSources rejects runtime servers missing from the registry', asy
 
   const errors = await validateMcpSources(root);
   assert.ok(errors.some((error) => /packaged-only.*registry/.test(error)));
+});
+
+const CANDIDATE_IDS = [
+  'lawstronaut',
+  'courtlistener',
+  'openlaw',
+  'legifrance-judilibre',
+  'german-federal-law',
+  'govinfo',
+  'opensanctions',
+  'gleif',
+  'dutch-law',
+];
+
+test('project candidates stay out of packaged endpoints and are release-gated', async (t) => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  const registry = JSON.parse(await readFile(join(root, 'mcp', 'sources.json'), 'utf8'));
+  const mcp = JSON.parse(await readFile(join(root, 'mcp.json'), 'utf8'));
+  const byId = new Map(registry.sources.map((source) => [source.id, source]));
+
+  for (const id of CANDIDATE_IDS) {
+    const source = byId.get(id);
+    assert.ok(source, `Missing candidate ${id}`);
+    assert.equal(source.bundle_status, 'candidate');
+    assert.equal(source.technical_review, 'unverified');
+    assert.equal(source.legal_review, 'pending_jurist');
+    assert.equal(mcp.mcpServers[id], undefined, `${id} must not be packaged`);
+  }
+  const releaseErrors = await validateMcpSources(root, { release: true });
+  assert.ok(CANDIDATE_IDS.every((id) => releaseErrors.some((error) => error.includes(id))));
 });

@@ -452,6 +452,225 @@
       "provider": "Lawve AI",
       "provenance": "https://lawve.ai/features/mcp",
       "coverage": "Searchable practitioner-authored workflows, checklists, templates and drafting methods; no legal-evidence contribution."
+    },
+    {
+      "id": "lawstronaut",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "official_gazette"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "operator"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "supporting",
+      "provider": "Lawstronaut",
+      "provenance": "https://www.lawstronaut.com/",
+      "coverage": "Multi-jurisdiction legal-source candidate; endpoint and terms remain operator-provided and unverified."
+    },
+    {
+      "id": "courtlistener",
+      "role": "national_legal",
+      "jurisdictions": [
+        "us"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "api_key"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "Free Law Project",
+      "provenance": "https://www.courtlistener.com/",
+      "coverage": "US case-law, docket and citation-network candidate; no packaged MCP endpoint yet."
+    },
+    {
+      "id": "openlaw",
+      "role": "national_legal",
+      "jurisdictions": [
+        "gb",
+        "eu"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "treaty"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "openlaw-mcp",
+      "provenance": "https://github.com/openlawlibrary/openlaw-mcp",
+      "coverage": "UK and EU open-law candidate; endpoint and licensing remain unverified."
+    },
+    {
+      "id": "legifrance-judilibre",
+      "role": "national_legal",
+      "jurisdictions": [
+        "fr"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "oauth"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "Légifrance / Judilibre",
+      "provenance": "https://www.legifrance.gouv.fr/",
+      "coverage": "French consolidated legislation and case-law candidate; OAuth endpoint remains unverified."
+    },
+    {
+      "id": "german-federal-law",
+      "role": "national_legal",
+      "jurisdictions": [
+        "de"
+      ],
+      "capabilities": [
+        "legislation",
+        "official_gazette"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "rechtsinformationen.bund.de",
+      "provenance": "https://www.rechtsinformationen.bund.de/",
+      "coverage": "German federal legislation candidate; reachable MCP endpoint remains unverified."
+    },
+    {
+      "id": "govinfo",
+      "role": "national_legal",
+      "jurisdictions": [
+        "us"
+      ],
+      "capabilities": [
+        "legislation",
+        "official_gazette",
+        "treaty"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "US Government Publishing Office",
+      "provenance": "https://www.govinfo.gov/",
+      "coverage": "US statutes, Federal Register and congressional material candidate; MCP endpoint remains operator-provided and unverified."
+    },
+    {
+      "id": "opensanctions",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "sanctions_screening",
+        "entity_lookup"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "api_key"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "supporting",
+      "provider": "OpenSanctions",
+      "provenance": "https://www.opensanctions.org/",
+      "coverage": "Global sanctions and PEP screening candidate; supporting compliance data, not positive law."
+    },
+    {
+      "id": "gleif",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "entity_lookup"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "supporting",
+      "provider": "Global Legal Entity Identifier Foundation",
+      "provenance": "https://www.gleif.org/",
+      "coverage": "LEI entity-identifier candidate; identity data only, not legal authority."
+    },
+    {
+      "id": "dutch-law",
+      "role": "national_legal",
+      "jurisdictions": [
+        "nl"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "citation_verification"
+      ],
+      "transport": "http",
+      "endpoint_url": "https://dutch-law-mcp.vercel.app/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "Ansvar Systems",
+      "provenance": "https://github.com/ansvar-systems/dutch-law-mcp",
+      "coverage": "Partial Dutch national legislation candidate; endpoint and advertised tool list require live verification before use."
     }
   ]
 }
