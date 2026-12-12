@@ -5,4 +5,4 @@ description: Use to inspect configured international skills, packs, tools, hooks
 
 # International doctor
 
-Report the installed package variant, registered capabilities, configured MCP server names, and privacy settings that are safe to display. Do not print credentials or make network health calls. Distinguish configuration presence from runtime availability.
+Report the installed package variant, registered capabilities, configured MCP server names, registry lifecycle states, and privacy settings that are safe to display. Distinguish configuration presence, candidate status, technical review, jurist approval and runtime availability. Lawve OAuth and network reachability require operator action; never print credentials or claim unavailable servers are healthy.

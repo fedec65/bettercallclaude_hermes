@@ -5,4 +5,4 @@ description: Use to report installed country-pack and source coverage from gener
 
 # International coverage
 
-Load the bundled `references/coverage-matrix.md` with `skill_view("bettercallclaude-international:intl-coverage", file_path="references/coverage-matrix.md")`; installed pack metadata is the fallback. Report pack level, configured sources, and default tier without treating capability as retrieved evidence. If coverage metadata is unavailable, state that instead of inventing it. Do not contact sources to produce this report.
+Load the bundled `references/coverage-matrix.md` with `skill_view("bettercallclaude-international:intl-coverage", file_path="references/coverage-matrix.md")` and inspect the bundled `mcp/sources.json` registry for source lifecycle states. Report pack level, configured source IDs, candidate source IDs, unavailable jurisdictions, and default tier without treating capability as retrieved evidence. A method library does not make a jurisdiction configured and never raises its tier. If coverage or registry metadata is unavailable, state that instead of inventing it. Do not contact sources to produce this report.
