@@ -13,6 +13,11 @@ The plugin ships in two independent distribution artifacts:
 
 ## What's new
 
+### v0.1.4 — the model requirement and the per-model benchmark
+
+- The README now states the model requirement for the multi-agent pipeline and how an operator pins a different model for the delegated children (`delegation.model` / `delegation.provider` in the Hermes `config.yaml`): the plugin never selects a model, and every delegated child inherits the model of the session that started it.
+- `docs/model-benchmark.md` records the first per-model evidence the product specification asks for. The strong model ran the delegated pipeline (18 delegations, 13 accepted, 5 refused fail-closed); the weaker local model satisfied the same output contract without delegating a single stage. Both ended with a valid deliverable the delivery guard accepted: the models differ in process adherence, not in output validity.
+
 ### v0.1.3 — the five light country packs
 
 - New light packs for the Netherlands (`nl`), Austria (`at`), Belgium (`be`), Singapore (`sg`) and the United Arab Emirates (`ae`). Each one lists the official source registries and states that only retrieved records may be used: no local legal fact, `light` level, `C` default tier.
