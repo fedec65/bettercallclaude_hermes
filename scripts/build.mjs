@@ -32,7 +32,7 @@ export async function buildPackages({
   await mkdir(native, { recursive: true });
   await mkdir(portable, { recursive: true });
 
-  await copyEntries(rootDir, native, ['plugin.yaml', '__init__.py', 'pyproject.toml', 'hermes_bcc', 'skills', 'fixtures']);
+  await copyEntries(rootDir, native, ['plugin.yaml', '__init__.py', 'pyproject.toml', 'hermes_bcc', 'skills', 'fixtures', 'mcp']);
   await copyEntries(rootDir, portable, [
     'plugin.json',
     'skills/intl-legal',
