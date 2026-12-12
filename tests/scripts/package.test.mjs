@@ -23,11 +23,25 @@ async function copyProject(t) {
   return root;
 }
 
+async function copyProjectWithApprovedGoldens(t) {
+  const root = await copyProject(t);
+  const goldenDir = join(root, 'tests', 'golden');
+  for (const name of await readdir(goldenDir)) {
+    if (!name.endsWith('.yaml')) continue;
+    const path = join(goldenDir, name);
+    let content = await readFile(path, 'utf8');
+    content = content.replace(/^review_status: .*/m, 'review_status: approved');
+    await writeFile(path, content);
+  }
+  return root;
+}
+
 test('release packaging is reproducible and checksums verify', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'bcc-package-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const first = await packageRelease({ rootDir: projectRoot, outputDir: join(directory, 'one') });
-  const second = await packageRelease({ rootDir: projectRoot, outputDir: join(directory, 'two') });
+  const root = await copyProjectWithApprovedGoldens(t);
+  const first = await packageRelease({ rootDir: root, outputDir: join(directory, 'one') });
+  const second = await packageRelease({ rootDir: root, outputDir: join(directory, 'two') });
   const names = (await readdir(first.releaseDir)).sort();
   const { version } = JSON.parse(await readFile(join(projectRoot, 'package.json'), 'utf8'));
   assert.deepEqual(names, [
@@ -51,7 +65,8 @@ test('release packaging is reproducible and checksums verify', async (t) => {
 test('checksum verification detects tampering', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'bcc-package-tamper-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
-  const { releaseDir } = await packageRelease({ rootDir: projectRoot, outputDir: directory });
+  const root = await copyProjectWithApprovedGoldens(t);
+  const { releaseDir } = await packageRelease({ rootDir: root, outputDir: directory });
   await writeFile(join(releaseDir, 'evaluation-report.json'), '{}\n');
   await assert.rejects(verifySha256Sums(releaseDir), /checksum mismatch/i);
 });
@@ -93,7 +108,8 @@ test('a failed packaging run removes a previously published candidate', async (t
   const directory = await mkdtemp(join(tmpdir(), 'bcc-package-stale-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const outputDir = join(directory, 'dist');
-  await packageRelease({ rootDir: projectRoot, outputDir });
+  const root = await copyProjectWithApprovedGoldens(t);
+  await packageRelease({ rootDir: root, outputDir });
   await access(join(outputDir, 'release'));
   await assert.rejects(
     packageRelease({ rootDir: join(directory, 'missing'), outputDir }),

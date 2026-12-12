@@ -45,7 +45,7 @@ test('MVP catalog golden checks native and portable capabilities', () => {
   );
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /MVP-CATALOG.*PASS/);
-  assert.match(result.stdout, /approved/);
+  assert.match(result.stdout, /review_status: (approved|pending_jurist)/);
 });
 
 test('golden harness rejects an unknown case', () => {
@@ -116,7 +116,7 @@ test('all-golden evaluation writes measured aggregate metrics', async () => {
 
   const { readFile } = await import('node:fs/promises');
   const report = JSON.parse(await readFile(`${projectRoot}/dist/evaluation-report.json`, 'utf8'));
-  assert.deepEqual(report.cases.map((item) => item.id), ['mvp-catalog', 'uc2']);
+  assert.deepEqual(report.cases.map((item) => item.id), ['mcp-routing', 'mvp-catalog', 'uc2']);
   assert.equal(report.metrics.citation_accuracy.numerator, 4);
   assert.equal(report.metrics.citation_accuracy.denominator, 4);
   assert.equal(report.metrics.coverage_tier_accuracy.value, 1);
