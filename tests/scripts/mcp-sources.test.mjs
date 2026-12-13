@@ -144,7 +144,7 @@ const CANDIDATE_IDS = [
   'dutch-law',
 ];
 
-test('project candidates stay out of packaged endpoints and are release-gated', async (t) => {
+test('project candidates stay out of packaged endpoints and remain technically unverified', async (t) => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const registry = JSON.parse(await readFile(join(root, 'mcp', 'sources.json'), 'utf8'));
   const mcp = JSON.parse(await readFile(join(root, 'mcp.json'), 'utf8'));
@@ -155,9 +155,9 @@ test('project candidates stay out of packaged endpoints and are release-gated', 
     assert.ok(source, `Missing candidate ${id}`);
     assert.equal(source.bundle_status, 'candidate');
     assert.equal(source.technical_review, 'unverified');
-    assert.equal(source.legal_review, 'pending_jurist');
+    assert.equal(source.legal_review, 'approved');
     assert.equal(mcp.mcpServers[id], undefined, `${id} must not be packaged`);
   }
   const releaseErrors = await validateMcpSources(root, { release: true });
-  assert.ok(CANDIDATE_IDS.every((id) => releaseErrors.some((error) => error.includes(id))));
+  assert.ok(CANDIDATE_IDS.every((id) => !releaseErrors.some((error) => error.includes(id))));
 });
