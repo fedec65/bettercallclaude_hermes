@@ -232,6 +232,12 @@ Formato standard della risposta:
 
 Tutti i nuovi server seguono lo standard BCC: TypeScript, deploy su Railway (o hosting svizzero), Streamable HTTP, nessun SSE.
 
+### 9.3 Registry delle fonti M11
+
+Le fonti native sono descritte da `mcp/sources.json` e validate con `mcp/sources.schema.json`. Il modello di lifecycle è uniforme per tutti i pack: `candidate` segnala una fonte scoperta ma non verificata; `packaged` indica un endpoint incluso nel catalogo; `technical_review` distingue endpoint/tool verificati da non verificati; `legal_review` distingue `pending_jurist` da `approved`. Un candidato non è mai interrogabile. Una fonte packaged è eleggibile al retrieval solo quando è `verified`, `approved` e autorizzata dall’operatore. La disponibilità runtime non viene persistita come healthy.
+
+`role` distingue `national_legal`, `auxiliary` e `method_library`. Lawve è `method_library` con endpoint `https://mcp.lawve.ai/mcp`, OAuth e soli strumenti `lawvable_search_skills` / `lawvable_get_skill_manifest`; fornisce workflow e template ma mai evidenza giuridica né miglioramento del tier. I candidati M11 includono Lawstronaut, CourtListener, openlaw, Légifrance/Judilibre, rechtsinformationen.bund.de, GovInfo, OpenSanctions, GLEIF e Dutch Law MCP, tutti `pending_jurist`. I pack senza candidato verificato restano senza fonte configurata.
+
 ## 10. Privacy e segreto professionale
 
 Il routing Anwaltsgeheimnis delle edizioni nazionali viene generalizzato in **profili di segreto professionale per giurisdizione**, applicati dallo stesso hook `PreToolUse`.
@@ -337,7 +343,7 @@ Il catalogo Hermes nativo include dieci ruoli esperti/riusati aggiuntivi, sei co
 
 La Fase 2 aggiunge i comandi `/intl-compare`, `/intl-horizon` e `/intl-draft` come wrapper nativi sottili su skill esistenti (`intl-compare`, `intl-horizon`, `intl-legal-drafter`): non viene introdotto alcun contratto nuovo, la regola del blocco `json bcc-contract` e i gate restano quelli di `docs/agent-contracts.md`, e il pacchetto portatile resta routing-only. Il confronto produce una tabella per Paese con fonte, tier e segnalazione di consulenza locale; il watch produce voci datate con distinzione tra proposta e testo adottato; la redazione usa solo contenuti validati e placeholder.
 
-I light pack NL, AT, BE, SG e AE e le nuove fonti MCP sono in lavorazione: ogni contenuto legale parte `UNREVIEWED`/`pending_jurist` e viene pubblicato solo dopo l'approvazione giuridica riportata dal maintainer. Una fonte entra nel catalogo solo con un endpoint reale verificato; le fonti senza endpoint confermato restano fuori e degradano a `source_unavailable` con la guida di configurazione dell'operatore. Nessun deploy e nessuna health call live sono inclusi.
+Lo stato M11 aggiunge il registry dichiarativo, il selettore read-only `bcc_source_select`, Lawve come method library opzionale e candidati nazionali non attivi. Tutti i quindici pack usano lo stesso framework; la copertura effettiva resta per giurisdizione e non viene pareggiata artificialmente. Ogni contenuto M11 è `pending_jurist` finché il maintainer non riporta l'approvazione giuridica.
 
 ## 15. Metriche di successo
 

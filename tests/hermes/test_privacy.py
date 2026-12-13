@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from hermes_bcc.privacy import privacy_decision, register_privacy_hook
 
@@ -125,6 +126,44 @@ class PrivacyTests(unittest.TestCase):
         self.assertEqual(result["action"], "block")
         self.assertIn("unavailable", result["message"])
         self.assertIsNone(context.hooks["pre_tool_call"]("read_file", {"path": "/tmp/public"}))
+
+    def test_direct_packaged_lawve_call_is_blocked(self):
+        class HookContext:
+            def __init__(self):
+                self.hooks = {}
+
+            def register_hook(self, name, callback):
+                self.hooks[name] = callback
+
+        context = HookContext()
+        register_privacy_hook(context)
+        result = context.hooks["pre_tool_call"](
+            "mcp__lawve__lawvable_search_skills",
+            {"query": "data processing agreement"},
+        )
+        self.assertEqual(result["action"], "block")
+        self.assertIn("bcc_research_query", result["message"])
+
+    def test_config_read_failure_fails_closed_for_mcp_tools(self):
+        class HookContext:
+            def __init__(self):
+                self.hooks = {}
+
+            def register_hook(self, name, callback):
+                self.hooks[name] = callback
+
+        context = HookContext()
+        register_privacy_hook(context)
+        with patch(
+            "hermes_bcc.privacy.configured_native_servers",
+            side_effect=OSError("config missing"),
+        ):
+            result = context.hooks["pre_tool_call"](
+                "mcp__anything__tool",
+                {"query": "public"},
+            )
+        self.assertEqual(result["action"], "block")
+        self.assertIn("bcc_research_query", result["message"])
 
 
 if __name__ == "__main__":

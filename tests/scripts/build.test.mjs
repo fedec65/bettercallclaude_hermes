@@ -49,6 +49,8 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
     'packs/de/SKILL.md': '---\nname: pack-de\n---\n',
     'schemas/source-record.schema.json': '{"type":"object"}\n',
     'fixtures/uc2/pipeline.json': '{"case_id":"uc2"}\n',
+    'mcp/sources.json': '{"version":"0.1","sources":[]}\n',
+    'mcp/sources.schema.json': '{"type":"object"}\n',
   };
   for (const [path, content] of Object.entries(files)) {
     const destination = join(rootDir, path);
@@ -94,4 +96,7 @@ test('buildPackages creates isolated native and portable artifacts', async (t) =
   const portableMcp = JSON.parse(await readFile(join(portable, 'mcp.json'), 'utf8'));
   assert.equal(nativeMcp.mcpServers['fedlex-sparql'].type, 'http');
   assert.deepEqual(portableMcp.mcpServers, {});
+  assert.equal(await exists(join(native, 'mcp', 'sources.json')), true);
+  assert.equal(await readFile(join(native, 'mcp', 'sources.json'), 'utf8'), files['mcp/sources.json']);
+  assert.equal(await exists(join(portable, 'mcp')), false);
 });

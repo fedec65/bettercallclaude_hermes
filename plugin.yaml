@@ -7,5 +7,6 @@ provides_tools:
   - bcc_delegate_contract
   - bcc_delivery_guard
   - bcc_research_query
+  - bcc_source_select
 provides_hooks:
   - pre_tool_call

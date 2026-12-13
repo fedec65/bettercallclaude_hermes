@@ -7,6 +7,7 @@ import { parse as parseYaml } from 'yaml';
 import { buildPackages } from './build.mjs';
 import { evaluateAll } from './evaluate.mjs';
 import { validateManifests } from './lib/manifests.mjs';
+import { validateMcpSources } from './lib/mcp-sources.mjs';
 import { validatePacks } from './lib/packs.mjs';
 import { createDeterministicTarGz } from './lib/tar.mjs';
 
@@ -28,6 +29,7 @@ async function assertReleaseValidation(rootDir) {
   const errors = [
     ...await validateManifests(rootDir),
     ...await validatePacks(rootDir, { release: true }),
+    ...await validateMcpSources(rootDir, { release: true }),
   ];
   if (errors.length > 0) {
     throw new Error(`Release validation failed:\n${errors.join('\n')}`);

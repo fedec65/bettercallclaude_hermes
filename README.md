@@ -171,7 +171,9 @@ The bundled MCP catalog is a **catalog only** — it never creates connections b
 
 - Flat installs use the key `bettercallclaude-international`. Categorized installs use the effective `ctx.plugin_id` of the installed plugin.
 - Missing grants or unreachable endpoints degrade to `source_unavailable` with setup guidance instead of failing the whole answer.
-- The catalog covers 18 existing CH/IT/ES HTTP endpoints. No SSE server and no Ollama stdio entry is packaged.
+- The catalog covers 18 existing CH/IT/ES HTTP endpoints plus the optional Lawve method-library endpoint. No SSE server and no Ollama stdio entry is packaged. Candidate national MCPs are registry metadata only until verified and approved.
+
+`bcc_source_select` chooses configured sources and reports candidate or unavailable jurisdictions without making network calls. For an authorized Lawve connection, configure the same `mcp_servers.lawve` endpoint and add `lawve` to `mcp_allowlist`; use `lawvable_search_skills` and `lawvable_get_skill_manifest` only with anonymized legal concepts. Lawve results are external workflow methods, never legal evidence and never a coverage-tier upgrade.
 
 ## Commands
 
@@ -193,7 +195,7 @@ Native Hermes commands use hyphens; Telegram menus expose underscores (`/intl_le
 
 ## Tools, hook and catalog
 
-- **Tools:** `bcc_delegate_contract` (schema-enforced agent hand-off), `bcc_delivery_guard` (final delivery gate), `bcc_research_query` (privacy-reviewed live retrieval).
+- **Tools:** `bcc_delegate_contract` (schema-enforced agent hand-off), `bcc_delivery_guard` (final delivery gate), `bcc_research_query` (privacy-reviewed live retrieval), `bcc_source_select` (read-only source and method selection; no network access).
 - **Hook:** `pre_tool_call` — the privacy routing hook. It blocks or requires approval for external calls depending on the effective mode.
 - **Catalog:** 30 shared skills and 15 country packs (`ch`, `it`, `es`, `de`, `fr`, `gb`, `us`, `us-de`, `us-ny`, `us-ca`, `nl`, `at`, `be`, `sg`, `ae`). The generated coverage matrix lives in `docs/coverage-matrix.md`.
 
@@ -203,7 +205,7 @@ Native Hermes commands use hyphens; Telegram menus expose underscores (`/intl_le
 - **Citation verification is mandatory.** A mismatch or unverified citation blocks delivery.
 - **No client data to third-party sources.** Queries carry legal concepts only. The `pre_tool_call` hook enforces this; do not weaken or disable it.
 - **Privacy modes** `strict` / `balanced` / `cloud`, default `balanced`, configured under `plugins.entries.bettercallclaude-international.settings.privacy_mode`. With several jurisdictions the most restrictive profile applies; `jurisdiction_modes` can only raise the effective level. Ollama is exempt only with `local_ollama: true` and no remote endpoint in the payload.
-- Live retrieval is possible only through `bcc_research_query`; direct calls to legal MCP servers are blocked by the hook.
+- Live retrieval is possible only through `bcc_research_query`; direct calls to configured MCP servers are blocked by the hook. Candidate and pending sources are not eligible for live retrieval.
 
 ## Development
 

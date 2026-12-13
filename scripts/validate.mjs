@@ -7,6 +7,7 @@ import { buildPackages } from './build.mjs';
 import { validateContractSchemas } from './lib/contracts.mjs';
 import { validateGoldenReviews } from './lib/golden.mjs';
 import { validateManifests } from './lib/manifests.mjs';
+import { validateMcpSources } from './lib/mcp-sources.mjs';
 import { validatePacks } from './lib/packs.mjs';
 import { validateSkills } from './lib/skills.mjs';
 import { syncMcp } from './sync-mcp.mjs';
@@ -19,6 +20,7 @@ const errors = [
   ...await validateContractSchemas(projectRoot),
   ...await validatePacks(projectRoot, { release: process.env.BCC_RELEASE === '1' }),
   ...await validateGoldenReviews(projectRoot, { release: process.env.BCC_RELEASE === '1' }),
+  ...await validateMcpSources(projectRoot, { release: process.env.BCC_RELEASE === '1' }),
 ];
 const temporaryDirectory = await mkdtemp(join(tmpdir(), 'bcc-validate-'));
 try {

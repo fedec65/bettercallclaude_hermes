@@ -72,6 +72,10 @@
     "legal-citations-esp": {
       "type": "http",
       "url": "https://mcp.bettercallclaude.es/legal-citations-esp/mcp"
+    },
+    "lawve": {
+      "type": "http",
+      "url": "https://mcp.lawve.ai/mcp"
     }
   }
 }

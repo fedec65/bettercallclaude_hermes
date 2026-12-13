@@ -1,0 +1,676 @@
+{
+  "version": "0.1",
+  "sources": [
+    {
+      "id": "fedlex-sparql",
+      "role": "national_legal",
+      "jurisdictions": [
+        "ch"
+      ],
+      "capabilities": [
+        "legislation",
+        "official_gazette",
+        "treaty"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Swiss MCP",
+      "provenance": "https://www.fedlex.admin.ch/",
+      "coverage": "Swiss federal legislation and treaty metadata.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.ch/fedlex-sparql/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "bge-search",
+      "role": "national_legal",
+      "jurisdictions": [
+        "ch"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Swiss MCP",
+      "provenance": "https://www.bger.ch/",
+      "coverage": "Swiss Federal Supreme Court decisions.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.ch/bge-search/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "entscheidsuche",
+      "role": "national_legal",
+      "jurisdictions": [
+        "ch"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Swiss MCP",
+      "provenance": "https://entscheidsuche.ch/",
+      "coverage": "Swiss cantonal and federal court decisions.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.ch/entscheidsuche/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "onlinekommentar",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "ch"
+      ],
+      "capabilities": [
+        "legal_commentary"
+      ],
+      "evidence_role": "supporting",
+      "provider": "BetterCallClaude Swiss MCP",
+      "provenance": "https://www.onlinekommentar.ch/",
+      "coverage": "Swiss legal commentary; supporting analysis, not standalone primary law.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.ch/onlinekommentar/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "tas-jurisprudence",
+      "role": "national_legal",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "sports_arbitration"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Swiss MCP",
+      "provenance": "https://jurisprudence.tas-cas.org/",
+      "coverage": "Court of Arbitration for Sport jurisprudence; select explicitly with the sports_arbitration capability.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.ch/tas-jurisprudence/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "legal-citations",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "citation",
+        "citation_verification"
+      ],
+      "evidence_role": "supporting",
+      "provider": "BetterCallClaude Swiss MCP",
+      "provenance": "https://www.bettercallclaude.ch/",
+      "coverage": "Generalized legal citation parsing and verification.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.ch/legal-citations/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "normattiva",
+      "role": "national_legal",
+      "jurisdictions": [
+        "it"
+      ],
+      "capabilities": [
+        "legislation",
+        "official_gazette"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Italia MCP",
+      "provenance": "https://www.normattiva.it/",
+      "coverage": "Italian legislation and official gazette material.",
+      "transport": "http",
+      "endpoint_url": "https://mcp-italia.bettercallclaude.ch/normattiva/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "cassazione",
+      "role": "national_legal",
+      "jurisdictions": [
+        "it"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Italia MCP",
+      "provenance": "https://www.cortedicassazione.it/",
+      "coverage": "Italian Court of Cassation decisions.",
+      "transport": "http",
+      "endpoint_url": "https://mcp-italia.bettercallclaude.ch/cassazione/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "corte-costituzionale",
+      "role": "national_legal",
+      "jurisdictions": [
+        "it"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Italia MCP",
+      "provenance": "https://www.cortecostituzionale.it/",
+      "coverage": "Italian Constitutional Court decisions.",
+      "transport": "http",
+      "endpoint_url": "https://mcp-italia.bettercallclaude.ch/corte-costituzionale/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "giustizia-amministrativa",
+      "role": "national_legal",
+      "jurisdictions": [
+        "it"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Italia MCP",
+      "provenance": "https://www.giustizia-amministrativa.it/",
+      "coverage": "Italian administrative justice decisions.",
+      "transport": "http",
+      "endpoint_url": "https://mcp-italia.bettercallclaude.ch/giustizia-amministrativa/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "eur-lex-ita",
+      "role": "national_legal",
+      "jurisdictions": [
+        "it",
+        "eu"
+      ],
+      "capabilities": [
+        "legislation",
+        "treaty"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude Italia MCP",
+      "provenance": "https://eur-lex.europa.eu/",
+      "coverage": "Italian-facing access to EU legislation and treaties.",
+      "transport": "http",
+      "endpoint_url": "https://mcp-italia.bettercallclaude.ch/eur-lex-ita/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "legal-citations-ita",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "it"
+      ],
+      "capabilities": [
+        "citation"
+      ],
+      "evidence_role": "supporting",
+      "provider": "BetterCallClaude Italia MCP",
+      "provenance": "https://www.bettercallclaude.ch/",
+      "coverage": "Italian legal citation formatting.",
+      "transport": "http",
+      "endpoint_url": "https://mcp-italia.bettercallclaude.ch/legal-citations-ita/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "citation-verify-ita",
+      "role": "national_legal",
+      "jurisdictions": [
+        "it"
+      ],
+      "capabilities": [
+        "citation_verification"
+      ],
+      "evidence_role": "supporting",
+      "provider": "BetterCallClaude Italia MCP",
+      "provenance": "https://www.bettercallclaude.ch/",
+      "coverage": "Italian citation existence checks.",
+      "transport": "http",
+      "endpoint_url": "https://mcp-italia.bettercallclaude.ch/citation-verify-ita/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "boe-legislacion",
+      "role": "national_legal",
+      "jurisdictions": [
+        "es"
+      ],
+      "capabilities": [
+        "legislation",
+        "official_gazette"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude España MCP",
+      "provenance": "https://www.boe.es/",
+      "coverage": "Spanish legislation and official gazette material.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.es/boe-legislacion/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "cendoj-jurisprudencia",
+      "role": "national_legal",
+      "jurisdictions": [
+        "es"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude España MCP",
+      "provenance": "https://www.poderjudicial.es/",
+      "coverage": "Spanish judicial decisions.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.es/cendoj-jurisprudencia/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "tribunal-constitucional",
+      "role": "national_legal",
+      "jurisdictions": [
+        "es"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude España MCP",
+      "provenance": "https://www.tribunalconstitucional.es/",
+      "coverage": "Spanish Constitutional Court decisions.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.es/tribunal-constitucional/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "eu-law-esp",
+      "role": "national_legal",
+      "jurisdictions": [
+        "es",
+        "eu"
+      ],
+      "capabilities": [
+        "legislation",
+        "treaty"
+      ],
+      "evidence_role": "primary_law",
+      "provider": "BetterCallClaude España MCP",
+      "provenance": "https://eur-lex.europa.eu/",
+      "coverage": "Spanish-facing access to EU legislation and treaties.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.es/eu-law-esp/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "legal-citations-esp",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "es"
+      ],
+      "capabilities": [
+        "citation"
+      ],
+      "evidence_role": "supporting",
+      "provider": "BetterCallClaude España MCP",
+      "provenance": "https://www.bettercallclaude.ch/",
+      "coverage": "Spanish legal citation formatting.",
+      "transport": "http",
+      "endpoint_url": "https://mcp.bettercallclaude.es/legal-citations-esp/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "packaged",
+      "technical_review": "verified",
+      "legal_review": "approved"
+    },
+    {
+      "id": "lawve",
+      "role": "method_library",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "method_search",
+        "method_retrieval",
+        "template_search"
+      ],
+      "transport": "http",
+      "endpoint_url": "https://mcp.lawve.ai/mcp",
+      "authentication": {
+        "type": "oauth",
+        "scope": "marketplace:read"
+      },
+      "allowed_tools": [
+        "lawvable_search_skills",
+        "lawvable_get_skill_manifest"
+      ],
+      "bundle_status": "packaged",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "method_only",
+      "provider": "Lawve AI",
+      "provenance": "https://lawve.ai/features/mcp",
+      "coverage": "Searchable practitioner-authored workflows, checklists, templates and drafting methods; no legal-evidence contribution."
+    },
+    {
+      "id": "lawstronaut",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "official_gazette"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "operator"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "supporting",
+      "provider": "Lawstronaut",
+      "provenance": "https://www.lawstronaut.com/",
+      "coverage": "Multi-jurisdiction legal-source candidate; endpoint and terms remain operator-provided and unverified."
+    },
+    {
+      "id": "courtlistener",
+      "role": "national_legal",
+      "jurisdictions": [
+        "us"
+      ],
+      "capabilities": [
+        "case_law"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "api_key"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "Free Law Project",
+      "provenance": "https://www.courtlistener.com/",
+      "coverage": "US case-law, docket and citation-network candidate; no packaged MCP endpoint yet."
+    },
+    {
+      "id": "openlaw",
+      "role": "national_legal",
+      "jurisdictions": [
+        "gb",
+        "eu"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "treaty"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "openlaw-mcp",
+      "provenance": "https://github.com/openlawlibrary/openlaw-mcp",
+      "coverage": "UK and EU open-law candidate; endpoint and licensing remain unverified."
+    },
+    {
+      "id": "legifrance-judilibre",
+      "role": "national_legal",
+      "jurisdictions": [
+        "fr"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "oauth"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "Légifrance / Judilibre",
+      "provenance": "https://www.legifrance.gouv.fr/",
+      "coverage": "French consolidated legislation and case-law candidate; OAuth endpoint remains unverified."
+    },
+    {
+      "id": "german-federal-law",
+      "role": "national_legal",
+      "jurisdictions": [
+        "de"
+      ],
+      "capabilities": [
+        "legislation",
+        "official_gazette"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "rechtsinformationen.bund.de",
+      "provenance": "https://www.rechtsinformationen.bund.de/",
+      "coverage": "German federal legislation candidate; reachable MCP endpoint remains unverified."
+    },
+    {
+      "id": "govinfo",
+      "role": "national_legal",
+      "jurisdictions": [
+        "us"
+      ],
+      "capabilities": [
+        "legislation",
+        "official_gazette",
+        "treaty"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "US Government Publishing Office",
+      "provenance": "https://www.govinfo.gov/",
+      "coverage": "US statutes, Federal Register and congressional material candidate; MCP endpoint remains operator-provided and unverified."
+    },
+    {
+      "id": "opensanctions",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "sanctions_screening",
+        "entity_lookup"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "api_key"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "supporting",
+      "provider": "OpenSanctions",
+      "provenance": "https://www.opensanctions.org/",
+      "coverage": "Global sanctions and PEP screening candidate; supporting compliance data, not positive law."
+    },
+    {
+      "id": "gleif",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "entity_lookup"
+      ],
+      "transport": "http",
+      "endpoint_url": null,
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "supporting",
+      "provider": "Global Legal Entity Identifier Foundation",
+      "provenance": "https://www.gleif.org/",
+      "coverage": "LEI entity-identifier candidate; identity data only, not legal authority."
+    },
+    {
+      "id": "dutch-law",
+      "role": "national_legal",
+      "jurisdictions": [
+        "nl"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "citation_verification"
+      ],
+      "transport": "http",
+      "endpoint_url": "https://dutch-law-mcp.vercel.app/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": null,
+      "bundle_status": "candidate",
+      "technical_review": "unverified",
+      "legal_review": "pending_jurist",
+      "evidence_role": "primary_law",
+      "provider": "Ansvar Systems",
+      "provenance": "https://github.com/ansvar-systems/dutch-law-mcp",
+      "coverage": "Partial Dutch national legislation candidate; endpoint and advertised tool list require live verification before use."
+    }
+  ]
+}

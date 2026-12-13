@@ -153,6 +153,7 @@ class RegistrationTests(unittest.TestCase):
             "bcc_delegate_contract",
             "bcc_delivery_guard",
             "bcc_research_query",
+            "bcc_source_select",
         })
         self.assertEqual(
             context.tools["bcc_delegate_contract"]["toolset"],

@@ -45,7 +45,9 @@ After a successful resolution, select experts by legal family rather than embedd
 - `eu_supranational` → `eu-supranational-expert`
 - `public_international` → `public-intl-arbitration-expert`
 
-Load the selected country pack with `skill_view("bettercallclaude-international:pack-<code>")` only after JurisdictionResolution identifies that code. Supply the pack and retrieved records to the selected expert. Use `intl-legal-drafter`, `legal-translator`, `compliance-officer`, `advocate`, and `judicial-analyst` only when their functions are requested. No source retrieval means tier C and gatekeeper review.
+After a successful resolution, call `bcc_source_select` with the resolved jurisdiction codes, the normalized intent, the effective privacy mode, and `include_methods: true` only when workflow or drafting methods are useful. When the matter concerns sports arbitration, additionally pass `capabilities: ["sports_arbitration"]` so the selector includes CAS/TAS jurisprudence, which is never returned for generic national research. Use its `jurisdiction_status` to identify configured, candidate, limited and unavailable jurisdictions; a candidate or Lawve method never upgrades coverage. Retrieve only eligible sources through `bcc_research_query`, preserve candidate reasons as limitations, and degrade a jurisdiction with no usable source instead of inventing coverage.
+
+Load each selected country pack with `skill_view("bettercallclaude-international:pack-<code>")` only after JurisdictionResolution identifies that code. Supply the pack, selected eligible sources, and retrieved records to the selected expert. Use `intl-legal-drafter`, `legal-translator`, `compliance-officer`, `advocate`, and `judicial-analyst` only when their functions are requested. No source retrieval means tier C and gatekeeper review.
 
 Every final Deliverable follows the same draft, gatekeeper, citation, and `bcc_delivery_guard` sequence. Portable packages remain routing-only and never use the native live-source path.
 

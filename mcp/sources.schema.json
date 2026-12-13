@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "sources"],
+  "properties": {
+    "version": { "const": "0.1" },
+    "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "role", "jurisdictions", "capabilities", "transport", "endpoint_url",
+        "authentication", "allowed_tools", "bundle_status", "technical_review",
+        "legal_review", "evidence_role", "provider", "provenance", "coverage"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*[a-z0-9]$" },
+        "role": { "enum": ["national_legal", "auxiliary", "method_library"] },
+        "jurisdictions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^([a-z]{2}(-[a-z]{2})?|\\*)$" }
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": [
+            "legislation", "case_law", "official_gazette", "treaty",
+            "legal_commentary", "citation", "citation_verification",
+            "sports_arbitration",
+            "sanctions_screening", "entity_lookup", "method_search",
+            "method_retrieval", "template_search"
+          ] }
+        },
+        "transport": { "const": "http" },
+        "endpoint_url": { "type": ["string", "null"], "pattern": "^https://" },
+        "authentication": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["none", "api_key", "bearer_token", "oauth", "operator"] },
+            "scope": { "type": "string" }
+          }
+        },
+        "allowed_tools": { "type": ["array", "null"], "items": { "type": "string" }, "uniqueItems": true },
+        "bundle_status": { "enum": ["candidate", "packaged"] },
+        "technical_review": { "enum": ["unverified", "verified"] },
+        "legal_review": { "enum": ["pending_jurist", "approved"] },
+        "evidence_role": { "enum": ["primary_law", "supporting", "method_only"] },
+        "provider": { "type": "string", "minLength": 1 },
+        "provenance": { "type": "string", "pattern": "^https://" },
+        "coverage": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
