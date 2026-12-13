@@ -162,10 +162,10 @@ class ResearchTests(unittest.TestCase):
         result = json.loads(context.tool["handler"](public_request()))
         self.assertTrue(result["success"])
 
-    def test_pending_lifecycle_blocks_packaged_source_before_mcp(self):
+    def test_unverified_lifecycle_blocks_packaged_source_before_mcp(self):
         class InertContext(Context):
             def call_mcp(self, server, tool, arguments=None, **kwargs):
-                raise AssertionError("pending source must not be called")
+                raise AssertionError("unverified source must not be called")
 
         request = public_request()
         request["source"] = "lawve"
@@ -174,7 +174,7 @@ class ResearchTests(unittest.TestCase):
 
         self.assertEqual(result["contract"], "AgentError")
         self.assertEqual(result["code"], "source_unavailable")
-        self.assertIn("pending_jurist", result["message"])
+        self.assertIn("unverified", result["message"])
 
     def test_explicit_tool_allowlist_is_enforced_for_approved_source(self):
         from unittest.mock import patch

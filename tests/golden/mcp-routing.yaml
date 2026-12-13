@@ -1,11 +1,11 @@
 id: mcp-routing
 kind: source-selection
 description: Multi-jurisdiction MCP selection with configured, national-candidate, unavailable and pending-method states.
-review_status: pending_jurist
+review_status: approved
 approval:
-  approved_by: null
-  approved_at: null
-  note: Synthetic source-routing case with no legal facts; pending user-maintainer jurist approval because it asserts the M11 source lifecycle.
+  approved_by: fedec65 (jurist)
+  approved_at: "2026-12-13"
+  note: Synthetic source-routing case with no legal facts; approved by the user as jurist on 2026-12-13 for the asserted M11 source lifecycle.
 expected:
   request:
     jurisdictions: [ch, it, de, nl, at]

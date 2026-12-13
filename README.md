@@ -13,6 +13,14 @@ The plugin ships in two independent distribution artifacts:
 
 ## What's new
 
+### v0.1.6 — the selective MCP source registry
+
+- A validated source registry (`mcp/sources.json` + JSON Schema) now describes every native MCP source with a uniform lifecycle — `candidate` vs `packaged`, `technical_review`, `legal_review` — for all fifteen country packs. `npm run validate` enforces registry/endpoint coherence, and release packaging refuses archives with unreviewed sources.
+- New read-only tool `bcc_source_select`: given jurisdiction codes and an intent, it reports configured, candidate, limited and unavailable jurisdictions and the eligible source list — without any network call. It accepts every intake intent, including `conflict`, `adversarial` and `coverage`.
+- Nine national MCP candidates (CourtListener, GovInfo, openlaw, Légifrance/Judilibre, rechtsinformationen.bund.de, Dutch Law MCP, Lawstronaut, OpenSanctions, GLEIF) are catalogued as discovery metadata — approved by the maintainer as jurist on 2026-12-13, not activated, no endpoint invented. Packs without a verified candidate honestly stay without a configured source.
+- Court of Arbitration for Sport jurisprudence moves behind an explicit `sports_arbitration` capability: it is never offered as generic national case law, and sports-arbitration matters request it explicitly.
+- Lawve (`https://mcp.lawve.ai/mcp`) is packaged as an optional OAuth method library with exactly two read-only tools; its results are external workflow methods, never legal evidence and never a coverage-tier upgrade. Legal review approved 2026-12-13; the endpoint awaits the operator's one-time OAuth verification before live retrieval is enabled.
+
 ### v0.1.5 — let a Hermes agent install it
 
 - The README now tells an operator how to have a **Hermes agent install the plugin on their behalf**: the commands are given verbatim, together with the two things that surprise people — the install needs `--force` (Hermes' install scan reads this repository, including its own design documents), and a plugin installed while a session is running does not expose its tools to that session, so a new session or a gateway restart is needed.
