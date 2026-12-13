@@ -35,16 +35,16 @@ async function copyProjectWithApprovedGoldens(t) {
   }
   const sourcesPath = join(root, 'mcp', 'sources.json');
   const sources = JSON.parse(await readFile(sourcesPath, 'utf8'));
-  let lawveApproved = false;
+  const lawve = sources.sources.find((source) => source.id === 'lawve');
+  const lawveEligible = Boolean(lawve && lawve.bundle_status === 'packaged');
   for (const source of sources.sources) {
     source.legal_review = 'approved';
-    if (source.id === 'lawve') {
+    if (source.id === 'lawve' && lawveEligible) {
       source.technical_review = 'verified';
-      lawveApproved = true;
     }
   }
   await writeFile(sourcesPath, JSON.stringify(sources, null, 2));
-  if (lawveApproved) {
+  if (lawveEligible) {
     const routingPath = join(goldenDir, 'mcp-routing.yaml');
     let routing = await readFile(routingPath, 'utf8');
     routing = routing.replace(

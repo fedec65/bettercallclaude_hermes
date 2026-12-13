@@ -25,7 +25,7 @@
 - Add the five light country packs NL, AT, BE, SG and AE as index-only packs listing the verified official source registries, reviewed by the maintainer as jurist on 2026-12-11, with the generated coverage matrix covering all fifteen packs.
 - Document the model requirement of the multi-agent pipeline and the operator's `delegation.model` pin, and add the per-model benchmark the product specification requires, with the first measured evidence that the models differ in process adherence rather than in output validity.
 - Document how a Hermes agent installs the plugin on the operator's behalf, and refresh the catalog counts to the shipped thirty shared skills and fifteen country packs.
-- Add a validated MCP source registry, a read-only `bcc_source_select` tool, and a uniform lifecycle for all fifteen packs; Lawve is integrated as an optional OAuth method library and the nine national candidates are registry metadata only, all approved by the maintainer as jurist on 2026-12-13 and activated only after operator endpoint/tool verification.
+- Add a validated MCP source registry, a read-only `bcc_source_select` tool, and a uniform lifecycle for all fifteen packs; Lawve and the nine national candidates are registry metadata only, all approved by the maintainer as jurist on 2026-12-13 and activated only after endpoint/tool verification — Lawve specifically after its provider fixes an RFC 8414 OAuth issuer mismatch in the protected-resource metadata.
 
 ### Fixed
 

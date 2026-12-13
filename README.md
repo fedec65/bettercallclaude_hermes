@@ -19,7 +19,7 @@ The plugin ships in two independent distribution artifacts:
 - New read-only tool `bcc_source_select`: given jurisdiction codes and an intent, it reports configured, candidate, limited and unavailable jurisdictions and the eligible source list — without any network call. It accepts every intake intent, including `conflict`, `adversarial` and `coverage`.
 - Nine national MCP candidates (CourtListener, GovInfo, openlaw, Légifrance/Judilibre, rechtsinformationen.bund.de, Dutch Law MCP, Lawstronaut, OpenSanctions, GLEIF) are catalogued as discovery metadata — approved by the maintainer as jurist on 2026-12-13, not activated, no endpoint invented. Packs without a verified candidate honestly stay without a configured source.
 - Court of Arbitration for Sport jurisprudence moves behind an explicit `sports_arbitration` capability: it is never offered as generic national case law, and sports-arbitration matters request it explicitly.
-- Lawve (`https://mcp.lawve.ai/mcp`) is packaged as an optional OAuth method library with exactly two read-only tools; its results are external workflow methods, never legal evidence and never a coverage-tier upgrade. Legal review approved 2026-12-13; the endpoint awaits the operator's one-time OAuth verification before live retrieval is enabled.
+- Lawve (`https://mcp.lawve.ai/mcp`) is catalogued as a candidate OAuth method library with exactly two read-only tools; its results are external workflow methods, never legal evidence and never a coverage-tier upgrade. Legal review approved 2026-12-13; activation is blocked on a provider-side fix — its OAuth metadata fails RFC 8414 issuer validation (trailing-slash mismatch).
 
 ### v0.1.5 — let a Hermes agent install it
 
@@ -179,9 +179,9 @@ The bundled MCP catalog is a **catalog only** — it never creates connections b
 
 - Flat installs use the key `bettercallclaude-international`. Categorized installs use the effective `ctx.plugin_id` of the installed plugin.
 - Missing grants or unreachable endpoints degrade to `source_unavailable` with setup guidance instead of failing the whole answer.
-- The catalog covers 18 existing CH/IT/ES HTTP endpoints plus the optional Lawve method-library endpoint. No SSE server and no Ollama stdio entry is packaged. Candidate national MCPs are registry metadata only until verified and approved.
+- The catalog covers 18 existing CH/IT/ES HTTP endpoints. No SSE server, no Ollama stdio entry, and no Lawve endpoint is packaged: Lawve is registry metadata only until its provider-side OAuth metadata fix lands. Candidate national MCPs are registry metadata only until verified and approved.
 
-`bcc_source_select` chooses configured sources and reports candidate or unavailable jurisdictions without making network calls. For an authorized Lawve connection, configure the same `mcp_servers.lawve` endpoint and add `lawve` to `mcp_allowlist`; use `lawvable_search_skills` and `lawvable_get_skill_manifest` only with anonymized legal concepts. Lawve results are external workflow methods, never legal evidence and never a coverage-tier upgrade.
+`bcc_source_select` chooses configured sources and reports candidate or unavailable jurisdictions without making network calls. Lawve is a candidate method library: once its provider fixes the OAuth metadata, an operator configures the `mcp_servers.lawve` endpoint and adds `lawve` to `mcp_allowlist`; use `lawvable_search_skills` and `lawvable_get_skill_manifest` only with anonymized legal concepts. Lawve results are external workflow methods, never legal evidence and never a coverage-tier upgrade.
 
 ## Commands
 

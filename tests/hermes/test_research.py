@@ -179,21 +179,21 @@ class ResearchTests(unittest.TestCase):
     def test_explicit_tool_allowlist_is_enforced_for_approved_source(self):
         from unittest.mock import patch
 
-        approved_lawve = {
-            "id": "lawve",
-            "role": "method_library",
+        approved_source = {
+            "id": "legal-citations",
+            "role": "auxiliary",
             "jurisdictions": ["*"],
             "capabilities": ["method_search"],
             "transport": "http",
-            "endpoint_url": "https://mcp.lawve.ai/mcp",
-            "authentication": {"type": "oauth"},
+            "endpoint_url": "https://mcp.bettercallclaude.ch/legal-citations/mcp",
+            "authentication": {"type": "none"},
             "allowed_tools": ["lawvable_search_skills"],
             "bundle_status": "packaged",
             "technical_review": "verified",
             "legal_review": "approved",
-            "evidence_role": "method_only",
-            "provider": "Lawve AI",
-            "provenance": "https://lawve.ai/features/mcp",
+            "evidence_role": "supporting",
+            "provider": "Synthetic provider",
+            "provenance": "https://example.invalid/docs",
             "coverage": "Synthetic test source.",
         }
 
@@ -202,9 +202,9 @@ class ResearchTests(unittest.TestCase):
                 raise AssertionError("unapproved tool must not be called")
 
         request = public_request()
-        request["source"] = "lawve"
+        request["source"] = "legal-citations"
         request["tool"] = "lawvable_get_skill_manifest"
-        with patch("hermes_bcc.research.find_source", return_value=approved_lawve):
+        with patch("hermes_bcc.research.find_source", return_value=approved_source):
             result = json.loads(research_query(InertContext(), request))
 
         self.assertEqual(result["code"], "source_unavailable")
@@ -212,7 +212,7 @@ class ResearchTests(unittest.TestCase):
 
         request["tool"] = "lawvable_search_skills"
         request["privacy_review"]["status"] = "public"
-        with patch("hermes_bcc.research.find_source", return_value=approved_lawve):
+        with patch("hermes_bcc.research.find_source", return_value=approved_source):
             allowed_context = Context()
             result = json.loads(research_query(allowed_context, request))
         self.assertTrue(result["success"])

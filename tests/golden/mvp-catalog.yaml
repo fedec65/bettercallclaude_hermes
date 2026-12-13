@@ -5,7 +5,7 @@ review_status: approved
 approval:
   approved_by: fedec65 (jurist)
   approved_at: "2026-12-13"
-  note: Native MVP catalog fixture; approved by the user as jurist on 2026-12-13 for the M10/M11 pack additions and the M11 Lawve method-library entry in the native MCP endpoint set. No new national legal coverage is claimed.
+  note: Native MVP catalog fixture; approved by the user as jurist on 2026-12-13 for the M10/M11 pack additions. The M11 Lawve method-library entry was demoted from the packaged endpoint set to registry candidate on 2026-12-13 because Lawve's OAuth metadata fails RFC 8414 issuer validation (provider-side trailing-slash mismatch); no new national legal coverage is claimed.
 expected:
   native_skills:
     - adversary
@@ -58,6 +58,5 @@ expected:
     - tribunal-constitucional
     - eu-law-esp
     - legal-citations-esp
-    - lawve
   portable_skills: [intl-legal, intl-jurisdiction, jurisdiction-resolver]
   portable_mcp: []

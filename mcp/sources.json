@@ -445,7 +445,7 @@
         "lawvable_search_skills",
         "lawvable_get_skill_manifest"
       ],
-      "bundle_status": "packaged",
+      "bundle_status": "candidate",
       "technical_review": "unverified",
       "legal_review": "approved",
       "evidence_role": "method_only",
