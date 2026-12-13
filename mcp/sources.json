@@ -102,12 +102,12 @@
         "*"
       ],
       "capabilities": [
-        "case_law"
+        "sports_arbitration"
       ],
       "evidence_role": "primary_law",
       "provider": "BetterCallClaude Swiss MCP",
       "provenance": "https://jurisprudence.tas-cas.org/",
-      "coverage": "Court of Arbitration for Sport jurisprudence.",
+      "coverage": "Court of Arbitration for Sport jurisprudence; select explicitly with the sports_arbitration capability.",
       "transport": "http",
       "endpoint_url": "https://mcp.bettercallclaude.ch/tas-jurisprudence/mcp",
       "authentication": {

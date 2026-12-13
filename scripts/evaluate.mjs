@@ -112,7 +112,10 @@ async function evaluateSourceSelection(golden, rootDir) {
     actual.method_candidates.map((source) => source.id).sort(),
     [...expected.method_candidates].sort(),
   );
-  assert.equal(actual.method_sources.length, 0);
+  assert.deepEqual(
+    actual.method_sources.map((source) => source.id).sort(),
+    [...(expected.method_sources ?? [])].sort(),
+  );
   console.log(`${golden.id.toUpperCase()} fixture PASS (review_status: ${golden.review_status})`);
   return {
     id: golden.id,

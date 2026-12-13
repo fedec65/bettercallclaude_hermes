@@ -921,16 +921,25 @@ INTENT_CAPABILITIES = {
         "legislation", "case_law", "official_gazette", "treaty",
         "legal_commentary", "citation", "citation_verification",
     },
+    "conflict": {
+        "legislation", "case_law", "treaty", "legal_commentary",
+        "citation", "citation_verification",
+    },
     "compare": {
         "legislation", "case_law", "official_gazette", "treaty",
         "legal_commentary", "citation", "citation_verification",
     },
-    "horizon": {"official_gazette", "legislation"},
+    "adversarial": {
+        "legislation", "case_law", "official_gazette", "treaty",
+        "citation", "citation_verification",
+    },
     "cite": {"citation", "citation_verification"},
     "draft": {
         "legislation", "case_law", "official_gazette", "treaty",
         "citation", "method_search", "method_retrieval", "template_search",
     },
+    "horizon": {"official_gazette", "legislation"},
+    "coverage": set(),
     "compliance": {"sanctions_screening", "entity_lookup", "method_search"},
     "jurisdiction": set(),
 }

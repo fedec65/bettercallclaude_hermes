@@ -50,12 +50,19 @@ class SourceSelectionTests(unittest.TestCase):
     def test_candidates_and_pending_methods_are_never_eligible(self):
         result = select_sources(["nl"], "research", include_methods=True)
         candidate_ids = [source["id"] for source in result["candidate_sources"]]
-        method_ids = [source["id"] for source in result["method_candidates"]]
+        method_candidate_ids = [source["id"] for source in result["method_candidates"]]
+        method_source_ids = [source["id"] for source in result["method_sources"]]
+        registry = load_source_registry()
+        lawve = next(source for source in registry["sources"] if source["id"] == "lawve")
 
         self.assertIn("dutch-law", candidate_ids)
-        self.assertEqual(method_ids, ["lawve"])
-        self.assertEqual(result["method_sources"], [])
         self.assertFalse(any(source["id"] == "lawve" for source in result["eligible_sources"]))
+        if is_source_eligible(lawve):
+            self.assertIn("lawve", method_source_ids)
+            self.assertNotIn("lawve", method_candidate_ids)
+        else:
+            self.assertIn("lawve", method_candidate_ids)
+            self.assertNotIn("lawve", method_source_ids)
 
     def test_lawve_method_library_is_method_only(self):
         registry = load_source_registry()
@@ -83,6 +90,33 @@ class SourceSelectionTests(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertEqual(result["jurisdiction_status"]["ch"]["state"], "configured")
         self.assertEqual(result["jurisdiction_status"]["nl"]["state"], "candidate")
+
+    def test_tas_jurisprudence_is_not_eligible_for_generic_research(self):
+        result = select_sources(["at"], "research")
+        eligible_ids = [source["id"] for source in result["eligible_sources"]]
+        self.assertNotIn("tas-jurisprudence", eligible_ids)
+
+    def test_tas_jurisprudence_surfaces_only_with_explicit_sports_arbitration_capability(self):
+        result = select_sources(["ch"], "research", capabilities=["sports_arbitration"])
+        eligible_ids = [source["id"] for source in result["eligible_sources"]]
+        self.assertIn("tas-jurisprudence", eligible_ids)
+
+    def test_every_matter_intake_intent_yields_configured_ch(self):
+        for intent in [
+            "research", "conflict", "compare", "draft",
+            "adversarial", "cite", "horizon", "coverage",
+        ]:
+            with self.subTest(intent=intent):
+                result = select_sources(["ch"], intent)
+                if intent == "cite":
+                    # Switzerland has no national citation source; only the
+                    # jurisdiction-agnostic legal-citations auxiliary exists.
+                    self.assertIn(
+                        result["jurisdiction_status"]["ch"]["state"],
+                        ("configured", "limited"),
+                    )
+                else:
+                    self.assertEqual(result["jurisdiction_status"]["ch"]["state"], "configured")
 
     def test_tool_schema_requires_jurisdictions_and_intent(self):
         context = RecordingSelectorContext()

@@ -33,6 +33,26 @@ async function copyProjectWithApprovedGoldens(t) {
     content = content.replace(/^review_status: .*/m, 'review_status: approved');
     await writeFile(path, content);
   }
+  const sourcesPath = join(root, 'mcp', 'sources.json');
+  const sources = JSON.parse(await readFile(sourcesPath, 'utf8'));
+  let lawveApproved = false;
+  for (const source of sources.sources) {
+    source.legal_review = 'approved';
+    if (source.id === 'lawve') {
+      source.technical_review = 'verified';
+      lawveApproved = true;
+    }
+  }
+  await writeFile(sourcesPath, JSON.stringify(sources, null, 2));
+  if (lawveApproved) {
+    const routingPath = join(goldenDir, 'mcp-routing.yaml');
+    let routing = await readFile(routingPath, 'utf8');
+    routing = routing.replace(
+      /^  method_candidates: \[lawve\]\n  method_sources: \[\]$/m,
+      '  method_candidates: []\n  method_sources: [lawve]',
+    );
+    await writeFile(routingPath, routing);
+  }
   return root;
 }
 
@@ -87,6 +107,19 @@ test('packaging rejects unreviewed legal content', async (t) => {
   await assert.rejects(
     packageRelease({ rootDir: root, outputDir: join(root, 'dist') }),
     /UNREVIEWED/,
+  );
+});
+
+test('packaging rejects a pending_jurist MCP source even when all goldens are approved', async (t) => {
+  const root = await copyProjectWithApprovedGoldens(t);
+  const sourcesPath = join(root, 'mcp', 'sources.json');
+  const sources = JSON.parse(await readFile(sourcesPath, 'utf8'));
+  const lawstronaut = sources.sources.find((source) => source.id === 'lawstronaut');
+  lawstronaut.legal_review = 'pending_jurist';
+  await writeFile(sourcesPath, JSON.stringify(sources, null, 2));
+  await assert.rejects(
+    packageRelease({ rootDir: root, outputDir: join(root, 'dist') }),
+    /jurist.*pending|pending.*jurist/i,
   );
 });
 

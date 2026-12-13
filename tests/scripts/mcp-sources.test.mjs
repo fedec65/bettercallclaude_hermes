@@ -69,6 +69,7 @@ async function temporaryRoot(t, sources) {
             items: { enum: [
               'legislation', 'case_law', 'official_gazette', 'treaty',
               'legal_commentary', 'citation', 'citation_verification',
+              'sports_arbitration',
               'sanctions_screening', 'entity_lookup', 'method_search',
               'method_retrieval', 'template_search',
             ] },
