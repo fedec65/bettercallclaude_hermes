@@ -456,7 +456,215 @@ The orchestrator never fabricates a replacement contract after an `AgentError`; 
 
 ---
 
-## 13. Flow summary
+## 13. `CorporateAnalysis` — corporate-expert → orchestrator
+
+```json
+{
+  "contract": "CorporateAnalysis",
+  "version": "0.1",
+  "run_id": "string",
+  "agent": "corporate-expert",
+  "created_at": "date-time",
+  "entity_and_form": [
+    {
+      "jurisdiction": "JurisdictionCode",
+      "form": "string — e.g. 'S.à r.l.', 'Srl', 'GmbH'",
+      "capital": "string — e.g. minimum share capital and payment rules, or 'uncertain'",
+      "governance": ["string — e.g. mandatory bodies, registration duties"],
+      "source": "SourceRef"
+    }
+  ],
+  "transactions": [
+    {
+      "step": "string — e.g. 'signing', 'closing', 'registration'",
+      "requirement": "string",
+      "source": "SourceRef"
+    }
+  ],
+  "regulatory_filings": [
+    {
+      "filing": "string",
+      "authority": "string",
+      "deadline": "string | 'uncertain'",
+      "source": "SourceRef"
+    }
+  ],
+  "open_issues": ["string"],
+  "confidence": "Confidence",
+  "sources": ["SourceRef"]
+}
+```
+
+Rules:
+
+- Every entry must reference a retrieved source; otherwise the field value is `"uncertain"` and the gap is flagged in `open_issues`.
+- Tax treatment, securities regulation and investment advice are out of scope: a question that is substantially tax or securities is returned as an `open_issue` with a `local_counsel_flag`, not analysed.
+
+---
+
+## 14. `LitigationAssessment` — litigation-expert → orchestrator
+
+```json
+{
+  "contract": "LitigationAssessment",
+  "version": "0.1",
+  "run_id": "string",
+  "agent": "litigation-expert",
+  "created_at": "date-time",
+  "claims_and_defences": [
+    {
+      "issue": "string",
+      "claims": ["string — sourced from retrieved records only"],
+      "defences": ["string — sourced from retrieved records only"],
+      "source": "SourceRef"
+    }
+  ],
+  "procedure_and_forum": [
+    {
+      "forum": "JurisdictionCode",
+      "court_or_tier": "string — e.g. 'district court (first instance)'",
+      "key_stages": ["string — e.g. 'summons', 'defence', 'hearing'"],
+      "source": "SourceRef"
+    }
+  ],
+  "evidence_and_burden": [
+    {
+      "issue": "string",
+      "burden": "string | 'uncertain'",
+      "key_evidence": ["string"],
+      "source": "SourceRef"
+    }
+  ],
+  "risk_factors": ["string — qualitative only; never an outcome prediction"],
+  "open_issues": ["string — e.g. settlement considerations recorded as open issues, not advice"],
+  "confidence": "Confidence",
+  "sources": ["SourceRef"]
+}
+```
+
+Rules:
+
+- No win probability, outcome prediction, or recommendation to file or settle. `risk_factors` are qualitative only.
+- Filing decisions and strategy belong to the supervising lawyer; the contract records sourced legal material, not tactical advice.
+
+---
+
+## 15. `DataProtectionAssessment` — data-protection-expert → orchestrator
+
+```json
+{
+  "contract": "DataProtectionAssessment",
+  "version": "0.1",
+  "run_id": "string",
+  "agent": "data-protection-expert",
+  "created_at": "date-time",
+  "roles_and_responsibilities": [
+    {
+      "party": "string",
+      "role": "controller | processor | joint_controller | uncertain",
+      "basis": "string",
+      "source": "SourceRef"
+    }
+  ],
+  "lawful_bases": [
+    {
+      "processing": "string",
+      "basis": "string — e.g. 'GDPR art. 6(1)(b)'",
+      "level": "eu | national",
+      "source": "SourceRef"
+    }
+  ],
+  "data_subjects_rights": [
+    {
+      "right": "string",
+      "conditions": "string",
+      "level": "eu | national",
+      "source": "SourceRef"
+    }
+  ],
+  "transfers": [
+    {
+      "transfer": "string — e.g. 'CH → third country'",
+      "mechanism": "string | 'uncertain'",
+      "level": "eu | national",
+      "source": "SourceRef"
+    }
+  ],
+  "breach_and_enforcement": [
+    {
+      "topic": "string — e.g. 'breach notification deadline'",
+      "rule": "string",
+      "level": "eu | national",
+      "source": "SourceRef"
+    }
+  ],
+  "open_issues": ["string"],
+  "confidence": "Confidence",
+  "sources": ["SourceRef"]
+}
+```
+
+Rules:
+
+- Every claim carries a `level` of `eu` or `national`; EU-level and national rules must never be merged into one claim. Where only one level is retrieved, the other is reported as an `open_issue`.
+- Security assessments and technical measures are out of scope (not legal analysis).
+
+---
+
+## 16. `EmploymentAnalysis` — employment-expert → orchestrator
+
+```json
+{
+  "contract": "EmploymentAnalysis",
+  "version": "0.1",
+  "run_id": "string",
+  "agent": "employment-expert",
+  "created_at": "date-time",
+  "employment_relationship": [
+    {
+      "jurisdiction": "JurisdictionCode",
+      "contract_types": ["string"],
+      "probation": "string | 'uncertain'",
+      "source": "SourceRef"
+    }
+  ],
+  "terms_and_conditions": [
+    {
+      "topic": "string — e.g. 'working time', 'minimum leave'",
+      "rule": "string",
+      "local_counsel_flag": "boolean — true when the statement goes beyond general principles",
+      "source": "SourceRef"
+    }
+  ],
+  "termination": [
+    {
+      "aspect": "string — e.g. 'notice period', 'unfair dismissal protection'",
+      "rule": "string",
+      "local_counsel_flag": "boolean",
+      "source": "SourceRef"
+    }
+  ],
+  "collective_aspects": [
+    {
+      "aspect": "string — e.g. 'works council consultation'",
+      "rule": "string | 'uncertain'",
+      "source": "SourceRef"
+    }
+  ],
+  "open_issues": ["string"],
+  "confidence": "Confidence",
+  "sources": ["SourceRef"]
+}
+```
+
+Rules:
+
+- Anything beyond general principles carries `local_counsel_flag: true`; the gatekeeper renders it as a "consultare avvocato locale" warning.
+- Individual litigation strategy and negotiation tactics are out of scope.
+
+---
+
+## 17. Flow summary
 
 ```text
 MatterIntake
@@ -468,7 +676,7 @@ MatterIntake
   → Deliverable
 ```
 
-## 14. Versioning
+## 18. Versioning
 
 - Contract changes bump `version` (minor for additive fields, major for removals or meaning changes).
 - A change to any contract must update: this file, `schemas/`, every producing and consuming agent prompt, and the golden tests — in the same pull request.

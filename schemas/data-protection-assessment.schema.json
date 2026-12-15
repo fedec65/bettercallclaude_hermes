@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DataProtectionAssessment",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contract",
+    "version",
+    "run_id",
+    "agent",
+    "created_at",
+    "roles_and_responsibilities",
+    "lawful_bases",
+    "data_subjects_rights",
+    "transfers",
+    "breach_and_enforcement",
+    "open_issues",
+    "confidence",
+    "sources"
+  ],
+  "properties": {
+    "contract": {
+      "const": "DataProtectionAssessment"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "agent": {
+      "const": "data-protection-expert"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "roles_and_responsibilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "party",
+          "role",
+          "basis",
+          "source"
+        ],
+        "properties": {
+          "party": {
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "const": "controller"
+              },
+              {
+                "const": "processor"
+              },
+              {
+                "const": "joint_controller"
+              },
+              {
+                "const": "uncertain"
+              }
+            ]
+          },
+          "basis": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "lawful_bases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "processing",
+          "basis",
+          "level",
+          "source"
+        ],
+        "properties": {
+          "processing": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "const": "eu"
+              },
+              {
+                "const": "national"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "data_subjects_rights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "right",
+          "conditions",
+          "level",
+          "source"
+        ],
+        "properties": {
+          "right": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "const": "eu"
+              },
+              {
+                "const": "national"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "transfers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "transfer",
+          "mechanism",
+          "level",
+          "source"
+        ],
+        "properties": {
+          "transfer": {
+            "type": "string"
+          },
+          "mechanism": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "const": "uncertain"
+              }
+            ]
+          },
+          "level": {
+            "anyOf": [
+              {
+                "const": "eu"
+              },
+              {
+                "const": "national"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "breach_and_enforcement": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "topic",
+          "rule",
+          "level",
+          "source"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "const": "eu"
+              },
+              {
+                "const": "national"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "open_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
+    }
+  }
+}
