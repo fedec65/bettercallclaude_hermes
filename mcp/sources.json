@@ -511,7 +511,8 @@
       "capabilities": [
         "legislation",
         "case_law",
-        "treaty"
+        "treaty",
+        "citation"
       ],
       "transport": "http",
       "endpoint_url": "https://openlawmcp.legalaispace.com/v1/mcp",
@@ -530,17 +531,6 @@
         "fetch_fca_notice",
         "search_ico_guidance",
         "fetch_hmrc_manual",
-        "search_us_caselaw",
-        "fetch_us_opinion",
-        "lookup_cfr",
-        "search_federal_register",
-        "search_ca_legislation",
-        "lookup_ca_statute",
-        "search_au_legislation",
-        "search_de_legislation",
-        "search_de_caselaw",
-        "fetch_de_document",
-        "search_ie_legislation",
         "list_jurisdictions",
         "jurisdiction_sources",
         "format_oscola",
@@ -553,7 +543,7 @@
       "evidence_role": "primary_law",
       "provider": "LegalAI Space (community; repo damankaur-dev/openlaw-mcp)",
       "provenance": "https://github.com/damankaur-dev/openlaw-mcp",
-      "coverage": "UK and EU law through a community server (case law, statutes, EUR-Lex, HUDOC, regulators' handbooks, OSCOLA citations). The server also exposes US/CA/AU/DE/IE search tools, unreviewed for those jurisdictions. Verified 2026-12-15 (endpoint, tools, read-only call; evidence in docs/source-verification.md)."
+      "coverage": "UK and EU law through a community server (case law, statutes, EUR-Lex, HUDOC, regulators' handbooks, OSCOLA citations). The server also exposes US/CA/AU/DE/IE search tools; they are unreviewed, excluded from jurisdictions and from allowed_tools, and must not be used for retrieval. Verified 2026-12-15 (endpoint, tools, read-only call; evidence in docs/source-verification.md)."
     },
     {
       "id": "legifrance-judilibre",
