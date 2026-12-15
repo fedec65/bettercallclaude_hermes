@@ -122,3 +122,17 @@ read-only call succeeds.
 - Read-only sample call: `gleif_search_lei_records(query="contract")` → 200, 3 LEI records.
 - Verdict: verified
 - Registry action if promoted: `endpoint_url: https://mcp.gleif.org/gleif/mcp`, `authentication: {type: "none"}`, `allowed_tools`: the observed `gleif_*` read-only set. Identity data only — `evidence_role: "supporting"` stays as catalogued.
+
+## Addendum — global-law (Lexifina), scouted 2026-12-15 after Task 1
+
+Proposed by the maintainer from a marketplace listing ([mcpmarket.com/server/global-law](https://mcpmarket.com/server/global-law)). Verified live by the controller with direct probes (not secondhand).
+
+- Endpoint tested: <https://global-law.lexifina.com/mcp>
+- Operator: Lexifina (commercial; free hosted tier, zero configuration)
+- HTTP status observed: 200 on `initialize`; `tools/list` returns 18 tools, all annotated `readOnlyHint: true`
+- Tools discovered: `list_jurisdictions`, `find_provision`, `read_law`, `world_on_date`, `who_wrote`, `compare_dates`, `provision_history`, `laws_between`, `upcoming_changes`, `search_law`, `changes_between`, `list_provisions`, `search_changes`, `resolve_citations`, `what_else_changes`, `phrase_history`, `case_check`, `law_details`
+- Read-only sample call: `list_jurisdictions` → 200; reports 213 countries / 972 corpora with per-country legislation vs case-law counts and in-force date spans
+- Coverage claim: statutory history for ~200 countries (provisions as in force on any date, amendment tracing with enacting-law references, links to official texts), plus case-law lookup by citation/docket and citation resolution
+- Fit assessment: a multi-jurisdiction **commercial aggregator** — the closest registry analog is `lawstronaut` (supporting/auxiliary, operator-provided). It is not an official national source, so `evidence_role: "primary_law"` would overstate it; the honest role is supporting aggregation with links to official texts. Case-law depth appears thin in the sample (most listed countries show 1 legislation corpus, 0 case law) — per-country depth is exposed by `list_jurisdictions` and must be checked before any tier upgrade. Temporal tools (`world_on_date`, `provision_history`, `changes_between`) are unique in the catalog and directly serve `/intl-horizon`.
+- Verdict: verified (technically)
+- Registry action if admitted as a candidate: new entry `global-law`, `role: auxiliary`, `jurisdictions: ["*"]`, `capabilities: legislation/case_law/citation_verification` (to be confirmed per corpus), `evidence_role: supporting`, `authentication: none`, `bundle_status: candidate`, `technical_review: verified`, `legal_review: pending_jurist`, plus spec §9 update. Not one of the original ten candidates — maintainer decision required to add.
