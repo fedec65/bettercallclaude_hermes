@@ -45,6 +45,17 @@ After a successful resolution, select experts by legal family rather than embedd
 - `eu_supranational` → `eu-supranational-expert`
 - `public_international` → `public-intl-arbitration-expert`
 
+Practice-group consult (additive, Phase B): after the family experts, map the matter to at most one practice discipline:
+
+| Matter descriptors | Practice skill | Contract |
+|---|---|---|
+| company formation, governance, corporate transactions, capital | `corporate-expert` | `CorporateAnalysis` |
+| claims, defences, procedure, forum, evidence, arbitration clauses | `litigation-expert` | `LitigationAssessment` |
+| personal-data processing, lawful bases, transfers, breach notification | `data-protection-expert` | `DataProtectionAssessment` |
+| hiring, employment terms, termination, non-compete, collective consultation | `employment-expert` | `EmploymentAnalysis` |
+
+When a discipline matches, call `bcc_delegate_contract` with the practice skill and its contract, supplying the complete prior outputs (intake, resolution, SourceRecords, JurisdictionFindings, and the conflict analysis where present). The practice output feeds the summarizer and the gatekeeper like any other finding set. No descriptor match — or a fixture-run matter (`--fixture uc2`) — means no practice delegation: the flow is unchanged. Practice output is advisory input to the existing gates, never a gate bypass; every practice claim obeys the same coverage-tier and citation-verification rules.
+
 After a successful resolution, call `bcc_source_select` with the resolved jurisdiction codes, the normalized intent, the effective privacy mode, and `include_methods: true` only when workflow or drafting methods are useful. When the matter concerns sports arbitration, additionally pass `capabilities: ["sports_arbitration"]` so the selector includes CAS/TAS jurisprudence, which is never returned for generic national research. Use its `jurisdiction_status` to identify configured, candidate, limited and unavailable jurisdictions; a candidate or Lawve method never upgrades coverage. Retrieve only eligible sources through `bcc_research_query`, preserve candidate reasons as limitations, and degrade a jurisdiction with no usable source instead of inventing coverage.
 
 Load each selected country pack with `skill_view("bettercallclaude-international:pack-<code>")` only after JurisdictionResolution identifies that code. Supply the pack, selected eligible sources, and retrieved records to the selected expert. Use `intl-legal-drafter`, `legal-translator`, `compliance-officer`, `advocate`, and `judicial-analyst` only when their functions are requested. No source retrieval means tier C and gatekeeper review.
