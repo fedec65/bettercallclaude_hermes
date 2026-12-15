@@ -232,7 +232,7 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 | `bcc_source_select` | tool | Read-only selection of sources and methods (no network) |
 | `pre_tool_call` | hook | Privacy routing: blocks external calls or asks for approval |
 
-Catalog: 30 shared skills and 15 country packs, so 45 registered skills.
+Catalog: 34 shared skills and 15 country packs, so 49 registered skills.
 
 ## Troubleshooting
 
