@@ -3,7 +3,7 @@
 ![BetterCallClaude International: the legal plugin for Hermes agents](docs/assets/banner.webp)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.1.6-informational)
+![Version](https://img.shields.io/badge/version-0.1.7-informational)
 ![Status](https://img.shields.io/badge/status-release_candidate-orange)
 
 An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/hermes-agent) agents, built for **international legal work**. A single team of agents answers questions across jurisdictions. For every jurisdiction in an answer, it also reports how well primary sources cover that jurisdiction.

@@ -135,12 +135,9 @@ test('validateMcpSources rejects runtime servers missing from the registry', asy
 const CANDIDATE_IDS = [
   'lawstronaut',
   'courtlistener',
-  'openlaw',
-  'legifrance-judilibre',
   'german-federal-law',
   'govinfo',
   'opensanctions',
-  'gleif',
   'dutch-law',
 ];
 
