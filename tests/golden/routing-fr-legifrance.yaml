@@ -1,0 +1,19 @@
+id: routing-fr-legifrance
+kind: source-selection
+description: France reports the promoted legifrance-judilibre source as configured after Phase A live verification; synthetic, no legal facts.
+review_status: pending_jurist
+approval:
+  approved_by: null
+  approved_at: null
+  note: Synthetic routing case asserting the Phase A (2026-12-15, gate G1) technical promotion of the jurist-approved legifrance-judilibre candidate — community open-data server justicelibre.org over Légifrance/Judilibre — to the packaged configured set. No legal facts asserted. Pending jurist approval (gate G3).
+expected:
+  request:
+    jurisdictions: [fr]
+    intent: research
+    include_methods: true
+  configured:
+    fr: [legifrance-judilibre]
+  candidates: {}
+  unavailable: []
+  method_candidates: [lawve]
+  method_sources: []

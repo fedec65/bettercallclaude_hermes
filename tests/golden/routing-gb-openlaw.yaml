@@ -1,0 +1,19 @@
+id: routing-gb-openlaw
+kind: source-selection
+description: United Kingdom reports the promoted openlaw source as configured after Phase A live verification; synthetic, no legal facts.
+review_status: pending_jurist
+approval:
+  approved_by: null
+  approved_at: null
+  note: Synthetic routing case asserting the Phase A (2026-12-15, gate G1) technical promotion of the jurist-approved openlaw candidate — community server openlawmcp.legalaispace.com, UK/EU — to the packaged configured set. No legal facts asserted. Pending jurist approval (gate G3).
+expected:
+  request:
+    jurisdictions: [gb]
+    intent: research
+    include_methods: true
+  configured:
+    gb: [openlaw]
+  candidates: {}
+  unavailable: []
+  method_candidates: [lawve]
+  method_sources: []
