@@ -10,6 +10,8 @@ An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/herm
 
 > [!IMPORTANT]
 > **This is a research tool and a technical release candidate.** It does not give legal advice and does not replace counsel licensed in the relevant jurisdiction. A coverage tier describes which sources were available. It does not say whether a legal conclusion is correct.
+>
+> **Positioning:** the plugin is the agent team *of* a law firm — never the firm. It does not practise law; a licensed lawyer supervises and signs every deliverable.
 
 ## Contents
 
@@ -45,13 +47,14 @@ EU            …         …                                        …
 
 ## Coverage at a glance
 
-The catalog has 15 country packs. **Live primary-source retrieval ships only for Switzerland, Italy and Spain**, through 18 packaged HTTP endpoints. The other packs use the official registries they list, and they answer at tier C until the operator configures a source that has been reviewed.
+The catalog has 15 country packs. **Live primary-source retrieval ships for Switzerland, Italy, Spain, France and the United Kingdom**, through 21 packaged HTTP endpoints. The other packs use the official registries they list, and they answer at tier C until the operator configures a source that has been reviewed. The French and British endpoints are community servers over official open data — not the official APIs — and the registry says so on each source.
 
 | Pack | Packaged live sources | Notes |
 |---|---|---|
 | `ch`, `it`, `es` | Yes | Tier set per answer from retrieved records |
-| `de`, `fr`, `gb`, `us`, `us-de`, `us-ny`, `us-ca` | No (candidate MCPs catalogued) | Candidates are metadata only and are never activated automatically |
-| `nl`, `at`, `be`, `sg`, `ae` | No | Light packs: `light` level, tier `C` by default, no local legal facts |
+| `fr`, `gb` | Yes (community endpoints) | `legifrance-judilibre` (justicelibre.org) and `openlaw` (legalaispace) are community servers over official open data, not the official APIs |
+| `de`, `us`, `us-de`, `us-ny`, `us-ca` | No (candidate MCPs catalogued) | Candidates are metadata only and are never activated automatically; several have auth-gated official endpoints awaiting operator credentials |
+| `nl`, `at`, `be`, `sg`, `ae` | No | Light packs with sourced reference sections (court structure, citation, procedure, privilege); tier `C` by default, no local legal facts |
 
 The full matrix (legal family, languages, sources, review status) is in [`docs/coverage-matrix.md`](docs/coverage-matrix.md), which is generated from pack metadata.
 
