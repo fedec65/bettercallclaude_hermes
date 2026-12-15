@@ -1,0 +1,18 @@
+id: practice-corporate
+description: Synthetic corporate practice-group fixture; guardrail evidence (tax out of scope) in the practice stage payload.
+fixture: fixtures/practice-corporate/pipeline.json
+review_status: approved
+approval:
+  approved_by: fedec65 (jurist)
+  approved_at: "2026-12-15"
+  note: Synthetic pipeline case exercising the CorporateAnalysis contract end-to-end. All data is fixture-only (S-FIX-1, example.invalid). The refusal case lives in the practice stage open_issues (tax out of scope). Approved by the maintainer as jurist on 2026-12-15 (gate GB-3).
+expected:
+  final_contract: Deliverable
+  coverage:
+    ch: B
+    de: C
+  gatekeeper_delivery_allowed: true
+  citation_delivery_allowed: true
+  citation_match: 4
+  source_ids:
+    - S-FIX-1

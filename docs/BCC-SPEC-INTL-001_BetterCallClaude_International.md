@@ -118,6 +118,10 @@ M9.4 esegue il flusso UC2 nativo da intake a Deliverable usando esclusivamente f
 | `eu-supranational-expert` | Nuovo | Questione | Diritto UE primario/derivato, CGUE, CEDU | Generalizza `eur-lex-ita` / `eu-law-esp` |
 | `public-intl-arbitration-expert` | Nuovo | Questione | Trattati, ICJ, arbitrato commerciale e di investimento | ICSID, UNCITRAL, CAS |
 | `conflict-of-laws-agent` | **Nuovo — chiave** | Fatti transfrontalieri | Legge applicabile, foro, riconoscimento/esecuzione | Roma I/II, Bruxelles I bis, Lugano, Convenzioni dell'Aja, Convenzione di New York, LDIP |
+| `corporate-expert` | Nuovo (Phase B) | Questione societaria + output pipeline | `CorporateAnalysis` | Forme, governance, transazioni da fonti recuperate; Do NOT use per: fiscalità, circolazione di titoli, consulenza d'investimento |
+| `litigation-expert` | Nuovo (Phase B) | Questione contenziosa + output pipeline | `LitigationAssessment` | Claims, difese, procedura, prove; Do NOT use per: previsioni di esito, decisioni di deposito atto, sostituzione del counsel locale |
+| `data-protection-expert` | Nuovo (Phase B) | Questione privacy/dati + output pipeline | `DataProtectionAssessment` | Regole UE e nazionali tenute separate; Do NOT use per: misure tecniche non giuridiche, valutazioni di sicurezza IT |
+| `employment-expert` | Nuovo (Phase B) | Questione lavoro + output pipeline | `EmploymentAnalysis` | Oltre i principi generali il flag "consultare avvocato locale" è obbligatorio; Do NOT use per: contenzioso individuale strategico, sostituzione del counsel locale |
 | `local-counsel-gatekeeper` | **Nuovo — chiave** | Bozza di risposta + tier | Segnalazioni "consultare avvocato locale" | Blocca affermazioni non supportate da fonti nel tier C |
 | `intl-legal-researcher` | Riusato | Query | Memo di ricerca con fonti | Usa Lawstronaut + fonti per Paese |
 | `intl-citation-specialist` | Riusato | Citazioni | Citazioni formattate per Paese | Formati dal country pack |

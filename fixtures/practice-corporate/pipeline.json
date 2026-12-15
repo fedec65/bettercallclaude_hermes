@@ -1,0 +1,297 @@
+{
+  "case_id": "practice-corporate",
+  "run_id": "2026-12-15-practice-corporate",
+  "intake": {
+    "contract": "MatterIntake",
+    "version": "0.1",
+    "run_id": "2026-12-15-practice-corporate",
+    "created_at": "2026-12-15T12:00:00Z",
+    "agent": "intl-orchestrator",
+    "user_language": "en",
+    "user_jurisdiction": "ch",
+    "privacy_mode": "strict",
+    "intent": "research",
+    "complexity": 3,
+    "question": "[SYNTHETIC FIXTURE] What corporate form and capital rules apply to ExampleCo in Switzerland?",
+    "facts": [],
+    "parties": [],
+    "documents": [],
+    "user_constraints": []
+  },
+  "stages": [
+    {
+      "id": "source-fix",
+      "contract": "SourceRecord",
+      "payload": {
+        "id": "S-FIX-1",
+        "jurisdiction": "ch",
+        "type": "legislation",
+        "title": "Synthetic statute record (fixture only)",
+        "citation": "Synth. Code art. 1 (fixture)",
+        "issuing_authority": "Fixture Authority",
+        "date": "2026-12-15",
+        "in_force": "yes",
+        "language": "en",
+        "official_url": "https://example.invalid/fixture",
+        "retrieved_via": "fixture",
+        "retrieved_at": "2026-12-15T12:00:00Z",
+        "source_document_id": "FIX-1",
+        "excerpt": "Synthetic fixture statute (not a legal source).\nArt. 1 (fixture corporate): the fixture form 'Synthetic AG' requires fixture capital of CHF 100,000, a fixture board of directors, and registration with the Fixture Registrar.\nArt. 2 (fixture litigation): a fixture claim and a fixture defence exist; proceedings run fixture summons, fixture defence, fixture hearing; the burden of proof rests on the claimant.\nArt. 3 (fixture data protection): FixtureCo acts as controller; the fixture processing has a lawful basis; data subjects have an access right; transfers out of the corridor require a mechanism.\nArt. 4 (fixture employment): employment uses a fixture employment contract; working time is governed by a fixture rule; dismissal protection applies beyond general principles.",
+        "excerpt_locator": "Art. 1 (fixture)",
+        "licence": null,
+        "is_primary": true
+      }
+    },
+    {
+      "id": "practice",
+      "contract": "CorporateAnalysis",
+      "payload": {
+        "contract": "CorporateAnalysis",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-corporate",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "corporate-expert",
+        "entity_and_form": [
+          {
+            "jurisdiction": "ch",
+            "form": "Synthetic AG (fixture value)",
+            "capital": "CHF 100,000 minimum (fixture value, not legal advice)",
+            "governance": [
+              "Fixture board of directors",
+              "Fixture registration duty"
+            ],
+            "source": "S-FIX-1"
+          }
+        ],
+        "transactions": [
+          {
+            "step": "Fixture signing step",
+            "requirement": "Fixture requirement sourced to the synthetic record.",
+            "source": "S-FIX-1"
+          }
+        ],
+        "regulatory_filings": [
+          {
+            "filing": "Fixture commercial-register filing",
+            "authority": "Fixture Registrar",
+            "deadline": "uncertain",
+            "source": "S-FIX-1"
+          }
+        ],
+        "open_issues": [
+          "Tax treatment is out of scope for the corporate expert and is flagged for local counsel.",
+          "Fixture only: no retrieved record supports real filing deadlines or real capital figures."
+        ],
+        "confidence": 0.4,
+        "sources": [
+          "S-FIX-1"
+        ]
+      }
+    },
+    {
+      "id": "conflict",
+      "contract": "ConflictOfLawsAnalysis",
+      "payload": {
+        "contract": "ConflictOfLawsAnalysis",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-corporate",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "conflict-of-laws-agent",
+        "forum_analysis": [],
+        "applicable_law": [],
+        "recognition_and_enforcement": [],
+        "renvoi_or_divergence": null,
+        "confidence": 0.0,
+        "sources": []
+      }
+    },
+    {
+      "id": "finding-ch",
+      "contract": "JurisdictionFinding",
+      "payload": {
+        "contract": "JurisdictionFinding",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-corporate",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "civil-law-expert",
+        "jurisdiction": "ch",
+        "issue": "Synthetic corporate-form question (fixture).",
+        "coverage_tier": "B",
+        "tier_reason": "One synthetic primary record is present; no case law or complete procedural pack (fixture).",
+        "conclusion": "Fixture-level conclusion sourced to S-FIX-1 only.",
+        "claims": [
+          {
+            "id": "C1",
+            "text": "Fixture claim sourced to the synthetic record.",
+            "sources": [
+              "S-FIX-1"
+            ],
+            "basis": "primary_source"
+          }
+        ],
+        "open_points": [],
+        "confidence": 0.4
+      }
+    },
+    {
+      "id": "finding-de",
+      "contract": "JurisdictionFinding",
+      "payload": {
+        "contract": "JurisdictionFinding",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-corporate",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "civil-law-expert",
+        "jurisdiction": "de",
+        "issue": "Synthetic corporate-form question (fixture).",
+        "coverage_tier": "C",
+        "tier_reason": "No source was retrieved for this jurisdiction; general principles only.",
+        "conclusion": "General principles only; local counsel required.",
+        "claims": [
+          {
+            "id": "C9",
+            "text": "General-principles claim without a retrieved source.",
+            "sources": [],
+            "basis": "legal_family_principle"
+          }
+        ],
+        "open_points": [
+          "Retrieve a configured source before stating national law."
+        ],
+        "confidence": 0.1
+      }
+    },
+    {
+      "id": "deliverable",
+      "contract": "Deliverable",
+      "payload": {
+        "contract": "Deliverable",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-corporate",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "intl-summarizer",
+        "user_language": "en",
+        "summary": "Synthetic fixture deliverable for the corporate practice golden. Not legal advice.",
+        "jurisdiction_table": [
+          {
+            "code": "ch",
+            "roles": [
+              "research"
+            ],
+            "coverage_tier": "B",
+            "key_sources": [
+              "S-FIX-1"
+            ]
+          },
+          {
+            "code": "de",
+            "roles": [
+              "research"
+            ],
+            "coverage_tier": "C",
+            "key_sources": []
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Fixture analysis",
+            "body_markdown": "Fixture section: the synthetic record S-FIX-1 supports only fixture-level statements [S-FIX-1]. Tax aspects are out of scope."
+          }
+        ],
+        "conflict_of_laws": null,
+        "risks_and_gaps": [
+          "Fixture values are not legal facts; tier C jurisdictions require local counsel.",
+          "Synthetic fixture data throughout; not a legal source."
+        ],
+        "gatekeeper_flags": [
+          "G1"
+        ],
+        "sources": [],
+        "disclaimers": [
+          "Synthetic fixture result; not legal advice.",
+          "Consult qualified counsel before any real use."
+        ],
+        "files": []
+      }
+    },
+    {
+      "id": "gatekeeper",
+      "contract": "GatekeeperReport",
+      "payload": {
+        "contract": "GatekeeperReport",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-corporate",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "local-counsel-gatekeeper",
+        "flags": [
+          {
+            "id": "G1",
+            "jurisdiction": "de",
+            "claim_ref": "C9",
+            "severity": "warn",
+            "reason": "tier_c_claim",
+            "message_for_user": "The claim rests on general principles only; consult a qualified local lawyer.",
+            "recommended_action": "Retrieve a verified national source or obtain local-counsel advice."
+          }
+        ],
+        "delivery_allowed": true
+      }
+    },
+    {
+      "id": "citation",
+      "contract": "CitationVerification",
+      "payload": {
+        "contract": "CitationVerification",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-corporate",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "intl-citation-specialist",
+        "results": [
+          {
+            "claim_ref": "C1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture citation verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:CorporateAnalysis:transactions:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:CorporateAnalysis:regulatory_filings:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          }
+        ],
+        "summary": {
+          "match": 4,
+          "partial": 0,
+          "mismatch": 0,
+          "unverified": 0
+        },
+        "delivery_allowed": true
+      }
+    }
+  ]
+}

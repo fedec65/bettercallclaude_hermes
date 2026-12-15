@@ -24,6 +24,10 @@ const contractNames = [
   'CitationVerification',
   'Deliverable',
   'AgentError',
+  'CorporateAnalysis',
+  'LitigationAssessment',
+  'DataProtectionAssessment',
+  'EmploymentAnalysis',
 ];
 
 test('generateContractSchemas builds all documented JSON contracts', () => {

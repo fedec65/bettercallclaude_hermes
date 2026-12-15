@@ -2,6 +2,32 @@ import json
 
 from .contracts import load_contract_schema
 
+PRACTICE_CONTRACTS = {
+    "CorporateAnalysis",
+    "LitigationAssessment",
+    "DataProtectionAssessment",
+    "EmploymentAnalysis",
+}
+
+
+def practice_claim_pairs(payloads):
+    """Deterministic (claim_ref, source_ref) pairs for sourced practice entries.
+
+    claim_ref scheme: P:<Contract>:<section>:<ordinal> (1-based). The
+    citation specialist uses the same scheme, so the guard can require a
+    citation result for every practice statement that reaches the memo.
+    """
+    pairs = set()
+    for payload in payloads:
+        contract = payload.get("contract", "Practice")
+        for section, entries in payload.items():
+            if not isinstance(entries, list):
+                continue
+            for index, entry in enumerate(entries, start=1):
+                if isinstance(entry, dict) and isinstance(entry.get("source"), str):
+                    pairs.add((f"P:{contract}:{section}:{index}", entry["source"]))
+    return pairs
+
 
 def validation_errors(contract_name, payload):
     from jsonschema.validators import validator_for
@@ -19,6 +45,7 @@ def delivery_guard(args):
     findings = args["findings"]
     gatekeeper = args["gatekeeper"]
     citation = args["citation"]
+    practice = args.get("practice") or []
     errors = []
     for contract_name, payload in (
         ("Deliverable", deliverable),
@@ -28,6 +55,12 @@ def delivery_guard(args):
         errors.extend(validation_errors(contract_name, payload))
     for finding in findings:
         errors.extend(validation_errors("JurisdictionFinding", finding))
+    for payload in practice:
+        contract_name = payload.get("contract")
+        if contract_name in PRACTICE_CONTRACTS:
+            errors.extend(validation_errors(contract_name, payload))
+        else:
+            errors.append(f"Unknown practice contract {contract_name}")
     if errors:
         return json.dumps({"delivery_allowed": False, "errors": errors, "warnings": gatekeeper.get("flags", [])})
 
@@ -69,6 +102,7 @@ def delivery_guard(args):
         for claim in finding["claims"]
         for source_ref in claim["sources"]
     }
+    expected_pairs |= practice_claim_pairs(practice)
     actual_pairs = {
         (result["claim_ref"], result["source_ref"])
         for result in results
@@ -105,7 +139,7 @@ def register_delivery_guard(ctx):
         toolset="bettercallclaude-international",
         schema={
             "name": "bcc_delivery_guard",
-            "description": "Validate an exact legal deliverable, findings, and both quality gates before release.",
+            "description": "Validate an exact legal deliverable, findings, practice analyses, and both quality gates before release.",
             "parameters": {
                 "type": "object",
                 "additionalProperties": False,
@@ -114,6 +148,7 @@ def register_delivery_guard(ctx):
                     "findings": {"type": "array", "items": {"type": "object"}},
                     "gatekeeper": {"type": "object"},
                     "citation": {"type": "object"},
+                    "practice": {"type": "array", "items": {"type": "object"}},
                 },
                 "required": ["deliverable", "findings", "gatekeeper", "citation"],
             },

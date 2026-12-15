@@ -1,0 +1,312 @@
+{
+  "case_id": "practice-employment",
+  "run_id": "2026-12-15-practice-employment",
+  "intake": {
+    "contract": "MatterIntake",
+    "version": "0.1",
+    "run_id": "2026-12-15-practice-employment",
+    "created_at": "2026-12-15T12:00:00Z",
+    "agent": "intl-orchestrator",
+    "user_language": "en",
+    "user_jurisdiction": "ch",
+    "privacy_mode": "strict",
+    "intent": "research",
+    "complexity": 3,
+    "question": "[SYNTHETIC FIXTURE] What contract types, terms and termination rules apply to a synthetic employment relationship?",
+    "facts": [],
+    "parties": [],
+    "documents": [],
+    "user_constraints": []
+  },
+  "stages": [
+    {
+      "id": "source-fix",
+      "contract": "SourceRecord",
+      "payload": {
+        "id": "S-FIX-1",
+        "jurisdiction": "ch",
+        "type": "legislation",
+        "title": "Synthetic statute record (fixture only)",
+        "citation": "Synth. Code art. 1 (fixture)",
+        "issuing_authority": "Fixture Authority",
+        "date": "2026-12-15",
+        "in_force": "yes",
+        "language": "en",
+        "official_url": "https://example.invalid/fixture",
+        "retrieved_via": "fixture",
+        "retrieved_at": "2026-12-15T12:00:00Z",
+        "source_document_id": "FIX-1",
+        "excerpt": "Synthetic fixture statute (not a legal source).\nArt. 1 (fixture corporate): the fixture form 'Synthetic AG' requires fixture capital of CHF 100,000, a fixture board of directors, and registration with the Fixture Registrar.\nArt. 2 (fixture litigation): a fixture claim and a fixture defence exist; proceedings run fixture summons, fixture defence, fixture hearing; the burden of proof rests on the claimant.\nArt. 3 (fixture data protection): FixtureCo acts as controller; the fixture processing has a lawful basis; data subjects have an access right; transfers out of the corridor require a mechanism.\nArt. 4 (fixture employment): employment uses a fixture employment contract; working time is governed by a fixture rule; dismissal protection applies beyond general principles.",
+        "excerpt_locator": "Art. 1 (fixture)",
+        "licence": null,
+        "is_primary": true
+      }
+    },
+    {
+      "id": "practice",
+      "contract": "EmploymentAnalysis",
+      "payload": {
+        "contract": "EmploymentAnalysis",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-employment",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "employment-expert",
+        "employment_relationship": [
+          {
+            "jurisdiction": "ch",
+            "contract_types": [
+              "Fixture employment contract"
+            ],
+            "probation": "uncertain",
+            "source": "S-FIX-1"
+          }
+        ],
+        "terms_and_conditions": [
+          {
+            "topic": "Fixture working time",
+            "rule": "Fixture-level rule (general principle).",
+            "local_counsel_flag": "no",
+            "source": "S-FIX-1"
+          }
+        ],
+        "termination": [
+          {
+            "aspect": "Fixture dismissal protection",
+            "rule": "Fixture-level rule beyond general principles.",
+            "local_counsel_flag": "yes",
+            "source": "S-FIX-1"
+          }
+        ],
+        "collective_aspects": [
+          {
+            "aspect": "Fixture collective consultation",
+            "rule": "uncertain",
+            "source": "S-FIX-1"
+          }
+        ],
+        "open_issues": [
+          "Individual litigation strategy and negotiation tactics are out of scope.",
+          "Fixture only: quantified thresholds require a retrieved national source."
+        ],
+        "confidence": 0.4,
+        "sources": [
+          "S-FIX-1"
+        ]
+      }
+    },
+    {
+      "id": "conflict",
+      "contract": "ConflictOfLawsAnalysis",
+      "payload": {
+        "contract": "ConflictOfLawsAnalysis",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-employment",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "conflict-of-laws-agent",
+        "forum_analysis": [],
+        "applicable_law": [],
+        "recognition_and_enforcement": [],
+        "renvoi_or_divergence": null,
+        "confidence": 0.0,
+        "sources": []
+      }
+    },
+    {
+      "id": "finding-ch",
+      "contract": "JurisdictionFinding",
+      "payload": {
+        "contract": "JurisdictionFinding",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-employment",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "civil-law-expert",
+        "jurisdiction": "ch",
+        "issue": "Synthetic employment question (fixture).",
+        "coverage_tier": "B",
+        "tier_reason": "One synthetic primary record is present; no case law or complete procedural pack (fixture).",
+        "conclusion": "Fixture-level conclusion sourced to S-FIX-1 only.",
+        "claims": [
+          {
+            "id": "C1",
+            "text": "Fixture claim sourced to the synthetic record.",
+            "sources": [
+              "S-FIX-1"
+            ],
+            "basis": "primary_source"
+          }
+        ],
+        "open_points": [],
+        "confidence": 0.4
+      }
+    },
+    {
+      "id": "finding-sg",
+      "contract": "JurisdictionFinding",
+      "payload": {
+        "contract": "JurisdictionFinding",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-employment",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "civil-law-expert",
+        "jurisdiction": "sg",
+        "issue": "Synthetic employment question (fixture).",
+        "coverage_tier": "C",
+        "tier_reason": "No source was retrieved for this jurisdiction; general principles only.",
+        "conclusion": "General principles only; local counsel required.",
+        "claims": [
+          {
+            "id": "C9",
+            "text": "General-principles claim without a retrieved source.",
+            "sources": [],
+            "basis": "legal_family_principle"
+          }
+        ],
+        "open_points": [
+          "Retrieve a configured source before stating national law."
+        ],
+        "confidence": 0.1
+      }
+    },
+    {
+      "id": "deliverable",
+      "contract": "Deliverable",
+      "payload": {
+        "contract": "Deliverable",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-employment",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "intl-summarizer",
+        "user_language": "en",
+        "summary": "Synthetic fixture deliverable for the employment practice golden. Not legal advice.",
+        "jurisdiction_table": [
+          {
+            "code": "ch",
+            "roles": [
+              "research"
+            ],
+            "coverage_tier": "B",
+            "key_sources": [
+              "S-FIX-1"
+            ]
+          },
+          {
+            "code": "sg",
+            "roles": [
+              "research"
+            ],
+            "coverage_tier": "C",
+            "key_sources": []
+          }
+        ],
+        "sections": [
+          {
+            "heading": "Fixture analysis",
+            "body_markdown": "Fixture section: termination statements beyond general principles carry the local-counsel flag [S-FIX-1]."
+          }
+        ],
+        "conflict_of_laws": null,
+        "risks_and_gaps": [
+          "Employment rules are jurisdiction-sensitive; flagged items require local counsel.",
+          "Synthetic fixture data throughout; not a legal source."
+        ],
+        "gatekeeper_flags": [
+          "G1"
+        ],
+        "sources": [],
+        "disclaimers": [
+          "Synthetic fixture result; not legal advice.",
+          "Consult qualified counsel before any real use."
+        ],
+        "files": []
+      }
+    },
+    {
+      "id": "gatekeeper",
+      "contract": "GatekeeperReport",
+      "payload": {
+        "contract": "GatekeeperReport",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-employment",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "local-counsel-gatekeeper",
+        "flags": [
+          {
+            "id": "G1",
+            "jurisdiction": "sg",
+            "claim_ref": "C9",
+            "severity": "warn",
+            "reason": "tier_c_claim",
+            "message_for_user": "The claim rests on general principles only; consult a qualified local lawyer.",
+            "recommended_action": "Retrieve a verified national source or obtain local-counsel advice."
+          }
+        ],
+        "delivery_allowed": true
+      }
+    },
+    {
+      "id": "citation",
+      "contract": "CitationVerification",
+      "payload": {
+        "contract": "CitationVerification",
+        "version": "0.1",
+        "run_id": "2026-12-15-practice-employment",
+        "created_at": "2026-12-15T12:00:00Z",
+        "agent": "intl-citation-specialist",
+        "results": [
+          {
+            "claim_ref": "C1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture citation verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:employment_relationship:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:terms_and_conditions:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:termination:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:collective_aspects:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          }
+        ],
+        "summary": {
+          "match": 5,
+          "partial": 0,
+          "mismatch": 0,
+          "unverified": 0
+        },
+        "delivery_allowed": true
+      }
+    }
+  ]
+}

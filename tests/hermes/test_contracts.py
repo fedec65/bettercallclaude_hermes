@@ -92,7 +92,7 @@ def hermes_delegation(response, parent_agent, calls):
 class ContractSchemaTests(unittest.TestCase):
     def test_all_generated_schemas_are_valid_json_schema_2020_12(self):
         paths = sorted((PROJECT_ROOT / "schemas").glob("*.schema.json"))
-        self.assertEqual(len(paths), 10)
+        self.assertEqual(len(paths), 14)
         for path in paths:
             with self.subTest(path=path.name):
                 schema = json.loads(path.read_text(encoding="utf-8"))
