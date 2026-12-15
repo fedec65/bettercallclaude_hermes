@@ -16,6 +16,8 @@ metadata:
     verified: 2026-12-11
 ---
 
+<!-- UNREVIEWED -->
+
 # United Arab Emirates source pack
 
 Federal and free-zone legal frameworks coexist. Always separate state positive law from religious principles, and never state which regime applies without a retrieved source.

@@ -16,6 +16,8 @@ metadata:
     verified: 2026-12-11
 ---
 
+<!-- UNREVIEWED -->
+
 # Austria source pack
 
 The Legal Information System of the Republic of Austria (RIS) is the official consolidated legislation and Federal Law Gazette index.

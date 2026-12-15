@@ -16,6 +16,8 @@ metadata:
     verified: 2026-12-11
 ---
 
+<!-- UNREVIEWED -->
+
 # Belgium source pack
 
 Belgian legislation is published on the federal justice portal; identify whether the federal or the regional level is relevant before relying on any rule.

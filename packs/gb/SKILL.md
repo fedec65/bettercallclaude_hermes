@@ -16,6 +16,8 @@ metadata:
     verified: 2026-12-15
 ---
 
+<!-- UNREVIEWED -->
+
 # United Kingdom source pack
 
 Use only retrieved records from the official source index. Local legal sections are intentionally unpopulated in this milestone.

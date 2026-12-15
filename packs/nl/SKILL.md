@@ -16,6 +16,8 @@ metadata:
     verified: 2026-12-11
 ---
 
+<!-- UNREVIEWED -->
+
 # Netherlands source pack
 
 Consolidated national legislation is published on the official government portal; case law is published by the Council for the Judiciary.
