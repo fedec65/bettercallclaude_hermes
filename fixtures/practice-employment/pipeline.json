@@ -36,7 +36,7 @@
         "retrieved_via": "fixture",
         "retrieved_at": "2026-12-15T12:00:00Z",
         "source_document_id": "FIX-1",
-        "excerpt": "Synthetic excerpt for fixture use only. Not a legal source.",
+        "excerpt": "Synthetic fixture statute (not a legal source).\nArt. 1 (fixture corporate): the fixture form 'Synthetic AG' requires fixture capital of CHF 100,000, a fixture board of directors, and registration with the Fixture Registrar.\nArt. 2 (fixture litigation): a fixture claim and a fixture defence exist; proceedings run fixture summons, fixture defence, fixture hearing; the burden of proof rests on the claimant.\nArt. 3 (fixture data protection): FixtureCo acts as controller; the fixture processing has a lawful basis; data subjects have an access right; transfers out of the corridor require a mechanism.\nArt. 4 (fixture employment): employment uses a fixture employment contract; working time is governed by a fixture rule; dismissal protection applies beyond general principles.",
         "excerpt_locator": "Art. 1 (fixture)",
         "licence": null,
         "is_primary": true
