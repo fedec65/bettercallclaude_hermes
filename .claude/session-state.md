@@ -26,5 +26,5 @@ Keep only what is needed to continue cold. Commit systematically — a checkout 
 
 ## Next steps
 
-- v0.1.7 release AUTHORIZED this turn: bump (plugin.yaml, plugin.json, package.json, README badge), CHANGELOG Unreleased→0.1.7, release:check, PR, Devin, merge, tag, `gh release create` with dist/release assets, verify checksums from download.
+- v0.1.7 PUBLISHED (2026-12-15, `main` `c63de84`, https://github.com/fedec65/bettercallclaude_hermes/releases/tag/v0.1.7): Phase A coverage expansion — 21 packaged endpoints, global-law supporting candidate, 5 packs deepened, UPL positioning. Two test-fact updates during the bump (evaluate.test.mjs case list, mcp-sources CANDIDATE_IDS). All 4 release assets re-downloaded and checksum-verified OK.
 - Then on request: Lawve re-test when provider fixes metadata (flip `technical_review`, re-activate); Phase B kickoff (disciplines + bite-sized plan).
