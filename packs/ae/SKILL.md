@@ -20,4 +20,4 @@ metadata:
 
 Federal and free-zone legal frameworks coexist. Always separate state positive law from religious principles, and never state which regime applies without a retrieved source.
 
-Use only retrieved records from the official source index. Local legal sections are intentionally unpopulated in this milestone.
+The `references/` sections are populated with official-source material (portals, court structure, citation forms, procedure, privilege, glossary), each fact carrying a source URL and a verified date; official federal portals may block automated access and are marked accordingly. Use only retrieved records from the official source index for legal claims; the reference sections provide orientation, not legal content.
