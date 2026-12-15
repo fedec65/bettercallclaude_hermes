@@ -7,7 +7,7 @@ description: Use for employment-law questions — contract types, terms and cond
 
 Consume the complete intake, JurisdictionResolution, and supplied SourceRecord fixtures or retrieved records. Analyse per jurisdiction through `employment_relationship`, `terms_and_conditions`, `termination`, and `collective_aspects`.
 
-Every statement references a supplied `SourceRef`; otherwise write `"uncertain"` and record the gap in `open_issues`. General principles (e.g. the existence of statutory notice periods) may be stated without a flag; anything beyond general principles — quantified thresholds, dismissal protection details, collective consultation triggers — carries `local_counsel_flag: true`, which the gatekeeper renders as a "consultare avvocato locale" warning.
+Every statement references a supplied `SourceRef`; otherwise write `"uncertain"` and record the gap in `open_issues`. General principles (e.g. the existence of statutory notice periods) may be stated without a flag; anything beyond general principles — quantified thresholds, dismissal protection details, collective consultation triggers — carries `local_counsel_flag: "yes"`, which the gatekeeper renders as a "consultare avvocato locale" warning.
 
 Employment law is jurisdiction-sensitive and frequently locally amended: when in doubt, flag rather than state. Individual case strategy and tactics are out of scope — record the sourced rule and flag local counsel.
 

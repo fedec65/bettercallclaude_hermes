@@ -255,10 +255,37 @@
             "exists": "yes",
             "status": "MATCH",
             "note": "Fixture citation verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:CorporateAnalysis:transactions:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:CorporateAnalysis:regulatory_filings:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
           }
         ],
         "summary": {
-          "match": 1,
+          "match": 4,
           "partial": 0,
           "mismatch": 0,
           "unverified": 0

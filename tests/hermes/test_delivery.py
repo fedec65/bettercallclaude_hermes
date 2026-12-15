@@ -137,6 +137,39 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse(result["delivery_allowed"])
         self.assertTrue(any("schema" in error.lower() for error in result["errors"]))
 
+    def test_sourced_practice_entries_require_citation_results(self):
+        practice = [{
+            "contract": "CorporateAnalysis", "version": "0.1",
+            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
+            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
+                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
+            "transactions": [], "regulatory_filings": [],
+            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
+        }]
+        args = valid_args()
+        args["practice"] = practice
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("P:CorporateAnalysis:entity_and_form:1" in error for error in result["errors"]))
+
+        args["citation"]["results"].append({
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1", "source_ref": "S-FIX-1",
+            "citation_as_written": "x", "citation_normalised": "x",
+            "exists": "yes", "status": "MATCH", "note": "",
+        })
+        args["citation"]["summary"]["match"] += 1
+        result = json.loads(delivery_guard(args))
+        self.assertTrue(result["delivery_allowed"], result["errors"])
+
+    def test_unknown_practice_contract_fails_delivery(self):
+        args = valid_args()
+        args["practice"] = [{"contract": "SomethingElse"}]
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("Unknown practice contract" in error for error in result["errors"]))
+
     def test_delivery_guard_tool_registration_uses_handler(self):
         class Context:
             def register_tool(self, name, toolset, schema, handler, **kwargs):

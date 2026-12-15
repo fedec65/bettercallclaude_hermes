@@ -261,10 +261,46 @@
             "exists": "yes",
             "status": "MATCH",
             "note": "Fixture citation verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:employment_relationship:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:terms_and_conditions:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:termination:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:EmploymentAnalysis:collective_aspects:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
           }
         ],
         "summary": {
-          "match": 1,
+          "match": 5,
           "partial": 0,
           "mismatch": 0,
           "unverified": 0

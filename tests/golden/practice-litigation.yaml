@@ -13,6 +13,6 @@ expected:
     nl: C
   gatekeeper_delivery_allowed: true
   citation_delivery_allowed: true
-  citation_match: 1
+  citation_match: 4
   source_ids:
     - S-FIX-1

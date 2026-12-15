@@ -56,7 +56,8 @@
             "party": "FixtureCo",
             "role": "controller",
             "basis": "Fixture role determination from the synthetic record.",
-            "source": "S-FIX-1"
+            "source": "S-FIX-1",
+            "level": "eu"
           }
         ],
         "lawful_bases": [
@@ -268,10 +269,55 @@
             "exists": "yes",
             "status": "MATCH",
             "note": "Fixture citation verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:DataProtectionAssessment:roles_and_responsibilities:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:DataProtectionAssessment:lawful_bases:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:DataProtectionAssessment:data_subjects_rights:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:DataProtectionAssessment:transfers:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
+          },
+          {
+            "claim_ref": "P:DataProtectionAssessment:breach_and_enforcement:1",
+            "source_ref": "S-FIX-1",
+            "citation_as_written": "Synth. Code art. 1 (fixture)",
+            "citation_normalised": "Synth. Code art. 1 (fixture)",
+            "exists": "yes",
+            "status": "MATCH",
+            "note": "Fixture practice entry verified against the synthetic excerpt."
           }
         ],
         "summary": {
-          "match": 1,
+          "match": 6,
           "partial": 0,
           "mismatch": 0,
           "unverified": 0

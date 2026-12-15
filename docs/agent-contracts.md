@@ -563,6 +563,7 @@ Rules:
       "party": "string",
       "role": "controller | processor | joint_controller | uncertain",
       "basis": "string",
+      "level": "eu | national | coe",
       "source": "SourceRef"
     }
   ],
@@ -570,7 +571,7 @@ Rules:
     {
       "processing": "string",
       "basis": "string — e.g. 'GDPR art. 6(1)(b)'",
-      "level": "eu | national",
+      "level": "eu | national | coe",
       "source": "SourceRef"
     }
   ],
@@ -578,7 +579,7 @@ Rules:
     {
       "right": "string",
       "conditions": "string",
-      "level": "eu | national",
+      "level": "eu | national | coe",
       "source": "SourceRef"
     }
   ],
@@ -586,7 +587,7 @@ Rules:
     {
       "transfer": "string — e.g. 'CH → third country'",
       "mechanism": "string | 'uncertain'",
-      "level": "eu | national",
+      "level": "eu | national | coe",
       "source": "SourceRef"
     }
   ],
@@ -594,7 +595,7 @@ Rules:
     {
       "topic": "string — e.g. 'breach notification deadline'",
       "rule": "string",
-      "level": "eu | national",
+      "level": "eu | national | coe",
       "source": "SourceRef"
     }
   ],
@@ -606,7 +607,7 @@ Rules:
 
 Rules:
 
-- Every claim carries a `level` of `eu` or `national`; EU-level and national rules must never be merged into one claim. Where only one level is retrieved, the other is reported as an `open_issue`.
+- Every entry carries a `level` of `eu`, `national` or `coe` (Council of Europe — the CEDU is not an EU institution and its case law is never labelled `eu`). Levels are never merged into one claim. Where only one level is retrieved, the others are reported as an `open_issue`. Role determinations carry the same `level`.
 - Security assessments and technical measures are out of scope (not legal analysis).
 
 ---
