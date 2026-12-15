@@ -17,9 +17,11 @@ Most of this repository is **Markdown prompts** (agents, skills, country packs),
 
 ## 2. Targets and formats
 
-The plugin is built *with* Kimi Code but runs primarily *in* Claude (Claude Code / Claude Desktop plugin marketplace). Secondary targets: a **native Hermes Agent plugin** for full orchestration and privacy enforcement, and hosts that read the portable **Agent Plugins v1** format as a reduced-feature package.
+The plugin is built *with* Kimi Code and ships in two distribution artifacts from the same shared sources (skills and country packs). The **native Hermes plugin** is the primary target: full orchestration, contract-enforced delegation, privacy enforcement and live retrieval. Hosts that read the portable **Agent Plugins v1** format get a reduced, routing-only package.
 
-### 2.1 Claude plugin layout (primary)
+A Claude Code / Claude Desktop target (`.claude-plugin/`, `agents/`, `hooks/`) was part of the original design; those directories are not in the tree and nothing Claude-specific ships today. §2.1 keeps that layout as the historical reference for naming and frontmatter conventions.
+
+### 2.1 Claude plugin layout (historical — designed, never shipped)
 
 ```text
 .claude-plugin/plugin.json     # name, version, description, author, license
@@ -78,16 +80,15 @@ M9.3 registers `intl-legal`, `intl-jurisdiction`, `intl-orchestrator`, and `juri
 ## 3. Repository map
 
 ```text
-.claude-plugin/          Claude plugin manifest
+.mcp.json                  MCP endpoint catalog (CH/IT/ES HTTP sources; root mcp.json is generated from it)
+# The Claude layout (.claude-plugin/, agents/, hooks/) was designed but never shipped — not in the tree.
 plugin.yaml              Native Hermes manifest (separate native artifact)
 __init__.py              Native Hermes registration entry point
 hermes_bcc/              Native Hermes adapter
 plugin.json              Agent Plugins v1 manifest (separate portable artifact)
-agents/                  Agents (spec §5)
 skills/                  Commands and cross-cutting skills (spec §6)
 packs/<iso-code>/        Country packs (spec §7) — e.g. packs/de/, packs/us-de/ (Delaware)
-hooks/                   Privacy routing (spec §10)
-mcp/                     Source of MCP servers built by this project (TypeScript)
+mcp/                     MCP source registry: sources.json + schema, candidate/packaged lifecycle (M11)
 docs/                    Product spec, agent contracts and architecture
 schemas/                 GENERATED — JSON Schema copies of docs/agent-contracts.md
 docs/coverage-matrix.md  GENERATED — do not edit by hand
@@ -97,7 +98,6 @@ fixtures/uc2/           Packaged native-only UC2 source and stage data
 tests/hermes/            Native adapter unit tests
 tests/scripts/           Build and validation unit tests
 tests/golden/            Golden legal test cases (see §7)
-tests/fixtures/mcp/      Recorded real MCP responses for offline tests
 scripts/                 Build, validation and generation scripts
 ```
 
@@ -178,9 +178,9 @@ hermes plugins validate dist/agent-plugins-v1
 
 ### 6.5 MCP servers
 
-- TypeScript, Streamable HTTP transport, deployable on Railway. No SSE.
-- One wrapper per external source in `mcp/<source>/`, normalising responses to the `SourceRecord` contract (e.g. Lawstronaut `document_id` integer-or-string → always string; exact portal names resolved via a lookup table).
-- Tests use recorded fixtures from `tests/fixtures/mcp/`; never call live APIs in unit tests.
+- Live sources are Streamable HTTP endpoints operated outside this repository (e.g. `mcp.bettercallclaude.ch`, `mcp.bettercallclaude.es`, `mcp-italia.bettercallclaude.ch`); do not modify them (§10). No SSE.
+- `mcp/` in this repo holds the source registry (`sources.json` + schema): every native source with a uniform candidate/packaged lifecycle and review state. `bcc_source_select` reads it; `bcc_research_query` enforces it.
+- Unit tests never call live APIs; they use inline payloads and the approved offline goldens.
 
 ## 7. Testing and definition of done
 
