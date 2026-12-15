@@ -41,7 +41,7 @@ Auto-maintained during conversation. Keep only information needed to continue co
 ## Important Files
 
 - `README.md`: user-facing guide; v0.1.6-era "What's new" per release was superseded on 2026-12-15 by a full README rewrite (user-provided text, banner `docs/assets/banner.webp` converted from the user's PNG via cwebp). The rewrite deliberately drops the in-README "What's new" section (points to CHANGELOG instead) and keeps 5 `<!-- TODO: ... -->` markers (real UC2 output, command examples vs goldens, privacy-mode behaviour, Hermes upgrade/uninstall commands, SECURITY.md which does not exist yet). The `<details>` collapsible became a plain paragraph to satisfy MD033. Changes are local on `dev`, NOT committed/pushed (no authorization yet).
-- 2026-12-15: README rewrite + banner applied; `npm run lint` green.
+- 2026-12-15: README rewrite + banner applied; `npm run lint` green. Committed `c3bb864` on `dev`, PR #19 → `main`, Devin pass (0 comments), merged — `main` at `fdeb192`.
 - `docs/AGENTS.md`: project rules, commands, milestone map. `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md`: product source of truth. `docs/agent-contracts.md`: contract source of truth; `npm run generate:contracts` regenerates `schemas/`.
 - `docs/superpowers/plans/2026-12-11-m10-fase-2.md`: the Fase 2 milestone plan and the pack approval checklist.
 - `scripts/evaluate.mjs` + `scripts/lib/evaluation.mjs`: golden evaluation and §15 metrics. `scripts/package.mjs` + `scripts/lib/tar.mjs` + `scripts/invalidate-release.mjs`: fail-closed deterministic packaging.
