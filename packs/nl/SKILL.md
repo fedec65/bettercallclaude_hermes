@@ -20,4 +20,4 @@ metadata:
 
 Consolidated national legislation is published on the official government portal; case law is published by the Council for the Judiciary.
 
-Use only retrieved records from the official source index. Local legal sections are intentionally unpopulated in this milestone.
+The `references/` sections are populated with official-source material (portals, court structure, citation forms, procedure, privilege, glossary), each fact carrying a source URL and a verified date. Use only retrieved records from the official source index for legal claims; the reference sections provide orientation, not legal content.
