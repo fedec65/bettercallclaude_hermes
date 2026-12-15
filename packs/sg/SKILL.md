@@ -16,8 +16,9 @@ metadata:
     verified: 2026-12-11
 ---
 
+
 # Singapore source pack
 
 Singapore Statutes Online is the official legislation index; judgments are published on the Judiciary's eLitigation service.
 
-Use only retrieved records from the official source index. Local legal sections are intentionally unpopulated in this milestone.
+The `references/` sections are populated with official-source material (portals, court structure, citation forms, procedure, privilege, glossary), each fact carrying a source URL and a verified date. Use only retrieved records from the official source index for legal claims; the reference sections provide orientation, not legal content.

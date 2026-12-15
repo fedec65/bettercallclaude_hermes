@@ -9,12 +9,13 @@ metadata:
     level: light
     default_tier: C
     languages: [fr]
-    mcp_sources: []
+    mcp_sources: [legifrance-judilibre]
     lawstronaut_portals: []
     privilege_profile: null
     reviewed_by: user-maintainer
-    verified: 2026-12-06
+    verified: 2026-12-15
 ---
+
 
 # France source pack
 

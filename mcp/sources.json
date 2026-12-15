@@ -511,45 +511,84 @@
       "capabilities": [
         "legislation",
         "case_law",
-        "treaty"
+        "treaty",
+        "citation"
       ],
       "transport": "http",
-      "endpoint_url": null,
+      "endpoint_url": "https://openlawmcp.legalaispace.com/v1/mcp",
       "authentication": {
         "type": "none"
       },
-      "allowed_tools": null,
-      "bundle_status": "candidate",
-      "technical_review": "unverified",
+      "allowed_tools": [
+        "search_caselaw",
+        "fetch_judgment",
+        "grep_judgment",
+        "lookup_statute",
+        "legislation_toc",
+        "fetch_eurlex",
+        "fetch_hudoc",
+        "search_fca_handbook",
+        "fetch_fca_notice",
+        "search_ico_guidance",
+        "fetch_hmrc_manual",
+        "list_jurisdictions",
+        "jurisdiction_sources",
+        "format_oscola",
+        "parse_citation",
+        "citator_lite"
+      ],
+      "bundle_status": "packaged",
+      "technical_review": "verified",
       "legal_review": "approved",
       "evidence_role": "primary_law",
-      "provider": "openlaw-mcp",
-      "provenance": "https://github.com/openlawlibrary/openlaw-mcp",
-      "coverage": "UK and EU open-law candidate; endpoint and licensing remain unverified."
+      "provider": "LegalAI Space (community; repo damankaur-dev/openlaw-mcp)",
+      "provenance": "https://github.com/damankaur-dev/openlaw-mcp",
+      "coverage": "UK and EU law through a community server (case law, statutes, EUR-Lex, HUDOC, regulators' handbooks, OSCOLA citations). The server also exposes US/CA/AU/DE/IE search tools; they are unreviewed, excluded from jurisdictions and from allowed_tools, and must not be used for retrieval. Verified 2026-12-15 (endpoint, tools, read-only call; evidence in docs/source-verification.md)."
     },
     {
       "id": "legifrance-judilibre",
       "role": "national_legal",
       "jurisdictions": [
-        "fr"
+        "fr",
+        "eu"
       ],
       "capabilities": [
         "legislation",
-        "case_law"
+        "case_law",
+        "legal_commentary",
+        "citation_verification"
       ],
       "transport": "http",
-      "endpoint_url": null,
+      "endpoint_url": "https://justicelibre.org/mcp",
       "authentication": {
-        "type": "oauth"
+        "type": "none"
       },
-      "allowed_tools": null,
-      "bundle_status": "candidate",
-      "technical_review": "unverified",
+      "allowed_tools": [
+        "search",
+        "search_legislation",
+        "search_case_law",
+        "search_doctrine",
+        "search_recent_admin_decisions",
+        "search_reports",
+        "search_public_procurement",
+        "search_legal_notices",
+        "search_environment",
+        "search_directory",
+        "get_law_article",
+        "get_decision",
+        "get_legislative_history",
+        "search_decisions_citing",
+        "resolve_reference",
+        "check_citations",
+        "about"
+      ],
+      "bundle_status": "packaged",
+      "technical_review": "verified",
       "legal_review": "approved",
       "evidence_role": "primary_law",
-      "provider": "Légifrance / Judilibre",
-      "provenance": "https://www.legifrance.gouv.fr/",
-      "coverage": "French consolidated legislation and case-law candidate; OAuth endpoint remains unverified."
+      "provider": "justicelibre.org (community server over Légifrance/Judilibre open data)",
+      "provenance": "https://justicelibre.org/",
+      "coverage": "French and European legislation and case law through a community open-data server — not the official Légifrance API: consolidated legislation, case law, doctrine, legal notices and citation checks. Verified 2026-12-15 (endpoint, tools, read-only call; evidence in docs/source-verification.md)."
     },
     {
       "id": "german-federal-law",
@@ -634,18 +673,52 @@
         "entity_lookup"
       ],
       "transport": "http",
-      "endpoint_url": null,
+      "endpoint_url": "https://mcp.gleif.org/gleif/mcp",
       "authentication": {
         "type": "none"
       },
-      "allowed_tools": null,
-      "bundle_status": "candidate",
-      "technical_review": "unverified",
+      "allowed_tools": [
+        "gleif_search_lei_records",
+        "gleif_search_lei_records_advanced",
+        "gleif_list_lei_search_fields",
+        "gleif_get_lei_search_field_metadata",
+        "gleif_get_lei_by_id",
+        "gleif_list_country_codes",
+        "gleif_search_registration_authorities",
+        "gleif_search_lei_issuers",
+        "gleif_list_registration_agents_for_lei_issuer",
+        "gleif_get_lei_relationships",
+        "gleif_list_isins_by_lei",
+        "gleif_get_modification_history_by_lei",
+        "gleif_get_entity_legal_form_by_code",
+        "gleif_get_official_organizational_roles",
+        "gleif_dq_list_lei_issuers",
+        "gleif_dq_get_general_statistics",
+        "gleif_dq_get_time_series_statistics",
+        "gleif_dq_get_quality_score",
+        "gleif_dq_get_maturity_level",
+        "gleif_dq_get_check_failures",
+        "gleif_dq_get_check_details_by_id",
+        "gleif_dq_search_checks",
+        "gleif_dq_get_checks_by_field",
+        "gleif_dq_get_dropped_lei_trend",
+        "gleif_dq_get_corroboration_levels",
+        "gleif_dq_get_reserved_codes",
+        "gleif_dq_get_policy_conformity",
+        "gleif_dq_get_record_full_check",
+        "gleif_dq_get_record_pre_check",
+        "gleif_dq_get_challenges",
+        "gleif_dq_get_challenge_statistics",
+        "gleif_dq_get_legal_entity_events",
+        "gleif_dq_list_dropped_lei_records"
+      ],
+      "bundle_status": "packaged",
+      "technical_review": "verified",
       "legal_review": "approved",
       "evidence_role": "supporting",
-      "provider": "Global Legal Entity Identifier Foundation",
+      "provider": "Global Legal Entity Identifier Foundation (official)",
       "provenance": "https://www.gleif.org/",
-      "coverage": "LEI entity-identifier candidate; identity data only, not legal authority."
+      "coverage": "Official GLEIF LEI search and data-quality endpoints (identity data only, not legal authority). Verified 2026-12-15 (endpoint, tools, read-only call; evidence in docs/source-verification.md)."
     },
     {
       "id": "dutch-law",
@@ -659,7 +732,7 @@
         "citation_verification"
       ],
       "transport": "http",
-      "endpoint_url": "https://dutch-law-mcp.vercel.app/mcp",
+      "endpoint_url": null,
       "authentication": {
         "type": "none"
       },
@@ -670,7 +743,51 @@
       "evidence_role": "primary_law",
       "provider": "Ansvar Systems",
       "provenance": "https://github.com/ansvar-systems/dutch-law-mcp",
-      "coverage": "Partial Dutch national legislation candidate; endpoint and advertised tool list require live verification before use."
+      "coverage": "Partial Dutch national legislation candidate. The previously recorded endpoint (https://dutch-law-mcp.vercel.app/mcp) returned 404 on 2026-12-15 and has been removed; no live endpoint is currently known."
+    },
+    {
+      "id": "global-law",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "citation_verification"
+      ],
+      "evidence_role": "supporting",
+      "provider": "Lexifina",
+      "provenance": "https://www.lexifina.com/",
+      "coverage": "Commercial multi-jurisdiction aggregation: statutory history across ~200 countries (provisions as in force on any date, amendment tracing, links to official texts), case-law lookup by citation, citation resolution. Supporting evidence only; per-country depth varies and is exposed via list_jurisdictions. Verified 2026-12-15 (18 read-only tools; see docs/source-verification.md addendum).",
+      "transport": "http",
+      "endpoint_url": "https://global-law.lexifina.com/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": [
+        "list_jurisdictions",
+        "find_provision",
+        "read_law",
+        "world_on_date",
+        "who_wrote",
+        "compare_dates",
+        "provision_history",
+        "laws_between",
+        "upcoming_changes",
+        "search_law",
+        "changes_between",
+        "list_provisions",
+        "search_changes",
+        "resolve_citations",
+        "what_else_changes",
+        "phrase_history",
+        "case_check",
+        "law_details"
+      ],
+      "bundle_status": "candidate",
+      "technical_review": "verified",
+      "legal_review": "approved"
     }
   ]
 }

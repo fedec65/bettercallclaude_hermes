@@ -16,6 +16,8 @@
 
 Un plugin che mette a disposizione di avvocati, giuristi d'impresa e compliance officer un **team internazionale di agenti legali**, capace di lavorare su qualunque giurisdizione: **una sola squadra di agenti, ogni giurisdizione, con dichiarazione onesta di quanto sono coperte le fonti**.
 
+**Principio di posizionamento (UPL):** il plugin è il team di agenti *di* uno studio legale, non lo studio. Non esercita la professione forense: ogni deliverable è supervisionato e sottoscritto da un avvocato abilitato nella giurisdizione pertinente. Tutti i prompt, i guardrail e le risposte devono riflettere questo principio.
+
 A differenza delle edizioni nazionali, l'edizione International non replica un set di agenti per ogni Paese. Combina:
 
 1. un livello di **routing** che individua i sistemi giuridici coinvolti;
@@ -202,17 +204,17 @@ Formato standard della risposta:
 |---|---|---|---|---|
 | **Lawstronaut** | 132 giurisdizioni (69 Paesi, 63 sub-statali), UE, standard internazionali; legislazione, giurisprudenza, guidance, gazzette | Da integrare | Bearer token dal developer portal (Microsoft SSO); entitlement per abbonamento | Filtri solo su metadati, nessuna ricerca semantica; `horizon_scan` max 100 risultati per giurisdizione; URL firmati validi 1 h; `document_id` a volte intero, a volte stringa; nome portale deve corrispondere esattamente; endpoint da confermare |
 | **CourtListener** (Free Law Project) | US: giurisprudenza, PACER, rete di citazioni, giudici | Disponibile | Token API | Fonte US principale |
-| **openlaw-mcp** | UK (Find Case Law, legislation.gov.uk), EUR-Lex, HUDOC | Da valutare | Nessuna / open data | Provenienza e licenza nei risultati |
+| **openlaw-mcp** | UK (Find Case Law, legislation.gov.uk), EUR-Lex, HUDOC | In produzione (2026-12-15) | Nessuna / open data | Server community `openlawmcp.legalaispace.com` (repo damankaur-dev/openlaw-mcp), 16 tool read-only nel perimetro UK/UE; i tool US/CA/AU/DE/IE del server non sono rivisti ed esclusi da `allowed_tools`; capability `citation` per i tool OSCOLA; provenienza e licenza nei risultati |
 | **swiss-caselaw**, entscheidsuche, bge-search, fedlex-sparql, onlinekommentar | CH + CEDU, CGUE, ICJ, organi ONU | In produzione | — | Pack deep CH |
 | normattiva, cassazione, corte-costituzionale, giustizia-amministrativa, eur-lex-ita | IT | In produzione | — | Pack deep IT |
 | boe-legislacion, cendoj, tribunal-constitucional, eu-law-esp | ES | In produzione | — | Pack deep ES |
 | tas-jurisprudence | Arbitrato sportivo (CAS/TAS) | In produzione | — | Esperto arbitrato |
 | legal-citations (generalizzato) | Parsing/validazione citazioni multi-Paese | Da estendere | — | Formati dai pack |
-| **Légifrance / Judilibre** (PISTE) | FR: legislazione consolidata, giurisprudenza in open data | Da integrare | OAuth2 PISTE per l'API; open data senza token | Indici ufficiali già registrati nel pack `fr` (`legifrance.gouv.fr`, `data.gouv.fr`, verificati 2026-12-11); il server MCP è fornito dall'operatore e non è incluso nel pacchetto |
+| **Légifrance / Judilibre** (PISTE) | FR: legislazione consolidata, giurisprudenza in open data | In produzione via server community (2026-12-15) | Nessuna sul server community; OAuth2 PISTE per l'API ufficiale | Server community `justicelibre.org` su dati aperti Légifrance/Judilibre (29 tool, 17 read-only anonimi) — non è l'API ufficiale; indici ufficiali già registrati nel pack `fr` (`legifrance.gouv.fr`, `data.gouv.fr`, verificati 2026-12-11) |
 | **rechtsinformationen.bund.de** | DE: legislazione federale, atti promulgati | Da integrare | — | Indice federale `gesetze-im-internet.de` già registrato nel pack `de`; `rechtsinformationen.bund.de` non era raggiungibile dalla macchina di build il 2026-12-11, endpoint da confermare |
 | **GovInfo** | US: Federal Register, US Code, atti del Congresso | Da integrare | Nessuna / chiave API opzionale | Indice ufficiale `govinfo.gov` già registrato nel pack `us` e verificato 2026-12-11; il server MCP è fornito dall'operatore |
 | **OpenSanctions** | Sanzioni e PEP globali | Da integrare | Chiave API | `opensanctions.org` verificato 2026-12-11; non è una fonte di diritto positivo e non può sostenere un tier A |
-| **GLEIF** | Identificativi LEI delle entità | Da integrare | Nessuna | `gleif.org` verificato 2026-12-11; dato identificativo, non una fonte di diritto positivo |
+| **GLEIF** | Identificativi LEI delle entità | In produzione (2026-12-15) | Nessuna | Endpoint ufficiale `mcp.gleif.org/gleif/mcp` (35 tool `gleif_*`); dato identificativo, non una fonte di diritto positivo |
 
 ### 9.2 Server da costruire o valutare (fase 2+)
 
@@ -236,7 +238,7 @@ Tutti i nuovi server seguono lo standard BCC: TypeScript, deploy su Railway (o h
 
 Le fonti native sono descritte da `mcp/sources.json` e validate con `mcp/sources.schema.json`. Il modello di lifecycle è uniforme per tutti i pack: `candidate` segnala una fonte scoperta ma non verificata; `packaged` indica un endpoint incluso nel catalogo; `technical_review` distingue endpoint/tool verificati da non verificati; `legal_review` distingue `pending_jurist` da `approved`. Un candidato non è mai interrogabile. Una fonte packaged è eleggibile al retrieval solo quando è `verified`, `approved` e autorizzata dall’operatore. La disponibilità runtime non viene persistita come healthy.
 
-`role` distingue `national_legal`, `auxiliary` e `method_library`. Lawve è `method_library` con endpoint `https://mcp.lawve.ai/mcp`, OAuth e soli strumenti `lawvable_search_skills` / `lawvable_get_skill_manifest`; fornisce workflow e template ma mai evidenza giuridica né miglioramento del tier. È candidato (`candidate`), non packaged: approvato dal maintainer come giurista il 2026-12-13 ma non attivabile finché il provider non corregge un mismatch di issuer RFC 8414 nel protected-resource metadata (slash finale). Gli altri candidati M11 includono Lawstronaut, CourtListener, openlaw, Légifrance/Judilibre, rechtsinformationen.bund.de, GovInfo, OpenSanctions, GLEIF e Dutch Law MCP, approvati come giurista il 2026-12-13 e non attivi finché non completano la verifica tecnica. I pack senza candidato verificato restano senza fonte configurata.
+`role` distingue `national_legal`, `auxiliary` e `method_library`. Lawve è `method_library` con endpoint `https://mcp.lawve.ai/mcp`, OAuth e soli strumenti `lawvable_search_skills` / `lawvable_get_skill_manifest`; fornisce workflow e template ma mai evidenza giuridica né miglioramento del tier. È candidato (`candidate`), non packaged: approvato dal maintainer come giurista il 2026-12-13 ma non attivabile finché il provider non corregge un mismatch di issuer RFC 8414 nel protected-resource metadata (slash finale). Gli altri candidati M11 includono Lawstronaut, CourtListener, openlaw, Légifrance/Judilibre, rechtsinformationen.bund.de, GovInfo, OpenSanctions, GLEIF e Dutch Law MCP, approvati come giurista il 2026-12-13 e non attivi finché non completano la verifica tecnica. Il 2026-12-15 si aggiunge **global-law** (Lexifina, endpoint `https://global-law.lexifina.com/mcp`, nessuna autenticazione): aggregatore commerciale multi-giurisdizione con storico temporale delle norme (~200 Paesi); `role: auxiliary`, `evidence_role: supporting` — non è una fonte ufficiale e non sostiene un tier A; verifica tecnica completa il 2026-12-15 (evidenza in `docs/source-verification.md`), `legal_review: pending_jurist`. I pack senza candidato verificato restano senza fonte configurata.
 
 ## 10. Privacy e segreto professionale
 

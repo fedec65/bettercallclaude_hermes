@@ -72,6 +72,18 @@
     "legal-citations-esp": {
       "type": "http",
       "url": "https://mcp.bettercallclaude.es/legal-citations-esp/mcp"
+    },
+    "legifrance-judilibre": {
+      "type": "http",
+      "url": "https://justicelibre.org/mcp"
+    },
+    "openlaw": {
+      "type": "http",
+      "url": "https://openlawmcp.legalaispace.com/v1/mcp"
+    },
+    "gleif": {
+      "type": "http",
+      "url": "https://mcp.gleif.org/gleif/mcp"
     }
   }
 }
