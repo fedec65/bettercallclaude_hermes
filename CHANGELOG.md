@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.7] — 2026-12-15
+
+Phase A (Fase 3) coverage expansion.
 
 ### Added
 
