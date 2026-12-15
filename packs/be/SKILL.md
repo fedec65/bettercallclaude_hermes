@@ -16,7 +16,6 @@ metadata:
     verified: 2026-12-11
 ---
 
-<!-- UNREVIEWED -->
 
 # Belgium source pack
 

@@ -10,8 +10,8 @@
 | ch | pack-ch | deep | civil_law | B | de, fr, it | fedlex-sparql, bge-search, entscheidsuche, onlinekommentar | approved |
 | de | pack-de | light | civil_law | C | de | none | approved |
 | es | pack-es | deep | civil_law | B | es | boe-legislacion, cendoj-jurisprudencia, tribunal-constitucional | approved |
-| fr | pack-fr | light | civil_law | C | fr | none | approved |
-| gb | pack-gb | light | common_law | C | en | none | approved |
+| fr | pack-fr | light | civil_law | C | fr | legifrance-judilibre | approved |
+| gb | pack-gb | light | common_law | C | en | openlaw | approved |
 | it | pack-it | deep | civil_law | B | it | normattiva, cassazione, corte-costituzionale, giustizia-amministrativa | approved |
 | nl | pack-nl | light | civil_law | C | nl, en | none | approved |
 | sg | pack-sg | light | common_law | C | en | none | approved |

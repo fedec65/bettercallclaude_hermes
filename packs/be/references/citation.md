@@ -1,4 +1,3 @@
-<!-- UNREVIEWED -->
 # Citation
 
 verified: 2026-12-15

@@ -16,7 +16,6 @@ metadata:
     verified: 2026-12-15
 ---
 
-<!-- UNREVIEWED -->
 
 # United Kingdom source pack
 

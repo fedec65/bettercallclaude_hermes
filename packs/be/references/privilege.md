@@ -1,4 +1,3 @@
-<!-- UNREVIEWED -->
 # Privilege
 
 verified: 2026-12-15
