@@ -90,7 +90,14 @@
             "type": "string"
           },
           "local_counsel_flag": {
-            "type": "string"
+            "anyOf": [
+              {
+                "const": "yes"
+              },
+              {
+                "const": "no"
+              }
+            ]
           },
           "source": {
             "$ref": "#/$defs/SourceRef"
@@ -117,7 +124,14 @@
             "type": "string"
           },
           "local_counsel_flag": {
-            "type": "string"
+            "anyOf": [
+              {
+                "const": "yes"
+              },
+              {
+                "const": "no"
+              }
+            ]
           },
           "source": {
             "$ref": "#/$defs/SourceRef"

@@ -632,7 +632,7 @@ Rules:
     {
       "topic": "string — e.g. 'working time', 'minimum leave'",
       "rule": "string",
-      "local_counsel_flag": "boolean — true when the statement goes beyond general principles",
+      "local_counsel_flag": "yes | no",
       "source": "SourceRef"
     }
   ],
@@ -640,7 +640,7 @@ Rules:
     {
       "aspect": "string — e.g. 'notice period', 'unfair dismissal protection'",
       "rule": "string",
-      "local_counsel_flag": "boolean",
+      "local_counsel_flag": "yes | no",
       "source": "SourceRef"
     }
   ],
@@ -659,7 +659,7 @@ Rules:
 
 Rules:
 
-- Anything beyond general principles carries `local_counsel_flag: true`; the gatekeeper renders it as a "consultare avvocato locale" warning.
+- Anything beyond general principles carries `local_counsel_flag: "yes"`; the gatekeeper renders it as a "consultare avvocato locale" warning.
 - Individual litigation strategy and negotiation tactics are out of scope.
 
 ---

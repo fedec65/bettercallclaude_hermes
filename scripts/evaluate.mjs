@@ -128,6 +128,24 @@ async function evaluateSourceSelection(golden, rootDir) {
 
 async function evaluatePipeline(caseId, golden, rootDir) {
   const fixture = JSON.parse(await readFile(join(rootDir, golden.fixture), 'utf8'));
+  const stageAjv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
+  for (const stage of fixture.stages) {
+    const kebab = stage.contract
+      .replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+      .replace(/^-/, '');
+    let stageSchema;
+    try {
+      stageSchema = JSON.parse(await readFile(join(rootDir, 'schemas', `${kebab}.schema.json`), 'utf8'));
+    } catch {
+      continue;
+    }
+    const validateStage = stageAjv.compile(stageSchema);
+    if (!validateStage(stage.payload)) {
+      throw new Error(
+        `${caseId}: stage '${stage.id}' failed ${stage.contract} schema validation: ${JSON.stringify(validateStage.errors)}`,
+      );
+    }
+  }
   const stages = new Map(fixture.stages.map((stage) => [stage.id, stage.payload]));
   const deliverable = structuredClone(stages.get('deliverable'));
   const conflict = stages.get('conflict');
