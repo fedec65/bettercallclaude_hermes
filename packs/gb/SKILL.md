@@ -9,11 +9,11 @@ metadata:
     level: light
     default_tier: C
     languages: [en]
-    mcp_sources: []
+    mcp_sources: [openlaw]
     lawstronaut_portals: []
     privilege_profile: null
     reviewed_by: user-maintainer
-    verified: 2026-12-06
+    verified: 2026-12-15
 ---
 
 # United Kingdom source pack
