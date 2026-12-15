@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.8] — 2026-12-16
+
+Phase B (Fase 3) practice groups.
+
 ## [0.1.7] — 2026-12-15
 
 Phase A (Fase 3) coverage expansion.
