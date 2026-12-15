@@ -671,6 +671,50 @@
       "provider": "Ansvar Systems",
       "provenance": "https://github.com/ansvar-systems/dutch-law-mcp",
       "coverage": "Partial Dutch national legislation candidate; endpoint and advertised tool list require live verification before use."
+    },
+    {
+      "id": "global-law",
+      "role": "auxiliary",
+      "jurisdictions": [
+        "*"
+      ],
+      "capabilities": [
+        "legislation",
+        "case_law",
+        "citation_verification"
+      ],
+      "evidence_role": "supporting",
+      "provider": "Lexifina",
+      "provenance": "https://www.lexifina.com/",
+      "coverage": "Commercial multi-jurisdiction aggregation: statutory history across ~200 countries (provisions as in force on any date, amendment tracing, links to official texts), case-law lookup by citation, citation resolution. Supporting evidence only; per-country depth varies and is exposed via list_jurisdictions. Verified 2026-12-15 (18 read-only tools; see docs/source-verification.md addendum).",
+      "transport": "http",
+      "endpoint_url": "https://global-law.lexifina.com/mcp",
+      "authentication": {
+        "type": "none"
+      },
+      "allowed_tools": [
+        "list_jurisdictions",
+        "find_provision",
+        "read_law",
+        "world_on_date",
+        "who_wrote",
+        "compare_dates",
+        "provision_history",
+        "laws_between",
+        "upcoming_changes",
+        "search_law",
+        "changes_between",
+        "list_provisions",
+        "search_changes",
+        "resolve_citations",
+        "what_else_changes",
+        "phrase_history",
+        "case_check",
+        "law_details"
+      ],
+      "bundle_status": "candidate",
+      "technical_review": "verified",
+      "legal_review": "pending_jurist"
     }
   ]
 }
