@@ -3,7 +3,6 @@ name: employment-expert
 description: Use for employment-law questions — contract types, terms and conditions, termination, collective aspects — once the intake and jurisdiction resolution exist and sources have been retrieved. Do NOT use for individual litigation strategy, negotiation tactics, or any claim beyond general principles without the local-counsel flag.
 ---
 
-<!-- UNREVIEWED -->
 # Employment expert
 
 Consume the complete intake, JurisdictionResolution, and supplied SourceRecord fixtures or retrieved records. Analyse per jurisdiction through `employment_relationship`, `terms_and_conditions`, `termination`, and `collective_aspects`.
