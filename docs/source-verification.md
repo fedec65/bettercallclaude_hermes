@@ -136,3 +136,15 @@ Proposed by the maintainer from a marketplace listing ([mcpmarket.com/server/glo
 - Fit assessment: a multi-jurisdiction **commercial aggregator** — the closest registry analog is `lawstronaut` (supporting/auxiliary, operator-provided). It is not an official national source, so `evidence_role: "primary_law"` would overstate it; the honest role is supporting aggregation with links to official texts. Case-law depth appears thin in the sample (most listed countries show 1 legislation corpus, 0 case law) — per-country depth is exposed by `list_jurisdictions` and must be checked before any tier upgrade. Temporal tools (`world_on_date`, `provision_history`, `changes_between`) are unique in the catalog and directly serve `/intl-horizon`.
 - Verdict: verified (technically)
 - Registry action if admitted as a candidate: new entry `global-law`, `role: auxiliary`, `jurisdictions: ["*"]`, `capabilities: legislation/case_law/citation_verification` (to be confirmed per corpus), `evidence_role: supporting`, `authentication: none`, `bundle_status: candidate`, `technical_review: verified`, `legal_review: pending_jurist`, plus spec §9 update. Not one of the original ten candidates — maintainer decision required to add.
+
+## Addendum — legal-data-hunter, scouted 2026-12-15 after Task 1
+
+Proposed by the maintainer from a PulseMCP listing ([pulsemcp.com/servers/legal-data-hunter](https://www.pulsemcp.com/servers/legal-data-hunter)). Verified live by the controller with direct probes.
+
+- Endpoint tested: <https://legaldatahunter.com/mcp>
+- Operator: GitHub user `ZachLaik` (per the self-maintained server.json `io.github.ZachLaik/legal-data-hunter`). Note: that GitHub repository currently returns 404 — provenance is opaque beyond the listing. "Official" on PulseMCP refers to the listing being self-maintained, not to an institutional source.
+- HTTP status observed: 401 `{"error":{"code":-32001,"message":"Authentication required"}}` on `initialize` (API key required, matching the listing). Tools not inspectable without a key.
+- Coverage claim (listing): 18M+ legal documents — case law, legislation, doctrine — across 110+ countries; free tier + paid plan; popularity rank #463 on PulseMCP.
+- Hygiene note: `www.legaldatahunter.com` serves an **expired TLS certificate** (the apex certificate is valid). Minor, but worth noting for a service handling queries.
+- Fit assessment: commercial multi-jurisdiction aggregator — same class as `lawstronaut` and the Lexifina `global-law` addendum: `auxiliary` / `evidence_role: supporting`, never `primary_law`. Breadth claim is comparable to global-law; provenance transparency is worse (no visible repo/operator entity). Verdict: endpoint-found-unverified-auth.
+- Registry action if admitted as a candidate: new entry `legal-data-hunter`, `role: auxiliary`, `jurisdictions: ["*"]`, `capabilities: legislation/case_law/legal_doctrine` (to confirm with a key), `evidence_role: supporting`, `authentication: {type: "api_key"}`, `bundle_status: candidate`, `technical_review: unverified` (tools not inspectable anonymously), `legal_review: pending_jurist`, plus spec §9 update. Maintainer decision required.
