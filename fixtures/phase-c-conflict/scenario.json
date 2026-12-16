@@ -1,0 +1,33 @@
+{
+  "run_id": "2026-12-16-phase-c-conflict",
+  "new_matter_id": "matter-beta",
+  "parties": ["NewClient AG"],
+  "adverse_parties": ["ExampleCo"],
+  "existing_matters": {
+    "matter-alpha": {
+      "matter_id": "matter-alpha",
+      "opened_at": "2026-12-16T09:00:00Z",
+      "status": "open",
+      "intake": {
+        "parties": ["ExampleCo Ltd"],
+        "adverse_parties": ["Stranger GmbH"],
+        "conflict_check": "clear",
+        "conflict_detail": []
+      },
+      "research_log": [],
+      "drafts": [],
+      "decisions": [],
+      "supervision": []
+    }
+  },
+  "delivery_runs": [
+    {
+      "args": {
+        "deliverable": {"run_id": "2026-12-16-phase-c-conflict"},
+        "findings": [],
+        "gatekeeper": {},
+        "citation": {}
+      }
+    }
+  ]
+}

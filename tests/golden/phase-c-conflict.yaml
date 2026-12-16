@@ -1,0 +1,10 @@
+id: phase-c-conflict
+kind: firm-gate
+description: Synthetic firm-function fixture; a new matter whose adverse party is the client of an existing matter yields confirmed_conflict, which blocks live retrieval and delivery.
+fixture: fixtures/phase-c-conflict/scenario.json
+review_status: pending_jurist
+expected:
+  conflict_check: confirmed_conflict
+  research_success: false
+  delivery_allowed: [false]
+  error_contains: confirmed conflict
