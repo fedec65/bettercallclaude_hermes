@@ -59,7 +59,7 @@ def new_matter(matter_id):
 def load_matter(path):
     try:
         matter = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
         raise MatterError(f"Matter file {path.name} is missing or corrupt: {error}.")
     if not isinstance(matter, dict) or matter.get("matter_id") is None:
         raise MatterError(f"Matter file {path.name} is not a valid matter record.")

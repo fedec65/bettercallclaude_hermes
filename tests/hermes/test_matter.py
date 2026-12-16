@@ -48,6 +48,9 @@ class MatterCoreTests(unittest.TestCase):
             path.write_text("{not json", encoding="utf-8")
             with self.assertRaises(MatterError):
                 load_matter(path)
+            path.write_bytes(b"\xff\xfe invalid utf-8")
+            with self.assertRaises(MatterError):
+                load_matter(path)
             with self.assertRaises(MatterError):
                 load_matter(Path(directory) / "missing.matter.json")
 
