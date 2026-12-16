@@ -1,11 +1,10 @@
 import json
 import os
 import tempfile
+import unittest
 from unittest.mock import patch
 
 from hermes_bcc.matter import matter_store
-import unittest
-
 from hermes_bcc.research import register_research_tool, research_query
 
 
@@ -224,8 +223,6 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(allowed_context.calls[0]["tool"], "lawvable_search_skills")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class ResearchMatterGateTests(unittest.TestCase):
@@ -273,3 +270,7 @@ class ResearchMatterGateTests(unittest.TestCase):
                 self.assertEqual(result["contract"], "AgentError")
                 self.assertEqual(result["code"], "privacy_blocked")
                 self.assertEqual(context.calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
