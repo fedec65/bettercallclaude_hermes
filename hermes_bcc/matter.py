@@ -57,6 +57,7 @@ def new_matter(matter_id):
 
 
 MATTER_SECTIONS = ("matter_id", "opened_at", "status", "intake", "research_log", "drafts", "decisions", "supervision")
+INTAKE_SECTIONS = ("parties", "adverse_parties", "conflict_check", "conflict_detail")
 
 
 def load_matter(path):
@@ -66,8 +67,12 @@ def load_matter(path):
         raise MatterError(f"Matter file {path.name} is missing or corrupt: {error}.")
     if not isinstance(matter, dict) or any(section not in matter for section in MATTER_SECTIONS):
         raise MatterError(f"Matter file {path.name} is not a valid matter record.")
-    if not isinstance(matter["intake"], dict):
-        raise MatterError(f"Matter file {path.name} has an invalid intake section.")
+    if (
+        not isinstance(matter["intake"], dict)
+        or any(section not in matter["intake"] for section in INTAKE_SECTIONS)
+        or any(not isinstance(matter[section], list) for section in ("research_log", "drafts", "decisions", "supervision"))
+    ):
+        raise MatterError(f"Matter file {path.name} has an invalid intake or log section.")
     return matter
 
 

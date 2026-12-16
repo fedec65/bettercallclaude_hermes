@@ -56,6 +56,11 @@ class MatterCoreTests(unittest.TestCase):
             path.write_text(json.dumps({"matter_id": "m-1"}), encoding="utf-8")
             with self.assertRaises(MatterError):
                 load_matter(path)
+            broken = new_matter("m-1")
+            del broken["intake"]["parties"]
+            path.write_text(json.dumps(broken), encoding="utf-8")
+            with self.assertRaises(MatterError):
+                load_matter(path)
             with self.assertRaises(MatterError):
                 load_matter(Path(directory) / "missing.matter.json")
 
@@ -176,6 +181,48 @@ class MatterStoreToolTests(unittest.TestCase):
         matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
         again = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
         self.assertEqual(again["contract"], "AgentError")
+
+    def test_structurally_invalid_matter_fails_closed_through_tool_and_gates(self):
+        import json as _json
+        from pathlib import Path as _Path
+        broken = new_matter("m-broken")
+        del broken["intake"]["parties"]
+        (_Path(self._tmp.name) / "m-broken.matter.json").write_text(
+            _json.dumps(broken), encoding="utf-8"
+        )
+        recorded = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-broken", "run_id": "r",
+            "section": "research_log", "entry": {"ref": "x"},
+        }))
+        self.assertEqual(recorded["contract"], "AgentError")
+        self.assertEqual(recorded["code"], "matter_unavailable")
+
+        import hermes_bcc.research as research_module
+
+        class _GateContext:
+            def get_config(self, key, default=None):
+                return default
+            def call_mcp(self, server, tool, arguments=None, **kwargs):
+                return {"ok": True, "result": {"records": []}}
+
+        request = {
+            "source": "fedlex-sparql", "tool": "get_article",
+            "arguments": {"query": "characteristic performance"},
+            "privacy_review": {"status": "public", "confirmed_no_client_data": True},
+            "run_id": "r", "matter_id": "m-broken",
+        }
+        result = json.loads(research_module.research_query(_GateContext(), request))
+        self.assertEqual(result["contract"], "AgentError")
+        self.assertEqual(result["code"], "privacy_blocked")
+
+        from hermes_bcc.delivery import matter_gate_errors
+        self.assertTrue(any("failed closed" in error for error in matter_gate_errors({"matter_id": "m-broken"})))
+        from hermes_bcc.delivery import delivery_guard
+        blocked = json.loads(delivery_guard({
+            "deliverable": {"run_id": "r"}, "findings": [], "gatekeeper": {}, "citation": {},
+            "matter_id": "m-broken",
+        }))
+        self.assertFalse(blocked["delivery_allowed"])
 
     def test_filesystem_errors_fail_closed_with_envelope(self):
         import stat
