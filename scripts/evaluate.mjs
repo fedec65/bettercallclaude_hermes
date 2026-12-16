@@ -318,6 +318,63 @@ const firmGateHarness = [
   '}))',
 ].join('\n');
 
+const documentPipelineHarness = [
+  'import copy, json, sys',
+  'from pathlib import Path',
+  'try:',
+  '    import jsonschema  # noqa: F401',
+  'except ImportError:',
+  '    sys.stderr.write(',
+  '        "document-pipeline evaluation requires the Python package `jsonschema`"',
+  '        " (pip install jsonschema).\\n"',
+  '    )',
+  '    raise SystemExit(2)',
+  'from hermes_bcc.delivery import delivery_guard',
+  '',
+  'scenario = json.load(sys.stdin)',
+  'fixture = json.loads(Path("fixtures/uc2/pipeline.json").read_text(encoding="utf-8"))',
+  'stages = {stage["id"]: stage["payload"] for stage in fixture["stages"]}',
+  '',
+  'deliverable = copy.deepcopy(stages["deliverable"])',
+  'deliverable["conflict_of_laws"] = copy.deepcopy(stages["conflict"])',
+  'deliverable["sources"] = [',
+  '    copy.deepcopy(stages[key])',
+  '    for key in ("source-ldip", "source-rome-i",',
+  '                "source-lugano-jurisdiction", "source-lugano-enforcement")',
+  ']',
+  'deliverable.update(copy.deepcopy(scenario["deliverable_overrides"]))',
+  '',
+  'base = copy.deepcopy(stages["citation"])',
+  'for extra in scenario["extra_citation_results"]:',
+  '    base["results"].append(copy.deepcopy(extra))',
+  '',
+  'def summarize(citation):',
+  '    results = citation["results"]',
+  '    citation["summary"] = {',
+  '        "match": sum(r["status"] == "MATCH" for r in results),',
+  '        "partial": sum(r["status"] == "PARTIAL" for r in results),',
+  '        "mismatch": sum(r["status"] == "MISMATCH" for r in results),',
+  '        "unverified": sum(r["status"] == "UNVERIFIED" for r in results),',
+  '    }',
+  '',
+  'args = {',
+  '    "deliverable": deliverable,',
+  '    "findings": [copy.deepcopy(stages["finding-ch"]), copy.deepcopy(stages["finding-fr"])],',
+  '    "gatekeeper": copy.deepcopy(stages["gatekeeper"]),',
+  '}',
+  'deliveries = []',
+  'for run in scenario["delivery_runs"]:',
+  '    citation = copy.deepcopy(base)',
+  '    for flip in run.get("flips", []):',
+  '        for result in citation["results"]:',
+  '            if result["claim_ref"] == flip["claim_ref"]:',
+  '                result["status"] = flip["status"]',
+  '    summarize(citation)',
+  '    deliveries.append(json.loads(delivery_guard({**args, "citation": citation})))',
+  '',
+  'print(json.dumps({"deliveries": deliveries}))',
+].join('\n');
+
 async function evaluateFirmGate(golden, rootDir) {
   const scenario = JSON.parse(await readFile(join(rootDir, golden.fixture), 'utf8'));
   const expected = golden.expected;
@@ -387,6 +444,69 @@ async function evaluateFirmGate(golden, rootDir) {
   };
 }
 
+async function evaluateDocumentPipeline(golden, rootDir) {
+  const scenario = JSON.parse(await readFile(join(rootDir, golden.fixture), 'utf8'));
+  const expected = golden.expected;
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), 'bcc-document-'));
+  let actual;
+  try {
+    actual = await new Promise((resolvePromise, reject) => {
+      const child = spawn('python3', ['-c', documentPipelineHarness], {
+        cwd: rootDir,
+        env: { ...process.env, BCC_MATTER_DIR: temporaryDirectory },
+      });
+      child.stdout.setEncoding('utf8');
+      child.stderr.setEncoding('utf8');
+      let stdout = '';
+      let stderr = '';
+      const timer = setTimeout(() => {
+        child.kill('SIGKILL');
+        reject(new Error('document-pipeline harness timed out after 30000 ms'));
+      }, 30000);
+      child.stdout.on('data', (data) => { stdout += data; });
+      child.stderr.on('data', (data) => { stderr += data; });
+      child.on('error', (error) => { clearTimeout(timer); reject(error); });
+      child.on('close', (code) => {
+        clearTimeout(timer);
+        if (code !== 0) {
+          reject(new Error(`document-pipeline harness exited ${code}: ${stderr || stdout}`));
+          return;
+        }
+        try {
+          resolvePromise(JSON.parse(stdout));
+        } catch {
+          reject(new Error(`document-pipeline harness returned invalid JSON: ${stdout}`));
+        }
+      });
+      child.stdin.write(JSON.stringify(scenario));
+      child.stdin.end();
+    });
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
+  }
+
+  assert.deepEqual(
+    actual.deliveries.map((delivery) => delivery.delivery_allowed),
+    expected.delivery_allowed,
+  );
+  if (expected.error_contains) {
+    assert.ok(
+      actual.deliveries.some(
+        (delivery) => (delivery.errors ?? []).some((error) => error.includes(expected.error_contains)),
+      ),
+      `expected an error containing ${expected.error_contains}`,
+    );
+  }
+  console.log(`${golden.id.toUpperCase()} fixture PASS (review_status: ${golden.review_status})`);
+  return {
+    id: golden.id,
+    kind: 'document-pipeline',
+    review_status: golden.review_status,
+    status: 'pass',
+    samples: emptySamples(),
+  };
+}
+
 export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {
   if (!/^[a-z0-9-]+$/.test(caseId)) {
     throw new Error(`Invalid golden case '${caseId}'`);
@@ -411,6 +531,9 @@ export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {
   }
   if (golden.kind === 'firm-gate') {
     return evaluateFirmGate(golden, rootDir);
+  }
+  if (golden.kind === 'document-pipeline') {
+    return evaluateDocumentPipeline(golden, rootDir);
   }
   return evaluatePipeline(caseId, golden, rootDir);
 }
