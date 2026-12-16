@@ -1,0 +1,8 @@
+id: document-memo
+kind: document-pipeline
+description: Synthetic multi-section memo drafted from the packaged UC2 fixture sources; a MISMATCH in the Executive summary section blocks delivery with section-granular errors, a fully section-verified memo passes.
+fixture: fixtures/document-memo/pipeline.json
+review_status: pending_jurist
+expected:
+  delivery_allowed: [false, true]
+  error_contains: Executive summary

@@ -116,7 +116,7 @@ test('all-golden evaluation writes measured aggregate metrics', async () => {
 
   const { readFile } = await import('node:fs/promises');
   const report = JSON.parse(await readFile(`${projectRoot}/dist/evaluation-report.json`, 'utf8'));
-  assert.deepEqual(report.cases.map((item) => item.id), ['mcp-routing', 'mvp-catalog', 'phase-c-conflict', 'phase-c-supervision', 'practice-corporate', 'practice-data-protection', 'practice-employment', 'practice-litigation', 'routing-fr-legifrance', 'routing-gb-openlaw', 'uc2']);
+  assert.deepEqual(report.cases.map((item) => item.id), ['document-memo', 'mcp-routing', 'mvp-catalog', 'phase-c-conflict', 'phase-c-supervision', 'practice-corporate', 'practice-data-protection', 'practice-employment', 'practice-litigation', 'routing-fr-legifrance', 'routing-gb-openlaw', 'uc2']);
   assert.equal(report.metrics.citation_accuracy.numerator, 23);
   assert.equal(report.metrics.citation_accuracy.denominator, 23);
   assert.equal(report.metrics.coverage_tier_accuracy.value, 1);
