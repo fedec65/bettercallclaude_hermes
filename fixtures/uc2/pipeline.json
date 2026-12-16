@@ -496,7 +496,9 @@
           "Risultato di ricerca basato esclusivamente su fixture ufficiali registrate; non costituisce consulenza legale.",
           "Prima di utilizzare il risultato in una materia reale, consultare un avvocato francese e verificare il contratto e la procedura completi."
         ],
-        "files": []
+        "files": [],
+        "artifact_type": "memo",
+        "open_placeholders": []
       }
     },
     {

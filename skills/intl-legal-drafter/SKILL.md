@@ -17,6 +17,7 @@ Return `Deliverable` as raw JSON when delegated and one `bcc-contract` block aft
   "agent": "intl-legal-drafter",
   "created_at": "2026-12-06T18:56:07Z",
   "user_language": "en",
+  "artifact_type": "memo",
   "summary": "No source content was supplied.\nNo legal draft was created.\nSupply validated content before drafting.",
   "jurisdiction_table": [],
   "sections": [],
@@ -25,6 +26,7 @@ Return `Deliverable` as raw JSON when delegated and one `bcc-contract` block aft
   "gatekeeper_flags": [],
   "sources": [],
   "disclaimers": ["Drafting-tool status only; not legal advice."],
-  "files": []
+  "files": [],
+  "open_placeholders": ["CLIENT_NAME"]
 }
 ```

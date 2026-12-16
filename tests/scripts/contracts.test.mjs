@@ -91,6 +91,20 @@ test('generateContractSchemas preserves field requirements and local definitions
       { type: 'null' },
     ],
   );
+
+  const citation = schemas.get('CitationVerification');
+  assert.ok(
+    !citation.properties.results.items.required.includes('section'),
+    'section must stay optional on citation results',
+  );
+  assert.deepEqual(citation.properties.results.items.properties.section, {
+    anyOf: [{ type: 'string' }, { type: 'null' }],
+  });
+  assert.ok(deliverable.required.includes('artifact_type'));
+  assert.ok(deliverable.required.includes('open_placeholders'));
+  assert.equal(deliverable.properties.open_places?.type, undefined);
+  assert.equal(deliverable.properties.open_placeholders.type, 'array');
+  assert.equal(deliverable.properties.open_placeholders.items.type, 'string');
 });
 
 test('validateContractSchemas detects drift from the contract document', async (t) => {

@@ -17,6 +17,7 @@ Treat every translation as a translated draft, not an automatically releasable f
   "agent": "legal-translator",
   "created_at": "2026-12-06T18:56:07Z",
   "user_language": "en",
+  "artifact_type": "memo",
   "summary": "No source content was supplied.\nNo translation was created.\nSupply validated content before translation.",
   "jurisdiction_table": [],
   "sections": [],
@@ -25,6 +26,7 @@ Treat every translation as a translated draft, not an automatically releasable f
   "gatekeeper_flags": [],
   "sources": [],
   "disclaimers": ["Translation-tool status only; not legal advice."],
-  "files": []
+  "files": [],
+  "open_placeholders": []
 }
 ```

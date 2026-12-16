@@ -223,7 +223,9 @@
           "Synthetic fixture result; not legal advice.",
           "Consult qualified counsel before any real use."
         ],
-        "files": []
+        "files": [],
+        "artifact_type": "memo",
+        "open_placeholders": []
       }
     },
     {
