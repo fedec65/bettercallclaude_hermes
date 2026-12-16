@@ -6,6 +6,7 @@ requires_hermes: ">=0.21.6"
 provides_tools:
   - bcc_delegate_contract
   - bcc_delivery_guard
+  - bcc_matter_store
   - bcc_research_query
   - bcc_source_select
 provides_hooks:

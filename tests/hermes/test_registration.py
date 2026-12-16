@@ -152,6 +152,7 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(set(context.tools), {
             "bcc_delegate_contract",
             "bcc_delivery_guard",
+            "bcc_matter_store",
             "bcc_research_query",
             "bcc_source_select",
         })

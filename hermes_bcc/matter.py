@@ -144,3 +144,115 @@ def supervision_decision(matter, deliverable_ref):
         if entry.get("deliverable_ref") == deliverable_ref:
             return entry.get("decision")
     return None
+
+
+def _matter_error(run_id, error):
+    return {
+        "contract": "AgentError",
+        "version": "0.1",
+        "run_id": run_id or "matter-store",
+        "agent": "matter-manager",
+        "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "code": "matter_unavailable",
+        "message": str(error),
+        "recoverable": True,
+        "suggested_next_step": (
+            "Correct the matter operation or configure BCC_MATTER_DIR; "
+            "do not retry against a corrupt matter file."
+        ),
+    }
+
+
+def _other_matters(current_id):
+    others = {}
+    for path in sorted(matter_dir().glob("*.matter.json")):
+        if path.stem.removesuffix(".matter") == current_id:
+            continue
+        other = load_matter(path)
+        others[other["matter_id"]] = other
+    return others
+
+
+def _record(matter, section, entry):
+    if section == "intake":
+        if not isinstance(entry, dict):
+            raise MatterError("intake entry must be an object with parties/adverse_parties.")
+        if "parties" in entry:
+            matter["intake"]["parties"] = entry["parties"]
+        if "adverse_parties" in entry:
+            matter["intake"]["adverse_parties"] = entry["adverse_parties"]
+        result, detail = conflict_check(
+            matter["intake"]["parties"],
+            matter["intake"]["adverse_parties"],
+            _other_matters(matter["matter_id"]),
+        )
+        matter["intake"]["conflict_check"] = result
+        matter["intake"]["conflict_detail"] = detail
+        return
+    if section in {"research_log", "drafts", "decisions"}:
+        matter[section].append(entry)
+        return
+    if section == "supervision":
+        required = {"deliverable_ref", "decision", "approved_by", "approved_at"}
+        if not isinstance(entry, dict) or not required.issubset(entry):
+            raise MatterError(f"supervision entry requires {sorted(required)}.")
+        if entry["decision"] not in {"approved", "rejected"}:
+            raise MatterError("supervision decision must be approved or rejected.")
+        matter["supervision"].append(entry)
+        return
+    raise MatterError(f"Unknown record section {section!r}.")
+
+
+def matter_store(args):
+    run_id = args.get("run_id")
+    operation = args.get("operation")
+    matter_id = args.get("matter_id")
+    try:
+        if operation == "open":
+            path = matter_path(matter_id)
+            if path.exists():
+                raise MatterError(f"Matter {matter_id} already exists.")
+            matter = new_matter(matter_id)
+            save_matter(path, matter)
+        elif operation in {"record", "continue", "close", "read"}:
+            path = matter_path(matter_id)
+            matter = load_matter(path)
+            if operation == "record":
+                _record(matter, args.get("section"), args.get("entry"))
+                save_matter(path, matter)
+            elif operation == "close":
+                matter["status"] = "closed"
+                save_matter(path, matter)
+        else:
+            raise MatterError(f"Unknown operation {operation!r}.")
+    except MatterError as error:
+        return json.dumps(_matter_error(run_id, error), ensure_ascii=False)
+    return json.dumps({"success": True, "matter": matter}, ensure_ascii=False)
+
+
+def register_matter_store(ctx):
+    ctx.register_tool(
+        "bcc_matter_store",
+        toolset="bettercallclaude-international",
+        schema={
+            "name": "bcc_matter_store",
+            "description": (
+                "Open, record, continue, close, or read a local matter file. "
+                "Local filesystem only: this tool never makes network calls."
+            ),
+            "parameters": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "operation": {"type": "string"},
+                    "matter_id": {"type": "string"},
+                    "section": {"type": "string"},
+                    "entry": {"type": "object"},
+                    "run_id": {"type": "string"},
+                },
+                "required": ["operation", "matter_id"],
+            },
+        },
+        handler=matter_store,
+        description="Local-only matter management; never touches the network.",
+    )

@@ -11,8 +11,10 @@ from hermes_bcc.matter import (
     load_matter,
     matter_dir,
     matter_path,
+    matter_store,
     new_matter,
     normalize_party_name,
+    register_matter_store,
     save_matter,
     supervision_decision,
 )
@@ -89,6 +91,102 @@ class MatterCoreTests(unittest.TestCase):
         ]}
         self.assertEqual(supervision_decision(matter, "d1"), "approved")
         self.assertIsNone(supervision_decision(matter, "d3"))
+
+
+
+class MatterStoreToolTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        patcher = patch.dict(os.environ, {"BCC_MATTER_DIR": self._tmp.name})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_open_record_read_close_lifecycle(self):
+        opened = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
+        self.assertTrue(opened["success"])
+        self.assertEqual(opened["matter"]["status"], "open")
+
+        recorded = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake",
+            "entry": {"parties": ["Client AG"], "adverse_parties": ["Opponent Srl"]},
+        }))
+        self.assertTrue(recorded["success"])
+        self.assertEqual(recorded["matter"]["intake"]["conflict_check"], "clear")
+
+        for section in ("research_log", "drafts", "decisions"):
+            result = json.loads(matter_store({
+                "operation": "record", "matter_id": "m-1", "run_id": "r",
+                "section": section, "entry": {"ref": section},
+            }))
+            self.assertTrue(result["success"], result)
+
+        read = json.loads(matter_store({"operation": "read", "matter_id": "m-1", "run_id": "r"}))
+        self.assertEqual(read["matter"]["research_log"], [{"ref": "research_log"}])
+
+        closed = json.loads(matter_store({"operation": "close", "matter_id": "m-1", "run_id": "r"}))
+        self.assertEqual(closed["matter"]["status"], "closed")
+        self.assertTrue(json.loads(matter_store({"operation": "read", "matter_id": "m-1", "run_id": "r"}))["success"])
+
+    def test_record_intake_computes_confirmed_conflict_against_existing_matter(self):
+        first = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
+        self.assertTrue(first["success"])
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["ExampleCo Ltd"], "adverse_parties": []},
+        })
+        matter_store({"operation": "open", "matter_id": "m-2", "run_id": "r"})
+        second = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-2", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["NewClient AG"], "adverse_parties": ["ExampleCo"]},
+        }))
+        self.assertEqual(second["matter"]["intake"]["conflict_check"], "confirmed_conflict")
+        self.assertEqual(second["matter"]["intake"]["conflict_detail"][0]["matched_matter"], "m-1")
+
+    def test_record_supervision_requires_approval_fields(self):
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        bad = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision", "entry": {"decision": "approved"},
+        }))
+        self.assertEqual(bad["contract"], "AgentError")
+        good = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision",
+            "entry": {
+                "deliverable_ref": "d1", "decision": "approved",
+                "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
+            },
+        }))
+        self.assertTrue(good["success"], good)
+
+    def test_unknown_operation_and_unconfigured_dir_fail_closed(self):
+        bad_op = json.loads(matter_store({"operation": "delete", "matter_id": "m-1", "run_id": "r"}))
+        self.assertEqual(bad_op["contract"], "AgentError")
+        with patch.dict(os.environ, {}, clear=True):
+            result = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
+        self.assertEqual(result["contract"], "AgentError")
+        self.assertIn("BCC_MATTER_DIR", result["message"])
+
+    def test_duplicate_open_fails(self):
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        again = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
+        self.assertEqual(again["contract"], "AgentError")
+
+    def test_tool_registration(self):
+        class Context:
+            def register_tool(self, name, toolset, schema, handler, **kwargs):
+                self.name = name
+                self.toolset = toolset
+                self.handler = handler
+
+        context = Context()
+        register_matter_store(context)
+        self.assertEqual(context.name, "bcc_matter_store")
+        self.assertEqual(context.toolset, "bettercallclaude-international")
+        result = json.loads(context.handler({"operation": "open", "matter_id": "m-reg", "run_id": "r"}))
+        self.assertTrue(result["success"])
 
 
 if __name__ == "__main__":
