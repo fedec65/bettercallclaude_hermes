@@ -56,13 +56,18 @@ def new_matter(matter_id):
     }
 
 
+MATTER_SECTIONS = ("matter_id", "opened_at", "status", "intake", "research_log", "drafts", "decisions", "supervision")
+
+
 def load_matter(path):
     try:
         matter = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, UnicodeDecodeError) as error:
         raise MatterError(f"Matter file {path.name} is missing or corrupt: {error}.")
-    if not isinstance(matter, dict) or matter.get("matter_id") is None:
+    if not isinstance(matter, dict) or any(section not in matter for section in MATTER_SECTIONS):
         raise MatterError(f"Matter file {path.name} is not a valid matter record.")
+    if not isinstance(matter["intake"], dict):
+        raise MatterError(f"Matter file {path.name} has an invalid intake section.")
     return matter
 
 
@@ -71,6 +76,8 @@ def save_matter(path, matter):
 
 
 def normalize_party_name(name):
+    # Known limitation: single-letter tokens (initials like "A. Smith", "I.B.M.")
+    # are dropped, so such names match on their remaining tokens only.
     decomposed = unicodedata.normalize("NFKD", name or "")
     ascii_only = "".join(char for char in decomposed if not unicodedata.combining(char))
     tokens = re.findall(r"[a-z0-9]+", ascii_only.lower())
@@ -174,6 +181,8 @@ def _other_matters(current_id):
 
 
 def _record(matter, section, entry):
+    if section is None:
+        raise MatterError("record requires a section (intake, research_log, drafts, decisions, supervision).")
     if section == "intake":
         if not isinstance(entry, dict):
             raise MatterError("intake entry must be an object with parties/adverse_parties.")
@@ -244,9 +253,9 @@ def register_matter_store(ctx):
                 "type": "object",
                 "additionalProperties": False,
                 "properties": {
-                    "operation": {"type": "string"},
+                    "operation": {"type": "string", "enum": ["open", "record", "continue", "close", "read"]},
                     "matter_id": {"type": "string"},
-                    "section": {"type": "string"},
+                    "section": {"type": "string", "enum": ["intake", "research_log", "drafts", "decisions", "supervision"]},
                     "entry": {"type": "object"},
                     "run_id": {"type": "string"},
                 },

@@ -19,7 +19,7 @@ Le tre funzioni che ogni studio reale ha e il plugin non ha:
 MatterIntake (contratto §1 esteso)
     └─ parties[], adverse_parties[] → conflict_check: clear|potential_conflict|confirmed_conflict
 
-bcc_matter_store (NUOVO tool nativo, 4° tool del plugin)
+bcc_matter_store (NUOVO tool nativo, 5° tool del plugin)
     └─ open | record | continue | close | read — solo FS locale, zero rete, zero MCP interni
 
 bcc_research_query (ESISTENTE, + gate)

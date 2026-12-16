@@ -3,6 +3,10 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const dialect = 'https://json-schema.org/draft/2020-12/schema';
+// Source of truth for MatterIntake required fields: the generator would
+// otherwise make every example property required. When extending the
+// MatterIntake contract, add new required keys here AND to the assertion in
+// tests/scripts/contracts.test.mjs, or the keys will be silently dropped.
 const matterIntakeRequired = new Set([
   'contract',
   'version',

@@ -1042,7 +1042,7 @@ git commit -m "feat(delivery): matter gates — confirmed-conflict block and pra
 **Interfaces:**
 
 - Consumes: `skill_invocation` pattern (reads `skills/<command_name>/SKILL.md`); `bcc_matter_store` (Task 3).
-- Produces: command set becomes the 12 existing + `intl-matter` + `intl-supervise`. Native shared skills go 34 → 36 (catalog golden fact update).
+- Produces: command set becomes the 11 existing + `intl-matter` + `intl-supervise` = 13. Native shared skills go 34 → 36 (catalog golden fact update).
 
 Naming note: the design doc sketched `/bcc:matter`; the plan uses `/intl-matter` and `/intl-supervise` to comply with the standing command namespace (`docs/AGENTS.md` §2.3/§6.1 — all native commands are `intl-*`). Semantics unchanged.
 

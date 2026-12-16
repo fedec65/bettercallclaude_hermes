@@ -56,11 +56,11 @@ def matter_gate_errors(args):
         )
     if args.get("practice"):
         deliverable_ref = args.get("deliverable_ref") or args["deliverable"].get("run_id")
-        if supervision_decision(matter, deliverable_ref) != "approved":
-            state = supervision_decision(matter, deliverable_ref) or "pending"
+        state = supervision_decision(matter, deliverable_ref)
+        if state != "approved":
             errors.append(
                 f"Practice deliverable {deliverable_ref} requires responsible-attorney approval "
-                f"(current state: {state}); approve or reject with /intl-supervise."
+                f"(current state: {state or 'pending'}); approve or reject with /intl-supervise."
             )
     return errors
 
