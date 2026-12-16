@@ -360,7 +360,7 @@ async function evaluateFirmGate(golden, rootDir) {
   if (expected.error_contains) {
     assert.ok(
       actual.deliveries.some(
-        (delivery) => delivery.errors.some((error) => error.includes(expected.error_contains)),
+        (delivery) => (delivery.errors ?? []).some((error) => error.includes(expected.error_contains)),
       ),
       `expected an error containing ${expected.error_contains}`,
     );
@@ -375,7 +375,8 @@ async function evaluateFirmGate(golden, rootDir) {
   };
 }
 
-export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {  if (!/^[a-z0-9-]+$/.test(caseId)) {
+export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {
+  if (!/^[a-z0-9-]+$/.test(caseId)) {
     throw new Error(`Invalid golden case '${caseId}'`);
   }
   const goldenPath = join(rootDir, 'tests', 'golden', `${caseId}.yaml`);
