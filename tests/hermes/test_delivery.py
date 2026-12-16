@@ -429,6 +429,15 @@ class DocumentPlaceholderTests(unittest.TestCase):
         self.assertEqual(len([e for e in result["errors"] if "[DUP_TOKEN]" in e]), 1, result["errors"])
         self.assertEqual(len([e for e in result["errors"] if "S-NOPE-1" in e]), 1, result["errors"])
 
+    def test_markdown_link_labels_are_not_placeholders(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "See [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj). Claim for [CLIENT_NAME]."}]
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertFalse(any("[GDPR]" in error for error in result["errors"]), result["errors"])
+        self.assertTrue(any("[CLIENT_NAME]" in error for error in result["errors"]))
+
 
 class DocumentSectionCitationTests(unittest.TestCase):
     def _document_args(self):
@@ -532,6 +541,13 @@ class DocumentSectionCitationTests(unittest.TestCase):
         result = json.loads(delivery_guard(args))
         self.assertFalse(result["delivery_allowed"])
         self.assertTrue(any("schema" in error.lower() for error in result["errors"]))
+
+    def test_duplicate_section_headings_fail_closed(self):
+        args = self._document_args()
+        args["deliverable"]["sections"][1]["heading"] = "Executive summary"
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("Duplicate section heading" in error for error in result["errors"]))
 
 
 if __name__ == "__main__":

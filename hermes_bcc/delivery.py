@@ -12,6 +12,7 @@ PRACTICE_CONTRACTS = {
 
 SOURCE_PLACEHOLDER = re.compile(r"\{\{source:([^}]*)\}\}")
 FACT_PLACEHOLDER = re.compile(r"\[([A-Z][A-Z0-9_]+)\]")
+MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
 
 
 def practice_claim_pairs(payloads):
@@ -45,7 +46,7 @@ def document_gate_errors(deliverable):
     declared = set(deliverable.get("open_placeholders") or [])
     for section in deliverable.get("sections", []):
         heading = section.get("heading", "<unknown>")
-        body = section.get("body_markdown", "")
+        body = MARKDOWN_LINK.sub("", section.get("body_markdown", ""))
         for reference in dict.fromkeys(SOURCE_PLACEHOLDER.findall(body)):
             if reference not in source_ids:
                 errors.append(
@@ -71,7 +72,13 @@ def section_citation_errors(deliverable, citation):
     """
     errors = []
     results = citation.get("results", [])
-    headings = {section.get("heading") for section in deliverable.get("sections", [])}
+    headings = [section.get("heading") for section in deliverable.get("sections", [])]
+    for heading in sorted({h for h in headings if h is not None and headings.count(h) > 1}):
+        errors.append(
+            f'Duplicate section heading "{heading}"; '
+            "section-scoped citation results would be ambiguous."
+        )
+    headings = set(headings)
     for result in results:
         section = result.get("section")
         if section is not None and section not in headings:
