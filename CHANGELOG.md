@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+Phase D (Fase 3) document pipeline.
+
+- Add the `intl-legal-drafter` template library (`memo`, `legal-opinion`, `nda-skeleton`, `governing-law-clause`): structure only, no legal facts; `/intl-draft` asks for the instrument and loads the matching template.
+- Extend `Deliverable` with `artifact_type` and required `open_placeholders`; extend `CitationVerification` results with an optional `section` for section-scoped verification.
+- The delivery guard now verifies documents section by section: every `{{source:<id>}}` assertion needs a matching section-scoped citation result, every `[PLACEHOLDER]` must be declared, and the whole document fails closed on any blocked section.
+- Add the `document-pipeline` golden kind and the `document-memo` synthetic golden (multi-section memo from the UC2 fixture), pending jurist approval (gate GD-1).
+
 ## [0.1.9] — 2026-12-16
 
 Phase C (Fase 3) firm functions.

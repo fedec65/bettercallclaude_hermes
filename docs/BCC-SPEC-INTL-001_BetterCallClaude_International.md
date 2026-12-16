@@ -129,7 +129,7 @@ Le funzioni di studio vivono solo nell'adapter nativo. Il tool `bcc_matter_store
 | `local-counsel-gatekeeper` | **Nuovo — chiave** | Bozza di risposta + tier | Segnalazioni "consultare avvocato locale" | Blocca affermazioni non supportate da fonti nel tier C |
 | `intl-legal-researcher` | Riusato | Query | Memo di ricerca con fonti | Usa Lawstronaut + fonti per Paese |
 | `intl-citation-specialist` | Riusato | Citazioni | Citazioni formattate per Paese | Formati dal country pack |
-| `intl-legal-drafter` | Riusato | Piano + ricerca | Contratti, pareri, memo | Clausole legge applicabile / arbitrato |
+| `intl-legal-drafter` | Riusato | Piano + ricerca | Contratti, pareri, memo | Libreria di quattro template (memo, parere, scheletro NDA, clausola legge applicabile), solo struttura: i documenti citano le fonti inline come `{{source:<id>}}` e dichiarano i placeholder rimanenti in `Deliverable.open_placeholders` |
 | `legal-translator` | Riusato | Testo | Traduzione giuridica | Termdat / IATE ove disponibili |
 | `compliance-officer` | Riusato | Questione regolamentare | Gap analysis | Sanzioni via OpenSanctions |
 | `advocate` / `adversary` / `judicial-analyst` | Riusati | Posizione | Analisi avversariale con probabilità | Struttura del ragionamento adattata alla famiglia giuridica |
@@ -272,6 +272,7 @@ Il routing Anwaltsgeheimnis delle edizioni nazionali viene generalizzato in **pr
 |---|---|
 | Coverage tier | Obbligatorio su ogni risposta e per ogni giurisdizione |
 | Verifica citazioni | `citation-content-verify` obbligatorio prima della consegna; MISMATCH o UNVERIFIED bloccano la consegna automatica; il tool nativo `bcc_delivery_guard` ricontrolla report, memo e warning prima del rilascio, richiede ogni coppia claim/fonte, conserva gli ID esistenti dei finding indipendentemente dall'ordine del memo e allinea i tier ai finding |
+| Verifica documenti sezione per sezione | Ogni asserzione `{{source:...}}` in una sezione richiede un risultato di verifica citazioni con lo stesso `section`; i placeholder sorgente non risolti e i placeholder fattuali non dichiarati bloccano la consegna; l'intero documento resta fail-closed (una sezione bloccata blocca il documento) |
 | Gatekeeper | Ogni affermazione in tier C porta la segnalazione "consultare avvocato locale" |
 | Esercizio abusivo della professione (UPL) | Avvertenze adattate alla giurisdizione dell'utente e a quelle trattate; nessuna formulazione da "consulenza legale" |
 | Datazione | Ogni fonte con data di consultazione; avviso se la fonte non è consolidata |
