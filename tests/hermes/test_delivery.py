@@ -197,7 +197,10 @@ class DeliveryMatterGateTests(unittest.TestCase):
     def _matter_dir(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        patcher = patch.dict(os.environ, {"BCC_MATTER_DIR": tmp.name})
+        patcher = patch.dict(
+            os.environ,
+            {"BCC_MATTER_DIR": tmp.name, "BCC_ATTORNEYS": "responsible-attorney"},
+        )
         patcher.start()
         self.addCleanup(patcher.stop)
         return tmp.name
@@ -270,6 +273,44 @@ class DeliveryMatterGateTests(unittest.TestCase):
         allowed = json.loads(delivery_guard(args))
         self.assertTrue(allowed["delivery_allowed"], allowed["errors"])
 
+    def test_supervision_approval_binds_to_the_deliverable_run_id(self):
+        self._matter_dir()
+        self._open_matter("m-1", ["Client AG"], ["Opponent Srl"])
+        practice = [{
+            "contract": "CorporateAnalysis", "version": "0.1",
+            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
+            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
+                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
+            "transactions": [], "regulatory_filings": [],
+            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
+        }]
+        args = valid_args()
+        args["practice"] = practice
+        args["citation"]["results"].append({
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1", "source_ref": "S-FIX-1",
+            "citation_as_written": "x", "citation_normalised": "x",
+            "exists": "yes", "status": "MATCH", "note": "",
+        })
+        args["citation"]["summary"]["match"] += 1
+        args["matter_id"] = "m-1"
+        run_id = args["deliverable"]["run_id"]
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision",
+            "entry": {
+                "deliverable_ref": run_id, "decision": "approved",
+                "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
+            },
+        })
+
+        spoofed = json.loads(delivery_guard({**args, "deliverable_ref": "another-draft"}))
+        self.assertFalse(spoofed["delivery_allowed"])
+        self.assertTrue(any("does not match" in error for error in spoofed["errors"]))
+
+        args.pop("deliverable_ref", None)
+        allowed = json.loads(delivery_guard(args))
+        self.assertTrue(allowed["delivery_allowed"], allowed["errors"])
+
     def test_rejected_supervision_blocks_and_absent_matter_id_keeps_old_behavior(self):
         self._matter_dir()
         self._open_matter("m-1", ["Client AG"], ["Opponent Srl"])
@@ -289,12 +330,13 @@ class DeliveryMatterGateTests(unittest.TestCase):
         })
         args["citation"]["summary"]["match"] += 1
         args["matter_id"] = "m-1"
-        args["deliverable_ref"] = "d1"
+        run_id = args["deliverable"]["run_id"]
+        args["deliverable_ref"] = run_id
         matter_store({
             "operation": "record", "matter_id": "m-1", "run_id": "r",
             "section": "supervision",
             "entry": {
-                "deliverable_ref": "d1", "decision": "rejected",
+                "deliverable_ref": run_id, "decision": "rejected",
                 "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
             },
         })

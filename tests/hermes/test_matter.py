@@ -70,6 +70,33 @@ class MatterCoreTests(unittest.TestCase):
         self.assertEqual(normalize_party_name("EXAMPLECO, Ltd."), "exampleco")
         self.assertEqual(normalize_party_name("Two Words AG"), "two words")
 
+    def test_normalization_keeps_non_latin_names_and_they_conflict_exactly(self):
+        self.assertEqual(normalize_party_name("Ромашка"), "ромашка")
+        other = {"matter-alpha": {"intake": {"parties": ["Ромашка"], "adverse_parties": []}}}
+        result, _ = conflict_check(["NewClient AG"], ["Ромашка"], other)
+        self.assertEqual(result, "confirmed_conflict")
+
+    def test_leading_form_like_token_is_not_promoted_to_confirmed_conflict(self):
+        # "SA" is a legal form only in suffix position; as a leading token it may
+        # be a genuine name component, so an exact block must not rely on it.
+        other = {"matter-alpha": {"intake": {"parties": ["Finance Ltd"], "adverse_parties": []}}}
+        result, _ = conflict_check(["NewClient AG"], ["SA Finance"], other)
+        self.assertNotEqual(result, "confirmed_conflict")
+
+    def test_failed_save_leaves_existing_record_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "m-1.matter.json"
+            matter = new_matter("m-1")
+            matter["research_log"].append({"ref": "original"})
+            save_matter(path, matter)
+            if os.name != "nt":
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            with patch("hermes_bcc.matter.os.replace", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    save_matter(path, new_matter("m-1"))
+            self.assertFalse(path.with_name("m-1.matter.json.tmp").exists())
+            self.assertEqual(load_matter(path)["research_log"], [{"ref": "original"}])
+
     def test_conflict_check_cross_side_exact_is_confirmed(self):
         other = {"matter-alpha": {"intake": {"parties": ["ExampleCo Ltd"], "adverse_parties": ["Stranger GmbH"]}}}
         result, detail = conflict_check(["NewClient AG"], ["exampleco gmbh"], other)
@@ -106,7 +133,10 @@ class MatterStoreToolTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        patcher = patch.dict(os.environ, {"BCC_MATTER_DIR": self._tmp.name})
+        patcher = patch.dict(
+            os.environ,
+            {"BCC_MATTER_DIR": self._tmp.name, "BCC_ATTORNEYS": "responsible-attorney"},
+        )
         patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -152,6 +182,45 @@ class MatterStoreToolTests(unittest.TestCase):
         self.assertEqual(second["matter"]["intake"]["conflict_check"], "confirmed_conflict")
         self.assertEqual(second["matter"]["intake"]["conflict_detail"][0]["matched_matter"], "m-1")
 
+    def test_record_intake_merges_new_parties_without_erasing_existing(self):
+        matter_store({"operation": "open", "matter_id": "m-existing", "run_id": "r"})
+        matter_store({
+            "operation": "record", "matter_id": "m-existing", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["ExampleCo Ltd"], "adverse_parties": []},
+        })
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["NewClient AG"], "adverse_parties": ["ExampleCo"]},
+        })
+        first = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {"adverse_parties": ["Beta Srl"]},
+        }))
+        self.assertTrue(first["success"], first)
+        self.assertEqual(first["matter"]["intake"]["adverse_parties"], ["ExampleCo", "Beta Srl"])
+        self.assertEqual(first["matter"]["intake"]["conflict_check"], "confirmed_conflict")
+        duplicate = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {"adverse_parties": ["exampleco"]},
+        }))
+        self.assertEqual(
+            duplicate["matter"]["intake"]["adverse_parties"], ["ExampleCo", "Beta Srl"]
+        )
+
+    def test_record_intake_rejects_malformed_party_lists(self):
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        bad = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {"parties": "Not A List"},
+        }))
+        self.assertEqual(bad["contract"], "AgentError")
+        empty = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["  "]},
+        }))
+        self.assertEqual(empty["contract"], "AgentError")
+
     def test_record_supervision_requires_approval_fields(self):
         matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
         bad = json.loads(matter_store({
@@ -168,6 +237,29 @@ class MatterStoreToolTests(unittest.TestCase):
             },
         }))
         self.assertTrue(good["success"], good)
+
+    def test_supervision_record_fails_closed_without_attorney_allowlist(self):
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        entry = {
+            "deliverable_ref": "d1", "decision": "approved",
+            "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
+        }
+
+        def record():
+            return json.loads(matter_store({
+                "operation": "record", "matter_id": "m-1", "run_id": "r",
+                "section": "supervision", "entry": entry,
+            }))
+
+        with patch.dict(os.environ, {"BCC_ATTORNEYS": ""}):
+            blocked = record()
+        self.assertEqual(blocked["contract"], "AgentError")
+        self.assertEqual(blocked["code"], "matter_unavailable")
+        self.assertIn("BCC_ATTORNEYS", blocked["message"])
+        with patch.dict(os.environ, {"BCC_ATTORNEYS": "someone-else"}):
+            unlisted = record()
+        self.assertEqual(unlisted["contract"], "AgentError")
+        self.assertTrue(record()["success"])
 
     def test_unknown_operation_and_unconfigured_dir_fail_closed(self):
         bad_op = json.loads(matter_store({"operation": "delete", "matter_id": "m-1", "run_id": "r"}))

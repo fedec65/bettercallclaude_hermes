@@ -178,6 +178,15 @@ class Uc2PipelineTests(unittest.TestCase):
             for code in allowed:
                 self.assertIn(f"`{code}`", source)
 
+    def test_orchestrator_binds_recorded_matters_to_gates(self):
+        source = (
+            PROJECT_ROOT / "skills" / "intl-orchestrator" / "SKILL.md"
+        ).read_text(encoding="utf-8")
+        self.assertIn("Matter binding (recorded matters)", source)
+        self.assertIn("bcc_matter_store", source)
+        self.assertIn("conflict_blocked", source)
+        self.assertIn("unmanaged path unchanged", source)
+
     def test_portable_entries_remain_routing_only(self):
         for skill_name in ("intl-legal", "intl-jurisdiction"):
             source = (

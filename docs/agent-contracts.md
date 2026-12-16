@@ -449,7 +449,7 @@ Effective mode for a run = the most restrictive of the user setting and every in
   "run_id": "string",
   "agent": "string",
   "created_at": "date-time",
-  "code": "missing_input | source_unavailable | out_of_scope | privacy_blocked | contract_unfulfillable",
+  "code": "missing_input | source_unavailable | out_of_scope | privacy_blocked | conflict_blocked | matter_unavailable | contract_unfulfillable",
   "message": "string",
   "recoverable": true,
   "suggested_next_step": "string"

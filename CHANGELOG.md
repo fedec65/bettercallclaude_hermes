@@ -9,7 +9,8 @@ Phase C (Fase 3) firm functions.
 - `confirmed_conflict` blocks live retrieval (`bcc_research_query`, `conflict_blocked`) and delivery (delivery guard) before any research spend; missing or corrupt matter files fail closed in both gates.
 - Practice deliverables require a responsible-attorney supervision entry (`deliverable_ref` + `approved|rejected`) recorded in the matter file via the TUI-only `/intl-supervise` command; headless sessions can never self-approve.
 - Add the `/intl-matter` and `/intl-supervise` native commands with their operational skills; catalog 36 shared skills and 15 country packs, 51 registered.
-- Add the `firm-gate` golden evaluator kind and two synthetic goldens (`phase-c-conflict`, `phase-c-supervision`), pending jurist approval.
+- Add the `firm-gate` golden evaluator kind and two synthetic goldens (`phase-c-conflict`, `phase-c-supervision`), jurist-approved (gate GC-2).
+- Devin review round 1 (PR #26): record intake merges and deduplicates parties instead of replacing the saved lists; name matching is Unicode-aware (Cyrillic/Arabic/Han exact conflicts) and exact confirmed conflicts use a conservative key that strips legal forms only in suffix position (leading form-like tokens such as "SA Finance" are not promoted to a hard block); matter saves are atomic (temp file + rename, `0600` permissions) so a failed write cannot destroy an existing record; supervision recording requires the operator-configured `BCC_ATTORNEYS` allowlist and fails closed without it; delivery supervision approval binds to the deliverable's own `run_id` and a mismatched `deliverable_ref` is refused; `conflict_blocked` and `matter_unavailable` join the `AgentError` code contract; the orchestrator binds a recorded matter's `matter_id` to every research and delivery gate call; the firm-gate evaluator preflights the Python `jsonschema` dependency and the README documents the Python setup for evaluation.
 
 ## [0.1.8] — 2026-12-16
 

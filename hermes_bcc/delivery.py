@@ -55,13 +55,21 @@ def matter_gate_errors(args):
             f"Matter {matter_id} has a confirmed conflict; delivery is blocked until the conflict is cleared."
         )
     if args.get("practice"):
-        deliverable_ref = args.get("deliverable_ref") or args["deliverable"].get("run_id")
-        state = supervision_decision(matter, deliverable_ref)
-        if state != "approved":
+        run_id = args["deliverable"].get("run_id")
+        deliverable_ref = args.get("deliverable_ref")
+        if deliverable_ref and run_id and deliverable_ref != run_id:
             errors.append(
-                f"Practice deliverable {deliverable_ref} requires responsible-attorney approval "
-                f"(current state: {state or 'pending'}); approve or reject with /intl-supervise."
+                f"deliverable_ref {deliverable_ref} does not match the deliverable run_id "
+                f"{run_id}; refusing to bind approval to a different deliverable."
             )
+        else:
+            ref = run_id or deliverable_ref
+            state = supervision_decision(matter, ref)
+            if state != "approved":
+                errors.append(
+                    f"Practice deliverable {ref} requires responsible-attorney approval "
+                    f"(current state: {state or 'pending'}); approve or reject with /intl-supervise."
+                )
     return errors
 
 

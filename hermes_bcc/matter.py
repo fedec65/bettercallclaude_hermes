@@ -77,18 +77,45 @@ def load_matter(path):
 
 
 def save_matter(path, matter):
-    path.write_text(json.dumps(matter, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary = path.with_name(f"{path.name}.tmp")
+    try:
+        temporary.write_text(
+            json.dumps(matter, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        os.chmod(temporary, 0o600)
+        os.replace(temporary, path)
+    except OSError:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 def normalize_party_name(name):
     # Known limitation: single-letter tokens (initials like "A. Smith", "I.B.M.")
     # are dropped, so such names match on their remaining tokens only.
+    # Unicode-aware: letters outside ASCII (Cyrillic, Arabic, Han, ...) are kept.
     decomposed = unicodedata.normalize("NFKD", name or "")
-    ascii_only = "".join(char for char in decomposed if not unicodedata.combining(char))
-    tokens = re.findall(r"[a-z0-9]+", ascii_only.lower())
+    without_marks = "".join(char for char in decomposed if not unicodedata.combining(char))
+    tokens = re.findall(r"\w+", without_marks.casefold())
     significant = [
         token for token in tokens
         if token not in FORM_TOKENS and (len(token) > 1 or any(char.isdigit() for char in token))
+    ]
+    return " ".join(significant)
+
+
+def conservative_party_key(name):
+    # Key for exact confirmed-conflict matching: legal forms are stripped only
+    # at the end of the name, so a leading token that merely looks like a form
+    # (e.g. the initials "SA" in "SA Finance") still blocks an exact match from
+    # being promoted to confirmed without review.
+    decomposed = unicodedata.normalize("NFKD", name or "")
+    without_marks = "".join(char for char in decomposed if not unicodedata.combining(char))
+    tokens = re.findall(r"\w+", without_marks.casefold())
+    while tokens and tokens[-1] in FORM_TOKENS:
+        tokens.pop()
+    significant = [
+        token for token in tokens
+        if len(token) > 1 or any(char.isdigit() for char in token)
     ]
     return " ".join(significant)
 
@@ -115,26 +142,38 @@ def conflict_check(parties, adverse_parties, other_matters):
     potential = False
     new_party_norms = [(name, normalize_party_name(name)) for name in parties]
     new_adverse_norms = [(name, normalize_party_name(name)) for name in adverse_parties]
+    party_keys = {key for key in (conservative_party_key(name) for name in parties) if key}
+    adverse_keys = {key for key in (conservative_party_key(name) for name in adverse_parties) if key}
 
-    party_set = {norm for _, norm in new_party_norms if norm}
-    for name, norm in new_adverse_norms:
-        if norm and norm in party_set:
-            confirmed = True
-            detail.append({"name": name, "matched_matter": None, "kind": "exact"})
+    if party_keys & adverse_keys:
+        confirmed = True
+        for name in parties:
+            if conservative_party_key(name) in party_keys & adverse_keys:
+                detail.append({"name": name, "matched_matter": None, "kind": "exact"})
 
     for other_id, other in sorted(other_matters.items()):
         intake = other.get("intake", {})
-        other_parties = {normalize_party_name(name) for name in intake.get("parties", [])}
-        other_adverse = {normalize_party_name(name) for name in intake.get("adverse_parties", [])}
-        for name, norm in new_party_norms:
-            if norm and norm in other_adverse:
-                confirmed = True
-                detail.append({"name": name, "matched_matter": other_id, "kind": "exact"})
-        for name, norm in new_adverse_norms:
-            if norm and norm in other_parties:
-                confirmed = True
-                detail.append({"name": name, "matched_matter": other_id, "kind": "exact"})
-        others_all = {norm for norm in other_parties | other_adverse if norm}
+        other_party_keys = {
+            key for key in
+            (conservative_party_key(name) for name in intake.get("parties", []))
+            if key
+        }
+        other_adverse_keys = {
+            key for key in
+            (conservative_party_key(name) for name in intake.get("adverse_parties", []))
+            if key
+        }
+        shared = (party_keys & other_adverse_keys) | (adverse_keys & other_party_keys)
+        if shared:
+            confirmed = True
+            for name in parties + adverse_parties:
+                if conservative_party_key(name) in shared:
+                    detail.append({"name": name, "matched_matter": other_id, "kind": "exact"})
+        others_all = {
+            normalize_party_name(name)
+            for name in intake.get("parties", []) + intake.get("adverse_parties", [])
+            if normalize_party_name(name)
+        }
         for name, norm in new_party_norms + new_adverse_norms:
             if not norm:
                 continue
@@ -191,10 +230,19 @@ def _record(matter, section, entry):
     if section == "intake":
         if not isinstance(entry, dict):
             raise MatterError("intake entry must be an object with parties/adverse_parties.")
-        if "parties" in entry:
-            matter["intake"]["parties"] = entry["parties"]
-        if "adverse_parties" in entry:
-            matter["intake"]["adverse_parties"] = entry["adverse_parties"]
+        for side in ("parties", "adverse_parties"):
+            if side not in entry:
+                continue
+            if not isinstance(entry[side], list):
+                raise MatterError(f"intake {side} must be a list of names.")
+            existing = matter["intake"][side]
+            known = {name.casefold() for name in existing}
+            for name in entry[side]:
+                if not isinstance(name, str) or not name.strip():
+                    raise MatterError(f"intake {side} entries must be non-empty strings.")
+                if name.casefold() not in known:
+                    existing.append(name)
+                    known.add(name.casefold())
         result, detail = conflict_check(
             matter["intake"]["parties"],
             matter["intake"]["adverse_parties"],
@@ -212,6 +260,20 @@ def _record(matter, section, entry):
             raise MatterError(f"supervision entry requires {sorted(required)}.")
         if entry["decision"] not in {"approved", "rejected"}:
             raise MatterError("supervision decision must be approved or rejected.")
+        attorneys = {
+            item.strip()
+            for item in os.environ.get("BCC_ATTORNEYS", "").split(",")
+            if item.strip()
+        }
+        if not attorneys:
+            raise MatterError(
+                "Supervision recording is disabled: set BCC_ATTORNEYS to the "
+                "operator-configured responsible-attorney allowlist."
+            )
+        if entry["approved_by"] not in attorneys:
+            raise MatterError(
+                f"Attorney {entry['approved_by']!r} is not in the BCC_ATTORNEYS allowlist."
+            )
         matter["supervision"].append(entry)
         return
     raise MatterError(f"Unknown record section {section!r}.")

@@ -257,6 +257,7 @@ To upgrade, install the new release archive the same way. It replaces the plugin
 
 ```bash
 npm install
+pip install PyYAML jsonschema   # Python deps for the Hermes unit tests and aggregate evaluation
 npm run check          # lint + validation + Node and Python unit tests
 npm run eval           # evaluate every golden case, write dist/evaluation-report.json
 npm run eval -- --case uc2

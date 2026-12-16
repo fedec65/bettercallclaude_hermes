@@ -34,6 +34,10 @@ When resolution succeeds without blocking questions, present the successful Juri
 - `/intl-legal --fixture uc2`: execute the packaged UC2 fixture sequence through the existing delivery gates.
 - **Expanded native branch**: All other `/intl-legal` matters continue after resolution to configured native retrieval, on-demand pack loading, expert delegation, and the existing delivery gates. Use `bcc_research_query` for native source calls; if no permitted source or fixture is available, degrade to tier C with gatekeeper review rather than stopping at intake.
 
+## Matter binding (recorded matters)
+
+When the user references a recorded matter (a matter file in the operator's local matter directory), resolve it once with `bcc_matter_store` (`operation: read`) and carry only the `matter_id` through the workflow: pass it to every `bcc_research_query` call and to `bcc_delivery_guard`. The gates re-read the recorded conflict result locally and never send party names or intake content to external sources. If the recorded result is `confirmed_conflict`, present the `conflict_blocked` error and stop the workflow for that matter. Matters the user has not recorded carry no `matter_id` and follow the unmanaged path unchanged.
+
 ## Expanded matter routing
 
 After a successful resolution, select experts by legal family rather than embedding country law in this prompt:
@@ -64,7 +68,7 @@ Every final Deliverable follows the same draft, gatekeeper, citation, and `bcc_d
 
 ## Output
 
-For the final response, emit exactly one `json bcc-contract` block containing the outcome of the selected workflow. If a stage failure ends the workflow without a valid outcome, emit only `AgentError`. If the workflow recovers from a stage failure, such as by degrading to tier C, emit the final outcome rather than the intermediate error. An `AgentError` code must be one of `missing_input`, `source_unavailable`, `out_of_scope`, `privacy_blocked`, `contract_unfulfillable`. Never invent another code.
+For the final response, emit exactly one `json bcc-contract` block containing the outcome of the selected workflow. If a stage failure ends the workflow without a valid outcome, emit only `AgentError`. If the workflow recovers from a stage failure, such as by degrading to tier C, emit the final outcome rather than the intermediate error. An `AgentError` code must be one of `missing_input`, `source_unavailable`, `out_of_scope`, `privacy_blocked`, `conflict_blocked`, `matter_unavailable`, `contract_unfulfillable`. Never invent another code.
 
 ## MatterIntake example
 

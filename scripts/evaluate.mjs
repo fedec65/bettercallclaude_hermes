@@ -237,6 +237,14 @@ async function evaluatePipeline(caseId, golden, rootDir) {
 const firmGateHarness = [
   'import copy, json, os, sys',
   'from pathlib import Path',
+  'try:',
+  '    import jsonschema  # noqa: F401',
+  'except ImportError:',
+  '    sys.stderr.write(',
+  '        "firm-gate evaluation requires the Python package `jsonschema`"',
+  '        " (pip install jsonschema).\\n"',
+  '    )',
+  '    raise SystemExit(2)',
   'from hermes_bcc.delivery import delivery_guard',
   'from hermes_bcc.matter import matter_store',
   'from hermes_bcc.research import research_query',
@@ -319,7 +327,11 @@ async function evaluateFirmGate(golden, rootDir) {
     actual = await new Promise((resolvePromise, reject) => {
       const child = spawn('python3', ['-c', firmGateHarness], {
         cwd: rootDir,
-        env: { ...process.env, BCC_MATTER_DIR: temporaryDirectory },
+        env: {
+          ...process.env,
+          BCC_MATTER_DIR: temporaryDirectory,
+          BCC_ATTORNEYS: 'responsible-attorney',
+        },
       });
       child.stdout.setEncoding('utf8');
       child.stderr.setEncoding('utf8');
