@@ -10,6 +10,7 @@
     "agent",
     "created_at",
     "user_language",
+    "artifact_type",
     "summary",
     "jurisdiction_table",
     "sections",
@@ -18,7 +19,8 @@
     "gatekeeper_flags",
     "sources",
     "disclaimers",
-    "files"
+    "files",
+    "open_placeholders"
   ],
   "properties": {
     "contract": {
@@ -39,6 +41,22 @@
     },
     "user_language": {
       "$ref": "#/$defs/LanguageCode"
+    },
+    "artifact_type": {
+      "anyOf": [
+        {
+          "const": "memo"
+        },
+        {
+          "const": "legal_opinion"
+        },
+        {
+          "const": "nda_skeleton"
+        },
+        {
+          "const": "governing_law_clause"
+        }
+      ]
     },
     "summary": {
       "type": "string"
@@ -156,6 +174,12 @@
             ]
           }
         }
+      }
+    },
+    "open_placeholders": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     }
   },

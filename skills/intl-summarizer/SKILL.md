@@ -19,6 +19,7 @@ Before delivery, both `GatekeeperReport` and `CitationVerification` must review 
   "agent": "intl-summarizer",
   "created_at": "2026-12-06T18:56:07Z",
   "user_language": "en",
+  "artifact_type": "memo",
   "summary": "No legal matter was supplied.\nNo jurisdiction or source analysis was performed.\nNo deliverable can be produced beyond this status.",
   "jurisdiction_table": [],
   "sections": [],
@@ -27,6 +28,7 @@ Before delivery, both `GatekeeperReport` and `CitationVerification` must review 
   "gatekeeper_flags": [],
   "sources": [],
   "disclaimers": ["Research-tool status only; not legal advice."],
-  "files": []
+  "files": [],
+  "open_placeholders": []
 }
 ```

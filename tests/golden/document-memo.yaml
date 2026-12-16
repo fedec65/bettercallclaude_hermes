@@ -1,0 +1,12 @@
+id: document-memo
+kind: document-pipeline
+description: Synthetic multi-section memo drafted from the packaged UC2 fixture sources; a MISMATCH in the Executive summary section blocks delivery with section-granular errors, a fully section-verified memo passes.
+fixture: fixtures/document-memo/pipeline.json
+review_status: approved
+approval:
+  approved_by: fedec65 (jurist)
+  approved_at: "2026-12-16"
+  note: Synthetic document-pipeline fixture exercising section-scoped citation verification and placeholder linting on a multi-section memo drafted from the packaged UC2 fixture sources (Rome I, LDIP, Lugano Convention records). All parties are fictitious and the sources are fixture-only; no real law is applied. Approved by the maintainer as jurist on 2026-12-16 (gate GD-1).
+expected:
+  delivery_allowed: [false, true]
+  error_contains: Executive summary

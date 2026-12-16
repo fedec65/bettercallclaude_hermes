@@ -210,6 +210,7 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
   | `C` | General principles only. **Always flagged for local counsel** |
 
 - **Citations must be verified.** A mismatched or unverified citation stops delivery.
+- **Documents are verified section by section.** Drafted instruments (memo, legal opinion, NDA skeleton, governing-law clause) come from a structure-only template library; every `{{source:...}}` assertion in a section needs a matching section-scoped citation result and every remaining `[PLACEHOLDER]` must be declared — the delivery guard enforces this deterministically, and one blocked section blocks the whole document.
 - **No client data goes to third-party sources.** Queries carry legal concepts only. The `pre_tool_call` hook enforces this to protect professional secrecy. Don't weaken or disable it.
 - **Privacy modes** are set under `plugins.entries.bettercallclaude-international.settings.privacy_mode`. The default is `balanced`.
 

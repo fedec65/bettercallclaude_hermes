@@ -137,6 +137,12 @@ export function generateContractSchemas(rootDir) {
     if (name === 'MatterIntake') {
       schema.required = schema.required.filter((key) => matterIntakeRequired.has(key));
     }
+    if (name === 'CitationVerification') {
+      // Result-level "section" stays optional: envelope-level results without
+      // a section remain valid for documents with no section-scoped assertions.
+      const results = schema.properties.results.items;
+      results.required = results.required.filter((key) => key !== 'section');
+    }
     schemas.set(name, schema);
   }
 

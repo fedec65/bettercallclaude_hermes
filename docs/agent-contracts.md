@@ -356,13 +356,16 @@ Rules:
       "citation_normalised": "string",
       "exists": "yes | no | unknown",
       "status": "MATCH | PARTIAL | MISMATCH | UNVERIFIED",
-      "note": "string"
+      "note": "string",
+      "section": "string | null"
     }
   ],
   "summary": { "match": 0, "partial": 0, "mismatch": 0, "unverified": 0 },
   "delivery_allowed": true
 }
 ```
+
+A result may carry `section`: the `heading` of the `Deliverable` section it verifies. Section-scoped results are required for every `{{source:...}}` assertion in a document section (see §9 and the delivery guard); results without `section` are envelope-level and unchanged.
 
 `delivery_allowed` is `false` if `mismatch + unverified > 0`.
 
@@ -378,6 +381,7 @@ Rules:
   "agent": "string",
   "created_at": "date-time",
   "user_language": "LanguageCode",
+  "artifact_type": "memo | legal_opinion | nda_skeleton | governing_law_clause",
   "summary": "string — 3 to 5 lines",
   "jurisdiction_table": [
     { "code": "JurisdictionCode", "roles": ["string"], "coverage_tier": "CoverageTier", "key_sources": ["SourceRef"] }
@@ -388,9 +392,12 @@ Rules:
   "gatekeeper_flags": ["G1"],
   "sources": ["SourceRecord"],
   "disclaimers": ["string — deduplicated, adapted to user_jurisdiction and jurisdictions covered"],
-  "files": [ { "path": "bcc-output/<run_id>/memo.md", "type": "md | docx | html" } ]
+  "files": [ { "path": "bcc-output/<run_id>/memo.md", "type": "md | docx | html" } ],
+  "open_placeholders": ["string — UPPER_SNAKE tokens such as CLIENT_NAME; every [TOKEN] in a section body must be listed here"]
 }
 ```
+
+`open_placeholders` is required (empty list allowed) and `artifact_type` identifies the instrument template used. Documents are drafted from validated content only; every legal assertion in a section cites its source inline as `{{source:<SourceRecord id>}}` and every remaining `[PLACEHOLDER]` is a declared open placeholder — the delivery guard enforces both deterministically.
 
 Delivery precondition: `GatekeeperReport.delivery_allowed && CitationVerification.delivery_allowed`. Otherwise the orchestrator fixes, discloses or escalates (spec §11).
 

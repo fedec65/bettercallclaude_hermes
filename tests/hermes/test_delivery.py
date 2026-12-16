@@ -348,5 +348,207 @@ class DeliveryMatterGateTests(unittest.TestCase):
         self.assertTrue(no_matter["delivery_allowed"])
 
 
+class DocumentPlaceholderTests(unittest.TestCase):
+    def _args_with_sections(self, sections, open_placeholders=None, source_ids=None):
+        args = valid_args()
+        args["deliverable"]["sections"] = sections
+        args["deliverable"]["open_placeholders"] = open_placeholders or []
+        if source_ids is not None:
+            for source in args["deliverable"]["sources"]:
+                source["id"] = source_ids[source["id"]]
+        return args
+
+    def _section_result(self, claim_ref, source_ref, heading, status="MATCH"):
+        return {
+            "claim_ref": claim_ref,
+            "source_ref": source_ref,
+            "citation_as_written": "art. 1",
+            "citation_normalised": "Article 1",
+            "exists": "yes",
+            "status": status,
+            "note": "",
+            "section": heading,
+        }
+
+    def _with_section_results(self, args, results):
+        args["citation"]["results"].extend(results)
+        args["citation"]["summary"]["match"] += len(results)
+        return args
+
+    def test_source_placeholder_must_match_a_delivered_source_id(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Law per {{source:S-ROM-I-4}} here."}]
+        )
+        self._with_section_results(args, [self._section_result("D1:1", "S-ROM-I-4", "S")])
+        self.assertTrue(json.loads(delivery_guard(args))["delivery_allowed"])
+
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Law per {{source:S-NOPE-1}} here."}]
+        )
+        self._with_section_results(args, [self._section_result("D1:1", "S-NOPE-1", "S")])
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any("S" in error and "S-NOPE-1" in error for error in result["errors"]), result["errors"]
+        )
+
+    def test_undeclared_factual_placeholder_blocks_and_declared_passes(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Claim for [CLIENT_NAME] on [DATE_X]."}]
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("[CLIENT_NAME]" in error for error in result["errors"]))
+
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Claim for [CLIENT_NAME] on [DATE_X]."}],
+            open_placeholders=["CLIENT_NAME", "DATE_X"],
+        )
+        self.assertTrue(json.loads(delivery_guard(args))["delivery_allowed"])
+
+    def test_uc2_document_without_placeholders_still_delivers(self):
+        result = json.loads(delivery_guard(valid_args()))
+        self.assertTrue(result["delivery_allowed"], result["errors"])
+
+    def test_empty_source_placeholder_is_caught(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Law per {{source:}} here."}]
+        )
+        self._with_section_results(args, [self._section_result("D1:1", "", "S")])
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("{{source:}}" in error for error in result["errors"]), result["errors"])
+
+    def test_duplicate_placeholders_emit_one_error_each(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "[DUP_TOKEN] and [DUP_TOKEN] per {{source:S-NOPE-1}} and {{source:S-NOPE-1}}."}]
+        )
+        self._with_section_results(args, [self._section_result("D1:1", "S-NOPE-1", "S")])
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertEqual(len([e for e in result["errors"] if "[DUP_TOKEN]" in e]), 1, result["errors"])
+        self.assertEqual(len([e for e in result["errors"] if "S-NOPE-1" in e]), 1, result["errors"])
+
+    def test_markdown_link_labels_are_not_placeholders(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "See [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj). Claim for [CLIENT_NAME]."}]
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertFalse(any("[GDPR]" in error for error in result["errors"]), result["errors"])
+        self.assertTrue(any("[CLIENT_NAME]" in error for error in result["errors"]))
+
+
+class DocumentSectionCitationTests(unittest.TestCase):
+    def _document_args(self):
+        args = valid_args()
+        args["deliverable"]["sections"] = [
+            {
+                "heading": "Executive summary",
+                "body_markdown": "Applicable law per {{source:S-ROM-I-4}}.",
+            },
+            {
+                "heading": "Enforcement outlook",
+                "body_markdown": "Enforcement per {{source:S-LUGANO-ENFORCEMENT}}.",
+            },
+        ]
+        return args
+
+    def _section_result(self, claim_ref, source_ref, heading, status="MATCH"):
+        return {
+            "claim_ref": claim_ref,
+            "source_ref": source_ref,
+            "citation_as_written": "art. 1",
+            "citation_normalised": "Article 1",
+            "exists": "yes",
+            "status": status,
+            "note": "",
+            "section": heading,
+        }
+
+    def _with_section_results(self, args, results):
+        args["citation"]["results"].extend(results)
+        args["citation"]["summary"]["match"] += len(results)
+        return args
+
+    def test_missing_section_result_blocks_and_names_the_section(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [self._section_result("D1:1", "S-ROM-I-4", "Executive summary")],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any('Section "Enforcement outlook"' in error and "missing citation result"
+                in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_result_for_wrong_section_does_not_satisfy_the_requirement(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [self._section_result("D1:1", "S-ROM-I-4", "Enforcement outlook")],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any('Section "Executive summary"' in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_mismatch_in_section_blocks_with_section_granular_error(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [
+                self._section_result("D1:1", "S-ROM-I-4", "Executive summary"),
+                self._section_result("D2:1", "S-LUGANO-ENFORCEMENT", "Enforcement outlook",
+                                     status="MISMATCH"),
+            ],
+        )
+        args["citation"]["summary"]["match"] -= 1
+        args["citation"]["summary"]["mismatch"] = 1
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any('Section "Enforcement outlook"' in error and "MISMATCH" in error.upper()
+                for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_result_referencing_unknown_section_fails_closed(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [self._section_result("D1:1", "S-ROM-I-4", "No such section")],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("unknown section" in error for error in result["errors"]))
+
+    def test_fully_verified_document_delivers(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [
+                self._section_result("D1:1", "S-ROM-I-4", "Executive summary"),
+                self._section_result("D2:1", "S-LUGANO-ENFORCEMENT", "Enforcement outlook"),
+            ],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertTrue(result["delivery_allowed"], result["errors"])
+
+    def test_malformed_citation_result_fails_closed_without_exception(self):
+        args = valid_args()
+        del args["citation"]["results"][0]["status"]
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("schema" in error.lower() for error in result["errors"]))
+
+    def test_duplicate_section_headings_fail_closed(self):
+        args = self._document_args()
+        args["deliverable"]["sections"][1]["heading"] = "Executive summary"
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("Duplicate section heading" in error for error in result["errors"]))
+
+
 if __name__ == "__main__":
     unittest.main()

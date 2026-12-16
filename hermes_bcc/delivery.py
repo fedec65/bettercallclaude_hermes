@@ -1,4 +1,5 @@
 import json
+import re
 
 from .contracts import load_contract_schema
 
@@ -8,6 +9,10 @@ PRACTICE_CONTRACTS = {
     "DataProtectionAssessment",
     "EmploymentAnalysis",
 }
+
+SOURCE_PLACEHOLDER = re.compile(r"\{\{source:([^}]*)\}\}")
+FACT_PLACEHOLDER = re.compile(r"\[([A-Z][A-Z0-9_]+)\]")
+MARKDOWN_LINK = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
 
 
 def practice_claim_pairs(payloads):
@@ -27,6 +32,78 @@ def practice_claim_pairs(payloads):
                 if isinstance(entry, dict) and isinstance(entry.get("source"), str):
                     pairs.add((f"P:{contract}:{section}:{index}", entry["source"]))
     return pairs
+
+
+def document_gate_errors(deliverable):
+    """Deterministic drafting-placeholder lint over every document section.
+
+    {{source:X}} must match the id of a delivered SourceRecord; every
+    [UPPER_SNAKE] token must be declared in open_placeholders. Dashed tokens
+    like [S-ROM-I-4] are citation asides, not placeholders, and are ignored.
+    """
+    errors = []
+    source_ids = {source.get("id") for source in deliverable.get("sources", [])}
+    declared = set(deliverable.get("open_placeholders") or [])
+    for section in deliverable.get("sections", []):
+        heading = section.get("heading", "<unknown>")
+        body = MARKDOWN_LINK.sub("", section.get("body_markdown", ""))
+        for reference in dict.fromkeys(SOURCE_PLACEHOLDER.findall(body)):
+            if reference not in source_ids:
+                errors.append(
+                    f'Section "{heading}": source placeholder {{{{source:{reference}}}}} '
+                    "does not match any delivered source id."
+                )
+        for token in dict.fromkeys(FACT_PLACEHOLDER.findall(body)):
+            if token not in declared:
+                errors.append(
+                    f'Section "{heading}": placeholder [{token}] is not declared '
+                    "in open_placeholders."
+                )
+    return errors
+
+
+def section_citation_errors(deliverable, citation):
+    """Per-section citation coverage for {{source:...}} assertions.
+
+    Every source placeholder in a section body requires a citation result with
+    the same source_ref AND section equal to the section heading. A MISMATCH or
+    UNVERIFIED section result blocks delivery with a section-granular error.
+    Envelope-level results (no section) never satisfy a section requirement.
+    """
+    errors = []
+    results = citation.get("results", [])
+    headings = [section.get("heading") for section in deliverable.get("sections", [])]
+    for heading in sorted({h for h in headings if h is not None and headings.count(h) > 1}):
+        errors.append(
+            f'Duplicate section heading "{heading}"; '
+            "section-scoped citation results would be ambiguous."
+        )
+    headings = set(headings)
+    for result in results:
+        section = result.get("section")
+        if section is not None and section not in headings:
+            errors.append(
+                f'Citation result for claim {result.get("claim_ref")} references '
+                f'unknown section "{section}".'
+            )
+    for section in deliverable.get("sections", []):
+        heading = section.get("heading", "<unknown>")
+        body = section.get("body_markdown", "")
+        for reference in dict.fromkeys(SOURCE_PLACEHOLDER.findall(body)):
+            matches = [
+                result for result in results
+                if result.get("source_ref") == reference and result.get("section") == heading
+            ]
+            if not matches:
+                errors.append(
+                    f'Section "{heading}": missing citation result for source {reference}.'
+                )
+            elif any(match["status"] in {"MISMATCH", "UNVERIFIED"} for match in matches):
+                errors.append(
+                    f'Section "{heading}": citation verification for source {reference} '
+                    "is MISMATCH or UNVERIFIED; delivery is blocked."
+                )
+    return errors
 
 
 def validation_errors(contract_name, payload):
@@ -99,6 +176,9 @@ def delivery_guard(args):
             errors.append(f"Unknown practice contract {contract_name}")
     if errors:
         return json.dumps({"delivery_allowed": False, "errors": errors, "warnings": gatekeeper.get("flags", [])})
+
+    errors.extend(document_gate_errors(deliverable))
+    errors.extend(section_citation_errors(deliverable, citation))
 
     rows_by_jurisdiction = {}
     for row in deliverable["jurisdiction_table"]:
