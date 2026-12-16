@@ -51,6 +51,8 @@
         "seat_or_residence": "fr"
       }
     ],
+    "adverse_parties": [],
+    "conflict_check": null,
     "documents": [
       {
         "id": "D1",

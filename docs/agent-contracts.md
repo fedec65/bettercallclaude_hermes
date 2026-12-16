@@ -84,7 +84,7 @@ Every contract carries the same header:
 
 ## 1. `MatterIntake` — orchestrator → all
 
-Produced by `intl-orchestrator` from the user request. Contains the anonymised matter; client identifiers are replaced by placeholders before this contract is created (privacy hook).
+Produced by `intl-orchestrator` from the user request. Contains the anonymised matter; client identifiers are replaced by placeholders before this contract is created (privacy hook). `adverse_parties` records the opposing side as anonymised placeholders (real names live only in the local matter file, see Phase C); `conflict_check` is filled by the native conflict check (`bcc_matter_store`) and is `null` until the check has run.
 
 ```json
 {
@@ -105,6 +105,10 @@ Produced by `intl-orchestrator` from the user request. Contains the anonymised m
   "parties": [
     { "placeholder": "PARTY_A", "type": "natural_person | company | state | other", "seat_or_residence": "JurisdictionCode | null" }
   ],
+  "adverse_parties": [
+    { "placeholder": "ADVERSARY_A", "type": "natural_person | company | state | other", "seat_or_residence": "JurisdictionCode | null" }
+  ],
+  "conflict_check": "clear | potential_conflict | confirmed_conflict | null",
   "documents": [
     { "id": "DocumentRef", "type": "contract | judgment | correspondence | other", "governing_law_clause": "string | null", "forum_clause": "string | null" }
   ],
@@ -112,7 +116,7 @@ Produced by `intl-orchestrator` from the user request. Contains the anonymised m
 }
 ```
 
-Required: envelope, `user_language`, `privacy_mode`, `intent`, `question`.
+Required: envelope, `user_language`, `privacy_mode`, `intent`, `question`, `adverse_parties`, `conflict_check`.
 
 ---
 

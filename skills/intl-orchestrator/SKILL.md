@@ -90,6 +90,8 @@ For the final response, emit exactly one `json bcc-contract` block containing th
     }
   ],
   "parties": [],
+  "adverse_parties": [],
+  "conflict_check": null,
   "documents": [
     {
       "id": "D1",

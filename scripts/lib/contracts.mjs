@@ -13,6 +13,8 @@ const matterIntakeRequired = new Set([
   'privacy_mode',
   'intent',
   'question',
+  'adverse_parties',
+  'conflict_check',
 ]);
 
 function fileName(name) {

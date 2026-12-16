@@ -134,6 +134,8 @@ class ContractSchemaTests(unittest.TestCase):
             "privacy_mode": "strict",
             "intent": "research",
             "question": "Which jurisdictions are connected?",
+            "adverse_parties": [],
+            "conflict_check": None,
         }
         intake_validator = validator_for(load_contract_schema("MatterIntake"))(
             load_contract_schema("MatterIntake")
