@@ -76,12 +76,28 @@ class MatterCoreTests(unittest.TestCase):
         result, _ = conflict_check(["NewClient AG"], ["Ромашка"], other)
         self.assertEqual(result, "confirmed_conflict")
 
-    def test_leading_form_like_token_is_not_promoted_to_confirmed_conflict(self):
+    def test_normalization_distinguishes_similar_devanagari_names(self):
+        # Vowel signs are significant: these are distinct people and must not
+        # collapse to one key.
+        self.assertNotEqual(
+            normalize_party_name("अमित शर्मा"), normalize_party_name("अमीर शर्मा")
+        )
+        other = {"matter-alpha": {"intake": {"parties": ["अमित शर्मा"], "adverse_parties": []}}}
+        result, _ = conflict_check(["NewClient AG"], ["अमीर शर्मा"], other)
+        self.assertEqual(result, "clear")
+
+    def test_normalization_treats_canonically_equivalent_names_as_equal(self):
+        composed = "Amélie Müller"
+        decomposed = "Amélie Müller"  # NFC vs NFD input forms
+        self.assertNotEqual(composed, decomposed)
+        self.assertEqual(normalize_party_name(composed), normalize_party_name(decomposed))
+
+    def test_leading_form_like_token_is_flagged_for_review_not_confirmed(self):
         # "SA" is a legal form only in suffix position; as a leading token it may
         # be a genuine name component, so an exact block must not rely on it.
         other = {"matter-alpha": {"intake": {"parties": ["Finance Ltd"], "adverse_parties": []}}}
         result, _ = conflict_check(["NewClient AG"], ["SA Finance"], other)
-        self.assertNotEqual(result, "confirmed_conflict")
+        self.assertEqual(result, "potential_conflict")
 
     def test_failed_save_leaves_existing_record_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -94,7 +110,7 @@ class MatterCoreTests(unittest.TestCase):
             with patch("hermes_bcc.matter.os.replace", side_effect=OSError("disk full")):
                 with self.assertRaises(OSError):
                     save_matter(path, new_matter("m-1"))
-            self.assertFalse(path.with_name("m-1.matter.json.tmp").exists())
+            self.assertEqual(list(Path(directory).glob("*.tmp")), [])
             self.assertEqual(load_matter(path)["research_log"], [{"ref": "original"}])
 
     def test_conflict_check_cross_side_exact_is_confirmed(self):
@@ -207,6 +223,31 @@ class MatterStoreToolTests(unittest.TestCase):
         self.assertEqual(
             duplicate["matter"]["intake"]["adverse_parties"], ["ExampleCo", "Beta Srl"]
         )
+
+    def test_empty_intake_record_reruns_conflict_check_after_manual_edit(self):
+        matter_store({"operation": "open", "matter_id": "m-existing", "run_id": "r"})
+        matter_store({
+            "operation": "record", "matter_id": "m-existing", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["ExampleCo Ltd"], "adverse_parties": []},
+        })
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["NewClient AG"], "adverse_parties": ["ExampleCo"]},
+        })
+        path = Path(self._tmp.name) / "m-1.matter.json"
+        matter = json.loads(path.read_text(encoding="utf-8"))
+        matter["intake"]["adverse_parties"] = []
+        path.write_text(json.dumps(matter), encoding="utf-8")
+
+        stale = json.loads(matter_store({"operation": "read", "matter_id": "m-1", "run_id": "r"}))
+        self.assertEqual(stale["matter"]["intake"]["conflict_check"], "confirmed_conflict")
+        rerun = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake", "entry": {},
+        }))
+        self.assertTrue(rerun["success"], rerun)
+        self.assertEqual(rerun["matter"]["intake"]["conflict_check"], "clear")
 
     def test_record_intake_rejects_malformed_party_lists(self):
         matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})

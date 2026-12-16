@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import tempfile
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,28 @@ FORM_TOKENS = {
 }
 
 FUZZY_THRESHOLD = 0.5
+
+_LATIN_ACCENTS = str.maketrans({
+    "à": "a", "á": "a", "â": "a", "ã": "a", "ä": "a", "å": "a", "ā": "a", "ă": "a", "ą": "a",
+    "ç": "c", "ć": "c", "ĉ": "c", "ċ": "c", "č": "c",
+    "ď": "d", "đ": "d",
+    "è": "e", "é": "e", "ê": "e", "ë": "e", "ē": "e", "ĕ": "e", "ė": "e", "ę": "e", "ě": "e",
+    "ĝ": "g", "ğ": "g", "ġ": "g", "ģ": "g",
+    "ĥ": "h", "ħ": "h",
+    "ì": "i", "í": "i", "î": "i", "ï": "i", "ĩ": "i", "ī": "i", "ĭ": "i", "į": "i", "ı": "i",
+    "ĵ": "j",
+    "ķ": "k",
+    "ĺ": "l", "ļ": "l", "ľ": "l", "ŀ": "l", "ł": "l",
+    "ñ": "n", "ń": "n", "ņ": "n", "ň": "n",
+    "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ö": "o", "ø": "o", "ō": "o", "ŏ": "o", "ő": "o",
+    "ŕ": "r", "ŗ": "r", "ř": "r",
+    "ś": "s", "ŝ": "s", "ş": "s", "š": "s",
+    "ţ": "t", "ť": "t", "ŧ": "t",
+    "ù": "u", "ú": "u", "û": "u", "ü": "u", "ũ": "u", "ū": "u", "ŭ": "u", "ů": "u", "ű": "u", "ų": "u",
+    "ŵ": "w",
+    "ý": "y", "ÿ": "y", "ŷ": "y",
+    "ź": "z", "ż": "z", "ž": "z",
+})
 
 
 class MatterError(Exception):
@@ -77,11 +100,16 @@ def load_matter(path):
 
 
 def save_matter(path, matter):
-    temporary = path.with_name(f"{path.name}.tmp")
+    # Unique staging file per save: a fixed name would let two sessions
+    # overwrite each other's staged data. Last writer still wins on the live
+    # file; serialize matter edits per matter across sessions.
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f"{path.name}.", suffix=".tmp", dir=path.parent
+    )
+    temporary = Path(temporary_name)
     try:
-        temporary.write_text(
-            json.dumps(matter, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(matter, ensure_ascii=False, indent=2) + "\n")
         os.chmod(temporary, 0o600)
         os.replace(temporary, path)
     except OSError:
@@ -89,13 +117,34 @@ def save_matter(path, matter):
         raise
 
 
+def _fold_name(name):
+    # NFC keeps canonically equivalent inputs identical; casefold lowercases;
+    # only Latin accents are folded, so Indic and other combining scripts keep
+    # their vowel signs and distinct names stay distinct.
+    folded = unicodedata.normalize("NFC", name or "").casefold()
+    return unicodedata.normalize("NFC", folded).translate(_LATIN_ACCENTS)
+
+
+def _name_tokens(text):
+    # Split on punctuation and whitespace, keeping letters, marks (Indic vowel
+    # signs, virama) and digits attached to their base characters.
+    tokens = []
+    current = []
+    for char in text:
+        if unicodedata.category(char)[0] in {"L", "M", "N"}:
+            current.append(char)
+        elif current:
+            tokens.append("".join(current))
+            current = []
+    if current:
+        tokens.append("".join(current))
+    return tokens
+
+
 def normalize_party_name(name):
     # Known limitation: single-letter tokens (initials like "A. Smith", "I.B.M.")
     # are dropped, so such names match on their remaining tokens only.
-    # Unicode-aware: letters outside ASCII (Cyrillic, Arabic, Han, ...) are kept.
-    decomposed = unicodedata.normalize("NFKD", name or "")
-    without_marks = "".join(char for char in decomposed if not unicodedata.combining(char))
-    tokens = re.findall(r"\w+", without_marks.casefold())
+    tokens = _name_tokens(_fold_name(name))
     significant = [
         token for token in tokens
         if token not in FORM_TOKENS and (len(token) > 1 or any(char.isdigit() for char in token))
@@ -108,9 +157,7 @@ def conservative_party_key(name):
     # at the end of the name, so a leading token that merely looks like a form
     # (e.g. the initials "SA" in "SA Finance") still blocks an exact match from
     # being promoted to confirmed without review.
-    decomposed = unicodedata.normalize("NFKD", name or "")
-    without_marks = "".join(char for char in decomposed if not unicodedata.combining(char))
-    tokens = re.findall(r"\w+", without_marks.casefold())
+    tokens = _name_tokens(_fold_name(name))
     while tokens and tokens[-1] in FORM_TOKENS:
         tokens.pop()
     significant = [
@@ -133,48 +180,73 @@ def _similarity(left, right):
 def conflict_check(parties, adverse_parties, other_matters):
     """Deterministic cross-matter conflict check.
 
-    confirmed_conflict: an exact normalized match where the same name appears
-    on opposing sides (new intake vs an existing matter, or both sides of the
-    new intake). potential_conflict: fuzzy token overlap only. No LLM involved.
+    confirmed_conflict: an exact match of conservative keys (legal forms
+    stripped only in suffix position) where the same name appears on opposing
+    sides (new intake vs an existing matter, or both sides of the new intake).
+    potential_conflict: fuzzy token overlap, or names whose aggressive
+    normalization (forms stripped anywhere) matches while their conservative
+    keys differ, e.g. leading form-like initials. No LLM involved.
     """
     detail = []
     confirmed = False
     potential = False
-    new_party_norms = [(name, normalize_party_name(name)) for name in parties]
-    new_adverse_norms = [(name, normalize_party_name(name)) for name in adverse_parties]
-    party_keys = {key for key in (conservative_party_key(name) for name in parties) if key}
-    adverse_keys = {key for key in (conservative_party_key(name) for name in adverse_parties) if key}
+    new_parties = [
+        (name, conservative_party_key(name), normalize_party_name(name))
+        for name in parties
+    ]
+    new_adverse = [
+        (name, conservative_party_key(name), normalize_party_name(name))
+        for name in adverse_parties
+    ]
+    party_keys = {key for _, key, _ in new_parties if key}
+    adverse_keys = {key for _, key, _ in new_adverse if key}
+
+    def flag_loose_matches(left, right, matched_matter):
+        # Equal aggressive normalization with different conservative keys is
+        # the ambiguous case (e.g. "SA Finance" vs "Finance Ltd") that must go
+        # to attorney review instead of passing as clear. Right-side entries
+        # are (key, norm) pairs; left-side entries are (name, key, norm).
+        nonlocal potential
+        for name, key, norm in left:
+            if not norm:
+                continue
+            for other in right:
+                other_key, other_norm = other[-2], other[-1]
+                if other_norm and norm == other_norm and key != other_key:
+                    potential = True
+                    detail.append({"name": name, "matched_matter": matched_matter, "kind": "fuzzy"})
 
     if party_keys & adverse_keys:
         confirmed = True
-        for name in parties:
-            if conservative_party_key(name) in party_keys & adverse_keys:
+        for name, key, _ in new_parties:
+            if key and key in party_keys & adverse_keys:
                 detail.append({"name": name, "matched_matter": None, "kind": "exact"})
+    flag_loose_matches(new_parties, new_adverse, None)
 
     for other_id, other in sorted(other_matters.items()):
         intake = other.get("intake", {})
-        other_party_keys = {
-            key for key in
-            (conservative_party_key(name) for name in intake.get("parties", []))
-            if key
-        }
-        other_adverse_keys = {
-            key for key in
-            (conservative_party_key(name) for name in intake.get("adverse_parties", []))
-            if key
-        }
+        other_parties = [
+            (conservative_party_key(name), normalize_party_name(name))
+            for name in intake.get("parties", [])
+        ]
+        other_adverse = [
+            (conservative_party_key(name), normalize_party_name(name))
+            for name in intake.get("adverse_parties", [])
+        ]
+        other_party_keys = {key for key, _ in other_parties if key}
+        other_adverse_keys = {key for key, _ in other_adverse if key}
         shared = (party_keys & other_adverse_keys) | (adverse_keys & other_party_keys)
         if shared:
             confirmed = True
-            for name in parties + adverse_parties:
-                if conservative_party_key(name) in shared:
+            for name, key, _ in new_parties + new_adverse:
+                if key and key in shared:
                     detail.append({"name": name, "matched_matter": other_id, "kind": "exact"})
-        others_all = {
-            normalize_party_name(name)
-            for name in intake.get("parties", []) + intake.get("adverse_parties", [])
-            if normalize_party_name(name)
-        }
-        for name, norm in new_party_norms + new_adverse_norms:
+        for name, key, norm in new_parties:
+            flag_loose_matches([(name, key, norm)], other_adverse, other_id)
+        for name, key, norm in new_adverse:
+            flag_loose_matches([(name, key, norm)], other_parties, other_id)
+        others_all = {norm for _, norm in other_parties + other_adverse if norm}
+        for name, _, norm in new_parties + new_adverse:
             if not norm:
                 continue
             tokens = _tokens(norm)
