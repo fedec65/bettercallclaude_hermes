@@ -1,4 +1,5 @@
 import json
+import re
 
 from .contracts import load_contract_schema
 
@@ -8,6 +9,9 @@ PRACTICE_CONTRACTS = {
     "DataProtectionAssessment",
     "EmploymentAnalysis",
 }
+
+SOURCE_PLACEHOLDER = re.compile(r"\{\{source:([^}]+)\}\}")
+FACT_PLACEHOLDER = re.compile(r"\[([A-Z][A-Z0-9_]+)\]")
 
 
 def practice_claim_pairs(payloads):
@@ -27,6 +31,34 @@ def practice_claim_pairs(payloads):
                 if isinstance(entry, dict) and isinstance(entry.get("source"), str):
                     pairs.add((f"P:{contract}:{section}:{index}", entry["source"]))
     return pairs
+
+
+def document_gate_errors(deliverable):
+    """Deterministic drafting-placeholder lint over every document section.
+
+    {{source:X}} must match the id of a delivered SourceRecord; every
+    [UPPER_SNAKE] token must be declared in open_placeholders. Dashed tokens
+    like [S-ROM-I-4] are citation asides, not placeholders, and are ignored.
+    """
+    errors = []
+    source_ids = {source.get("id") for source in deliverable.get("sources", [])}
+    declared = set(deliverable.get("open_placeholders") or [])
+    for section in deliverable.get("sections", []):
+        heading = section.get("heading", "<unknown>")
+        body = section.get("body_markdown", "")
+        for reference in SOURCE_PLACEHOLDER.findall(body):
+            if reference not in source_ids:
+                errors.append(
+                    f'Section "{heading}": source placeholder {{{{source:{reference}}}}} '
+                    "does not match any delivered source id."
+                )
+        for token in FACT_PLACEHOLDER.findall(body):
+            if token not in declared:
+                errors.append(
+                    f'Section "{heading}": placeholder [{token}] is not declared '
+                    "in open_placeholders."
+                )
+    return errors
 
 
 def validation_errors(contract_name, payload):
@@ -97,6 +129,7 @@ def delivery_guard(args):
             errors.extend(validation_errors(contract_name, payload))
         else:
             errors.append(f"Unknown practice contract {contract_name}")
+    errors.extend(document_gate_errors(deliverable))
     if errors:
         return json.dumps({"delivery_allowed": False, "errors": errors, "warnings": gatekeeper.get("flags", [])})
 

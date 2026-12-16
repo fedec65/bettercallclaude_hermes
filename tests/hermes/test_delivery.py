@@ -348,5 +348,49 @@ class DeliveryMatterGateTests(unittest.TestCase):
         self.assertTrue(no_matter["delivery_allowed"])
 
 
+class DocumentPlaceholderTests(unittest.TestCase):
+    def _args_with_sections(self, sections, open_placeholders=None, source_ids=None):
+        args = valid_args()
+        args["deliverable"]["sections"] = sections
+        args["deliverable"]["open_placeholders"] = open_placeholders or []
+        if source_ids is not None:
+            for source in args["deliverable"]["sources"]:
+                source["id"] = source_ids[source["id"]]
+        return args
+
+    def test_source_placeholder_must_match_a_delivered_source_id(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Law per {{source:S-ROM-I-4}} here."}]
+        )
+        self.assertTrue(json.loads(delivery_guard(args))["delivery_allowed"])
+
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Law per {{source:S-NOPE-1}} here."}]
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any("S" in error and "S-NOPE-1" in error for error in result["errors"]), result["errors"]
+        )
+
+    def test_undeclared_factual_placeholder_blocks_and_declared_passes(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Claim for [CLIENT_NAME] on [DATE_X]."}]
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("[CLIENT_NAME]" in error for error in result["errors"]))
+
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Claim for [CLIENT_NAME] on [DATE_X]."}],
+            open_placeholders=["CLIENT_NAME", "DATE_X"],
+        )
+        self.assertTrue(json.loads(delivery_guard(args))["delivery_allowed"])
+
+    def test_uc2_document_without_placeholders_still_delivers(self):
+        result = json.loads(delivery_guard(valid_args()))
+        self.assertTrue(result["delivery_allowed"], result["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()
