@@ -61,6 +61,44 @@ def document_gate_errors(deliverable):
     return errors
 
 
+def section_citation_errors(deliverable, citation):
+    """Per-section citation coverage for {{source:...}} assertions.
+
+    Every source placeholder in a section body requires a citation result with
+    the same source_ref AND section equal to the section heading. A MISMATCH or
+    UNVERIFIED section result blocks delivery with a section-granular error.
+    Envelope-level results (no section) never satisfy a section requirement.
+    """
+    errors = []
+    results = citation.get("results", [])
+    headings = {section.get("heading") for section in deliverable.get("sections", [])}
+    for result in results:
+        section = result.get("section")
+        if section is not None and section not in headings:
+            errors.append(
+                f'Citation result for claim {result.get("claim_ref")} references '
+                f'unknown section "{section}".'
+            )
+    for section in deliverable.get("sections", []):
+        heading = section.get("heading", "<unknown>")
+        body = section.get("body_markdown", "")
+        for reference in dict.fromkeys(SOURCE_PLACEHOLDER.findall(body)):
+            matches = [
+                result for result in results
+                if result.get("source_ref") == reference and result.get("section") == heading
+            ]
+            if not matches:
+                errors.append(
+                    f'Section "{heading}": missing citation result for source {reference}.'
+                )
+            elif any(match["status"] in {"MISMATCH", "UNVERIFIED"} for match in matches):
+                errors.append(
+                    f'Section "{heading}": citation verification for source {reference} '
+                    "is MISMATCH or UNVERIFIED; delivery is blocked."
+                )
+    return errors
+
+
 def validation_errors(contract_name, payload):
     from jsonschema.validators import validator_for
 
@@ -130,6 +168,7 @@ def delivery_guard(args):
         else:
             errors.append(f"Unknown practice contract {contract_name}")
     errors.extend(document_gate_errors(deliverable))
+    errors.extend(section_citation_errors(deliverable, citation))
     if errors:
         return json.dumps({"delivery_allowed": False, "errors": errors, "warnings": gatekeeper.get("flags", [])})
 

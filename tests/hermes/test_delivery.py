@@ -392,5 +392,102 @@ class DocumentPlaceholderTests(unittest.TestCase):
         self.assertTrue(result["delivery_allowed"], result["errors"])
 
 
+class DocumentSectionCitationTests(unittest.TestCase):
+    def _document_args(self):
+        args = valid_args()
+        args["deliverable"]["sections"] = [
+            {
+                "heading": "Executive summary",
+                "body_markdown": "Applicable law per {{source:S-ROM-I-4}}.",
+            },
+            {
+                "heading": "Enforcement outlook",
+                "body_markdown": "Enforcement per {{source:S-LUGANO-ENFORCEMENT}}.",
+            },
+        ]
+        return args
+
+    def _section_result(self, claim_ref, source_ref, heading, status="MATCH"):
+        return {
+            "claim_ref": claim_ref,
+            "source_ref": source_ref,
+            "citation_as_written": "art. 1",
+            "citation_normalised": "Article 1",
+            "exists": "yes",
+            "status": status,
+            "note": "",
+            "section": heading,
+        }
+
+    def _with_section_results(self, args, results):
+        args["citation"]["results"].extend(results)
+        args["citation"]["summary"]["match"] += len(results)
+        return args
+
+    def test_missing_section_result_blocks_and_names_the_section(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [self._section_result("D1:1", "S-ROM-I-4", "Executive summary")],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any('Section "Enforcement outlook"' in error and "missing citation result"
+                in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_result_for_wrong_section_does_not_satisfy_the_requirement(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [self._section_result("D1:1", "S-ROM-I-4", "Enforcement outlook")],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any('Section "Executive summary"' in error for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_mismatch_in_section_blocks_with_section_granular_error(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [
+                self._section_result("D1:1", "S-ROM-I-4", "Executive summary"),
+                self._section_result("D2:1", "S-LUGANO-ENFORCEMENT", "Enforcement outlook",
+                                     status="MISMATCH"),
+            ],
+        )
+        args["citation"]["summary"]["match"] -= 1
+        args["citation"]["summary"]["mismatch"] = 1
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(
+            any('Section "Enforcement outlook"' in error and "MISMATCH" in error.upper()
+                for error in result["errors"]),
+            result["errors"],
+        )
+
+    def test_result_referencing_unknown_section_fails_closed(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [self._section_result("D1:1", "S-ROM-I-4", "No such section")],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("unknown section" in error for error in result["errors"]))
+
+    def test_fully_verified_document_delivers(self):
+        args = self._with_section_results(
+            self._document_args(),
+            [
+                self._section_result("D1:1", "S-ROM-I-4", "Executive summary"),
+                self._section_result("D2:1", "S-LUGANO-ENFORCEMENT", "Enforcement outlook"),
+            ],
+        )
+        result = json.loads(delivery_guard(args))
+        self.assertTrue(result["delivery_allowed"], result["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()
