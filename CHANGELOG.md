@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.10] — 2026-12-16
+
 Phase D (Fase 3) document pipeline.
 
 - Add the `intl-legal-drafter` template library (`memo`, `legal-opinion`, `nda-skeleton`, `governing-law-clause`): structure only, no legal facts; `/intl-draft` asks for the instrument and loads the matching template.
