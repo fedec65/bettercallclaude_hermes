@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.9] — 2026-12-16
+
 Phase C (Fase 3) firm functions.
 
 - Add the local-only native `bcc_matter_store` tool (open/record/continue/close/read) operating on matter files under the operator's `BCC_MATTER_DIR`; it never makes network calls, so matter content is invisible to the `pre_tool_call` privacy hook (characterization test).
