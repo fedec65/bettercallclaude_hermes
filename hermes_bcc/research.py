@@ -57,6 +57,25 @@ def research_query(ctx, args):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", tool):
         return json.dumps(privacy_error(run_id, "Invalid MCP tool name."))
 
+    matter_id = args.get("matter_id")
+    if matter_id:
+        from .matter import MatterError, load_matter, matter_path
+        try:
+            matter = load_matter(matter_path(matter_id))
+        except MatterError as error:
+            return json.dumps(privacy_error(run_id, f"Matter gate failed closed: {error}"))
+        if matter["intake"].get("conflict_check") == "confirmed_conflict":
+            return json.dumps(agent_error(
+                run_id,
+                "intl-legal-researcher",
+                f"Matter {matter_id} has a confirmed conflict; live retrieval is blocked for this matter.",
+                code="conflict_blocked",
+                suggested_next_step=(
+                    "Resolve the conflict of interest before any research spend; "
+                    "do not retry retrieval on this matter."
+                ),
+            ))
+
     registry_source = find_source(source)
     if registry_source is None:
         return json.dumps(agent_error(
@@ -186,6 +205,7 @@ def register_research_tool(ctx):
                     "arguments": {"type": "object"},
                     "privacy_review": {"type": "object"},
                     "run_id": {"type": "string"},
+                    "matter_id": {"type": "string"},
                 },
                 "required": ["source", "tool", "arguments", "privacy_review", "run_id"],
             },
