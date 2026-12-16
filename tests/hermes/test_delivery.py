@@ -1,7 +1,12 @@
 import copy
 import json
+import os
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+from hermes_bcc.matter import matter_store
 
 from hermes_bcc.delivery import delivery_guard, register_delivery_guard
 
@@ -186,6 +191,161 @@ class DeliveryTests(unittest.TestCase):
         )
         result = json.loads(context.handler(valid_args()))
         self.assertTrue(result["delivery_allowed"])
+
+
+class DeliveryMatterGateTests(unittest.TestCase):
+    def _matter_dir(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = patch.dict(
+            os.environ,
+            {"BCC_MATTER_DIR": tmp.name, "BCC_ATTORNEYS": "responsible-attorney"},
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return tmp.name
+
+    def _open_matter(self, matter_id, parties, adverse, with_confirmed_conflict=False):
+        matter_store({"operation": "open", "matter_id": matter_id, "run_id": "r"})
+        if with_confirmed_conflict:
+            matter_store({"operation": "open", "matter_id": "m-existing", "run_id": "r"})
+            matter_store({
+                "operation": "record", "matter_id": "m-existing", "run_id": "r",
+                "section": "intake", "entry": {"parties": parties, "adverse_parties": []},
+            })
+            parties, adverse = ["NewClient AG"], parties
+        matter_store({
+            "operation": "record", "matter_id": matter_id, "run_id": "r",
+            "section": "intake", "entry": {"parties": parties, "adverse_parties": adverse},
+        })
+
+    def test_confirmed_conflict_matter_blocks_delivery(self):
+        self._matter_dir()
+        self._open_matter("m-1", ["ExampleCo Ltd"], [], with_confirmed_conflict=True)
+        args = valid_args()
+        args["matter_id"] = "m-1"
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("confirmed conflict" in error for error in result["errors"]))
+
+    def test_missing_matter_fails_closed(self):
+        self._matter_dir()
+        args = valid_args()
+        args["matter_id"] = "missing"
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("failed closed" in error for error in result["errors"]))
+
+    def test_practice_deliverable_requires_supervision_approval(self):
+        self._matter_dir()
+        self._open_matter("m-1", ["Client AG"], ["Opponent Srl"])
+        practice = [{
+            "contract": "CorporateAnalysis", "version": "0.1",
+            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
+            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
+                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
+            "transactions": [], "regulatory_filings": [],
+            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
+        }]
+        args = valid_args()
+        args["practice"] = practice
+        args["citation"]["results"].append({
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1", "source_ref": "S-FIX-1",
+            "citation_as_written": "x", "citation_normalised": "x",
+            "exists": "yes", "status": "MATCH", "note": "",
+        })
+        args["citation"]["summary"]["match"] += 1
+        args["matter_id"] = "m-1"
+        deliverable_ref = args["deliverable"]["run_id"]
+
+        blocked = json.loads(delivery_guard(args))
+        self.assertFalse(blocked["delivery_allowed"])
+        self.assertTrue(any("/intl-supervise" in error for error in blocked["errors"]))
+
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision",
+            "entry": {
+                "deliverable_ref": deliverable_ref, "decision": "approved",
+                "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
+            },
+        })
+        allowed = json.loads(delivery_guard(args))
+        self.assertTrue(allowed["delivery_allowed"], allowed["errors"])
+
+    def test_supervision_approval_binds_to_the_deliverable_run_id(self):
+        self._matter_dir()
+        self._open_matter("m-1", ["Client AG"], ["Opponent Srl"])
+        practice = [{
+            "contract": "CorporateAnalysis", "version": "0.1",
+            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
+            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
+                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
+            "transactions": [], "regulatory_filings": [],
+            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
+        }]
+        args = valid_args()
+        args["practice"] = practice
+        args["citation"]["results"].append({
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1", "source_ref": "S-FIX-1",
+            "citation_as_written": "x", "citation_normalised": "x",
+            "exists": "yes", "status": "MATCH", "note": "",
+        })
+        args["citation"]["summary"]["match"] += 1
+        args["matter_id"] = "m-1"
+        run_id = args["deliverable"]["run_id"]
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision",
+            "entry": {
+                "deliverable_ref": run_id, "decision": "approved",
+                "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
+            },
+        })
+
+        spoofed = json.loads(delivery_guard({**args, "deliverable_ref": "another-draft"}))
+        self.assertFalse(spoofed["delivery_allowed"])
+        self.assertTrue(any("does not match" in error for error in spoofed["errors"]))
+
+        args.pop("deliverable_ref", None)
+        allowed = json.loads(delivery_guard(args))
+        self.assertTrue(allowed["delivery_allowed"], allowed["errors"])
+
+    def test_rejected_supervision_blocks_and_absent_matter_id_keeps_old_behavior(self):
+        self._matter_dir()
+        self._open_matter("m-1", ["Client AG"], ["Opponent Srl"])
+        args = valid_args()
+        args["practice"] = [{
+            "contract": "CorporateAnalysis", "version": "0.1",
+            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
+            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
+                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
+            "transactions": [], "regulatory_filings": [],
+            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
+        }]
+        args["citation"]["results"].append({
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1", "source_ref": "S-FIX-1",
+            "citation_as_written": "x", "citation_normalised": "x",
+            "exists": "yes", "status": "MATCH", "note": "",
+        })
+        args["citation"]["summary"]["match"] += 1
+        args["matter_id"] = "m-1"
+        run_id = args["deliverable"]["run_id"]
+        args["deliverable_ref"] = run_id
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision",
+            "entry": {
+                "deliverable_ref": run_id, "decision": "rejected",
+                "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
+            },
+        })
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("/intl-supervise" in error for error in result["errors"]))
+
+        no_matter = json.loads(delivery_guard(valid_args()))
+        self.assertTrue(no_matter["delivery_allowed"])
 
 
 if __name__ == "__main__":

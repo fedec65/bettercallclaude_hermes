@@ -77,6 +77,8 @@ test('generateContractSchemas preserves field requirements and local definitions
     'privacy_mode',
     'intent',
     'question',
+    'adverse_parties',
+    'conflict_check',
   ]);
 
   const deliverable = schemas.get('Deliverable');

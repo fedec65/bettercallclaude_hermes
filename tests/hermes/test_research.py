@@ -1,6 +1,10 @@
 import json
+import os
+import tempfile
 import unittest
+from unittest.mock import patch
 
+from hermes_bcc.matter import matter_store
 from hermes_bcc.research import register_research_tool, research_query
 
 
@@ -217,6 +221,55 @@ class ResearchTests(unittest.TestCase):
             result = json.loads(research_query(allowed_context, request))
         self.assertTrue(result["success"])
         self.assertEqual(allowed_context.calls[0]["tool"], "lawvable_search_skills")
+
+
+
+
+class ResearchMatterGateTests(unittest.TestCase):
+    def _open_and_record(self, directory, matter_id, parties, adverse):
+        with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
+            matter_store({"operation": "open", "matter_id": matter_id, "run_id": "r"})
+            return json.loads(matter_store({
+                "operation": "record", "matter_id": matter_id, "run_id": "r",
+                "section": "intake",
+                "entry": {"parties": parties, "adverse_parties": adverse},
+            }))
+
+    def test_confirmed_conflict_matter_blocks_research_before_mcp(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self._open_and_record(directory, "m-1", ["ExampleCo Ltd"], [])
+            recorded = self._open_and_record(directory, "m-2", ["NewClient AG"], ["ExampleCo"])
+            self.assertEqual(recorded["matter"]["intake"]["conflict_check"], "confirmed_conflict")
+            with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
+                context = Context()
+                request = public_request()
+                request["matter_id"] = "m-2"
+                result = json.loads(research_query(context, request))
+                self.assertEqual(result["contract"], "AgentError")
+                self.assertEqual(result["code"], "conflict_blocked")
+                self.assertEqual(context.calls, [])
+
+    def test_clear_matter_researches_normally(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self._open_and_record(directory, "m-1", ["Client AG"], ["Opponent Srl"])
+            with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
+                context = Context()
+                request = public_request()
+                request["matter_id"] = "m-1"
+                result = json.loads(research_query(context, request))
+                self.assertTrue(result["success"])
+                self.assertEqual(len(context.calls), 1)
+
+    def test_missing_matter_fails_closed_before_mcp(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
+                context = Context()
+                request = public_request()
+                request["matter_id"] = "missing"
+                result = json.loads(research_query(context, request))
+                self.assertEqual(result["contract"], "AgentError")
+                self.assertEqual(result["code"], "privacy_blocked")
+                self.assertEqual(context.calls, [])
 
 
 if __name__ == "__main__":

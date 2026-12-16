@@ -13,6 +13,8 @@ COMMAND_SKILLS = {
     "intl-coverage": "intl-coverage",
     "intl-doctor": "intl-doctor",
     "intl-privacy": "intl-privacy",
+    "intl-matter": "intl-matter",
+    "intl-supervise": "intl-supervise",
 }
 
 

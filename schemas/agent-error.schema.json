@@ -46,6 +46,12 @@
           "const": "privacy_blocked"
         },
         {
+          "const": "conflict_blocked"
+        },
+        {
+          "const": "matter_unavailable"
+        },
+        {
           "const": "contract_unfulfillable"
         }
       ]

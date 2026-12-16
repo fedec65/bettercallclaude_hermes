@@ -133,7 +133,7 @@ hermes plugins show bettercallclaude-international
 hermes plugins doctor ~/.hermes/plugins/bettercallclaude-international --ci
 ```
 
-`show` reports the installed key, status and source. `doctor` should report **4 tools and 1 hook**. Don't use `hermes plugins capabilities` to check this plugin. The manifest declares its tools and hook through `provides_tools` / `provides_hooks`, and the capability-consent view doesn't read those fields.
+`show` reports the installed key, status and source. `doctor` should report **5 tools and 1 hook**. Don't use `hermes plugins capabilities` to check this plugin. The manifest declares its tools and hook through `provides_tools` / `provides_hooks`, and the capability-consent view doesn't read those fields.
 
 ### Portable Agent Plugins v1 package
 
@@ -194,6 +194,8 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 | `/intl-coverage` | What is covered for a country: pack, sources, tier | `/intl-coverage sg` |
 | `/intl-doctor` | Reports MCP source configuration. It doesn't run health checks against your endpoints | `/intl-doctor` |
 | `/intl-privacy` | The privilege and privacy profile that applies | `/intl-privacy` |
+| `/intl-matter` | Open, continue, or close a local matter (conflict check runs at intake) | `/intl-matter open acme-vs-beta` |
+| `/intl-supervise` | Responsible-attorney approval/rejection of a practice deliverable | `/intl-supervise acme-vs-beta approve 2026-12-06-uc2-alfa-beta` |
 
 <!-- TODO: check every example against the golden set before publishing. -->
 
@@ -228,11 +230,12 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 |---|---|---|
 | `bcc_delegate_contract` | tool | Schema-enforced hand-off between agents |
 | `bcc_delivery_guard` | tool | Final delivery gate |
+| `bcc_matter_store` | tool | Local-only matter file management (open/record/continue/close); never touches the network |
 | `bcc_research_query` | tool | Live retrieval after a privacy review |
 | `bcc_source_select` | tool | Read-only selection of sources and methods (no network) |
 | `pre_tool_call` | hook | Privacy routing: blocks external calls or asks for approval |
 
-Catalog: 34 shared skills and 15 country packs, so 49 registered skills.
+Catalog: 36 shared skills and 15 country packs, so 51 registered skills.
 
 ## Troubleshooting
 
@@ -254,6 +257,7 @@ To upgrade, install the new release archive the same way. It replaces the plugin
 
 ```bash
 npm install
+pip install PyYAML jsonschema   # Python deps for the Hermes unit tests and aggregate evaluation
 npm run check          # lint + validation + Node and Python unit tests
 npm run eval           # evaluate every golden case, write dist/evaluation-report.json
 npm run eval -- --case uc2

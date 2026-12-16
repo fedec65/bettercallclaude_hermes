@@ -40,7 +40,43 @@ def validation_errors(contract_name, payload):
     ]
 
 
+def matter_gate_errors(args):
+    matter_id = args.get("matter_id")
+    if not matter_id:
+        return []
+    from .matter import MatterError, load_matter, matter_path, supervision_decision
+    try:
+        matter = load_matter(matter_path(matter_id))
+    except MatterError as error:
+        return [f"Matter gate failed closed: {error}"]
+    errors = []
+    if matter["intake"].get("conflict_check") == "confirmed_conflict":
+        errors.append(
+            f"Matter {matter_id} has a confirmed conflict; delivery is blocked until the conflict is cleared."
+        )
+    if args.get("practice"):
+        run_id = args["deliverable"].get("run_id")
+        deliverable_ref = args.get("deliverable_ref")
+        if deliverable_ref and run_id and deliverable_ref != run_id:
+            errors.append(
+                f"deliverable_ref {deliverable_ref} does not match the deliverable run_id "
+                f"{run_id}; refusing to bind approval to a different deliverable."
+            )
+        else:
+            ref = run_id or deliverable_ref
+            state = supervision_decision(matter, ref)
+            if state != "approved":
+                errors.append(
+                    f"Practice deliverable {ref} requires responsible-attorney approval "
+                    f"(current state: {state or 'pending'}); approve or reject with /intl-supervise."
+                )
+    return errors
+
+
 def delivery_guard(args):
+    gate_errors = matter_gate_errors(args)
+    if gate_errors:
+        return json.dumps({"delivery_allowed": False, "errors": gate_errors, "warnings": []})
     deliverable = args["deliverable"]
     findings = args["findings"]
     gatekeeper = args["gatekeeper"]
@@ -149,6 +185,8 @@ def register_delivery_guard(ctx):
                     "gatekeeper": {"type": "object"},
                     "citation": {"type": "object"},
                     "practice": {"type": "array", "items": {"type": "object"}},
+                    "matter_id": {"type": "string"},
+                    "deliverable_ref": {"type": "string"},
                 },
                 "required": ["deliverable", "findings", "gatekeeper", "citation"],
             },

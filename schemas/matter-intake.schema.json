@@ -12,7 +12,9 @@
     "user_language",
     "privacy_mode",
     "intent",
-    "question"
+    "question",
+    "adverse_parties",
+    "conflict_check"
   ],
   "properties": {
     "contract": {
@@ -179,6 +181,65 @@
           }
         }
       }
+    },
+    "adverse_parties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "placeholder",
+          "type",
+          "seat_or_residence"
+        ],
+        "properties": {
+          "placeholder": {
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "const": "natural_person"
+              },
+              {
+                "const": "company"
+              },
+              {
+                "const": "state"
+              },
+              {
+                "const": "other"
+              }
+            ]
+          },
+          "seat_or_residence": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/JurisdictionCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "conflict_check": {
+      "anyOf": [
+        {
+          "const": "clear"
+        },
+        {
+          "const": "potential_conflict"
+        },
+        {
+          "const": "confirmed_conflict"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "documents": {
       "type": "array",

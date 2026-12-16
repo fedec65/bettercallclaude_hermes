@@ -88,6 +88,8 @@ class RegistrationTests(unittest.TestCase):
             "intl-coverage",
             "intl-doctor",
             "intl-privacy",
+            "intl-matter",
+            "intl-supervise",
         })
         self.assertTrue({
             "intl-legal",
@@ -152,6 +154,7 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(set(context.tools), {
             "bcc_delegate_contract",
             "bcc_delivery_guard",
+            "bcc_matter_store",
             "bcc_research_query",
             "bcc_source_select",
         })

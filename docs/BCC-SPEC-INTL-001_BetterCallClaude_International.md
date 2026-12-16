@@ -105,6 +105,10 @@ In M9.3 il tool nativo `bcc_delegate_contract` carica gli schemi generati in `sc
 
 M9.4 esegue il flusso UC2 nativo da intake a Deliverable usando esclusivamente fixture registrate da [Fedlex LDIP](https://www.fedlex.admin.ch/eli/cc/1988/1776_1776_1776/it), [Roma I su EUR-Lex](https://eur-lex.europa.eu/eli/reg/2008/593/oj/eng) e [Lugano su EUR-Lex](https://eur-lex.europa.eu/eli/convention/2007/712/oj). Il fixture si trova in `fixtures/uc2/pipeline.json`; `npm run eval -- --case uc2` verifica contratti, tier e gate. La copertura è B perché mancano giurisprudenza e pack procedurali completi. Il golden `tests/golden/uc2.yaml` è `approved`: l'approvazione giuridica è stata riportata dall'utente il 2026-12-06 senza registrare l'identità del revisore. Il pacchetto portatile resta routing-only.
 
+### 4.5 Funzioni di studio (Phase C)
+
+Le funzioni di studio vivono solo nell'adapter nativo. Il tool `bcc_matter_store` opera su file di pratica locali sotto la directory `BCC_MATTER_DIR` scelta dall'operatore (mai sincronizzata, zero chiamate di rete). Il conflict check a intake è deterministico (`clear | potential_conflict | confirmed_conflict`, matching locale dei nomi, nessun LLM) e il risultato persiste nel file di pratica. Un gate di supervisione del responsabile si colloca tra gatekeeper e delivery per i deliverable practice: l'approvazione viene registrata nel file di pratica tramite il comando solo-TUI `/intl-supervise`; le sessioni headless falliscono chiuso. Il pacchetto Agent Plugins v1 non fornisce nessuna di queste funzioni.
+
 ## 5. Agenti
 
 | Agente | Tipo | Input | Output | Note |
@@ -273,6 +277,7 @@ Il routing Anwaltsgeheimnis delle edizioni nazionali viene generalizzato in **pr
 | Datazione | Ogni fonte con data di consultazione; avviso se la fonte non è consolidata |
 | Lingua | Risposta nella lingua dell'utente; citazioni nella lingua originale con traduzione |
 | Distinzione religiosa/statale | Nei sistemi di influenza islamica si separa sempre il diritto positivo statale dai principi religiosi |
+| Conflitto d'interessi | Una pratica con `confirmed_conflict` blocca ricerca live e consegna prima di qualsiasi spesa di research; il contenuto dei file di pratica non lascia mai la macchina ed è invisibile all'hook privacy perché l'unico tool che lo tocca non effettua chiamate esterne |
 
 ## 12. Requisiti non funzionali
 

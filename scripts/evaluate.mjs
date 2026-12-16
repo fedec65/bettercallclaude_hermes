@@ -234,6 +234,159 @@ async function evaluatePipeline(caseId, golden, rootDir) {
   };
 }
 
+const firmGateHarness = [
+  'import copy, json, os, sys',
+  'from pathlib import Path',
+  'try:',
+  '    import jsonschema  # noqa: F401',
+  'except ImportError:',
+  '    sys.stderr.write(',
+  '        "firm-gate evaluation requires the Python package `jsonschema`"',
+  '        " (pip install jsonschema).\\n"',
+  '    )',
+  '    raise SystemExit(2)',
+  'from hermes_bcc.delivery import delivery_guard',
+  'from hermes_bcc.matter import matter_store',
+  'from hermes_bcc.research import research_query',
+  '',
+  'scenario = json.load(sys.stdin)',
+  'matter_root = Path(os.environ["BCC_MATTER_DIR"])',
+  'for matter_id, matter in scenario.get("existing_matters", {}).items():',
+  '    (matter_root / f"{matter_id}.matter.json").write_text(json.dumps(matter), encoding="utf-8")',
+  '',
+  'new_id = scenario["new_matter_id"]',
+  'matter_store({"operation": "open", "matter_id": new_id, "run_id": scenario["run_id"]})',
+  'recorded = json.loads(matter_store({',
+  '    "operation": "record", "matter_id": new_id, "run_id": scenario["run_id"],',
+  '    "section": "intake",',
+  '    "entry": {',
+  '        "parties": scenario["parties"],',
+  '        "adverse_parties": scenario["adverse_parties"],',
+  '    },',
+  '}))',
+  '',
+  'class ResearchContext:',
+  '    def get_config(self, key, default=None):',
+  '        return default',
+  '    def call_mcp(self, server, tool, arguments=None, **kwargs):',
+  '        return {"ok": True, "result": {"records": []}}',
+  '',
+  'research = json.loads(research_query(ResearchContext(), {',
+  '    "source": "fedlex-sparql", "tool": "get_article",',
+  '    "arguments": {"query": "characteristic performance"},',
+  '    "privacy_review": {"status": "public", "confirmed_no_client_data": True},',
+  '    "run_id": scenario["run_id"], "matter_id": new_id,',
+  '}))',
+  '',
+  'def build_args(delivery_args):',
+  '    if delivery_args.get("base") == "uc2-practice":',
+  '        fixture = json.loads(Path("fixtures/uc2/pipeline.json").read_text(encoding="utf-8"))',
+  '        stages = {stage["id"]: stage["payload"] for stage in fixture["stages"]}',
+  '        args = {',
+  '            "deliverable": copy.deepcopy(stages["deliverable"]),',
+  '            "findings": [copy.deepcopy(stages["finding-ch"]), copy.deepcopy(stages["finding-fr"])],',
+  '            "gatekeeper": copy.deepcopy(stages["gatekeeper"]),',
+  '            "citation": copy.deepcopy(stages["citation"]),',
+  '        }',
+  '        args["deliverable"]["conflict_of_laws"] = copy.deepcopy(stages["conflict"])',
+  '        args["deliverable"]["sources"] = [',
+  '            copy.deepcopy(stages[key])',
+  '            for key in ("source-ldip", "source-rome-i",',
+  '                        "source-lugano-jurisdiction", "source-lugano-enforcement")',
+  '        ]',
+  '        args["practice"] = [scenario["practice_contract"]]',
+  '        args["citation"]["results"].extend(scenario["extra_citation_results"])',
+  '        args["citation"]["summary"]["match"] += len(scenario["extra_citation_results"])',
+  '        return args',
+  '    return json.loads(json.dumps(delivery_args["args"]))',
+  '',
+  'deliveries = []',
+  'for delivery_args in scenario["delivery_runs"]:',
+  '    for approval in delivery_args.get("approvals", []):',
+  '        matter_store({',
+  '            "operation": "record", "matter_id": new_id, "run_id": scenario["run_id"],',
+  '            "section": "supervision", "entry": approval,',
+  '        })',
+  '    args = build_args(delivery_args)',
+  '    args["matter_id"] = new_id',
+  '    deliveries.append(json.loads(delivery_guard(args)))',
+  '',
+  'print(json.dumps({',
+  '    "conflict_check": recorded["matter"]["intake"]["conflict_check"],',
+  '    "research_success": research.get("success", False),',
+  '    "deliveries": deliveries,',
+  '}))',
+].join('\n');
+
+async function evaluateFirmGate(golden, rootDir) {
+  const scenario = JSON.parse(await readFile(join(rootDir, golden.fixture), 'utf8'));
+  const expected = golden.expected;
+  const temporaryDirectory = await mkdtemp(join(tmpdir(), 'bcc-firm-gate-'));
+  let actual;
+  try {
+    actual = await new Promise((resolvePromise, reject) => {
+      const child = spawn('python3', ['-c', firmGateHarness], {
+        cwd: rootDir,
+        env: {
+          ...process.env,
+          BCC_MATTER_DIR: temporaryDirectory,
+          BCC_ATTORNEYS: 'responsible-attorney',
+        },
+      });
+      child.stdout.setEncoding('utf8');
+      child.stderr.setEncoding('utf8');
+      let stdout = '';
+      let stderr = '';
+      const timer = setTimeout(() => {
+        child.kill('SIGKILL');
+        reject(new Error('firm-gate harness timed out after 30000 ms'));
+      }, 30000);
+      child.stdout.on('data', (data) => { stdout += data; });
+      child.stderr.on('data', (data) => { stderr += data; });
+      child.on('error', (error) => { clearTimeout(timer); reject(error); });
+      child.on('close', (code) => {
+        clearTimeout(timer);
+        if (code !== 0) {
+          reject(new Error(`firm-gate harness exited ${code}: ${stderr || stdout}`));
+          return;
+        }
+        try {
+          resolvePromise(JSON.parse(stdout));
+        } catch (error) {
+          reject(new Error(`firm-gate harness returned invalid JSON: ${stdout}`));
+        }
+      });
+      child.stdin.write(JSON.stringify(scenario));
+      child.stdin.end();
+    });
+  } finally {
+    await rm(temporaryDirectory, { recursive: true, force: true });
+  }
+
+  assert.equal(actual.conflict_check, expected.conflict_check);
+  assert.equal(actual.research_success, expected.research_success);
+  assert.deepEqual(
+    actual.deliveries.map((delivery) => delivery.delivery_allowed),
+    expected.delivery_allowed,
+  );
+  if (expected.error_contains) {
+    assert.ok(
+      actual.deliveries.some(
+        (delivery) => (delivery.errors ?? []).some((error) => error.includes(expected.error_contains)),
+      ),
+      `expected an error containing ${expected.error_contains}`,
+    );
+  }
+  console.log(`${golden.id.toUpperCase()} fixture PASS (review_status: ${golden.review_status})`);
+  return {
+    id: golden.id,
+    kind: 'firm-gate',
+    review_status: golden.review_status,
+    status: 'pass',
+    samples: emptySamples(),
+  };
+}
+
 export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {
   if (!/^[a-z0-9-]+$/.test(caseId)) {
     throw new Error(`Invalid golden case '${caseId}'`);
@@ -255,6 +408,9 @@ export async function evaluateCase(caseId, { rootDir = projectRoot } = {}) {
   }
   if (golden.kind === 'source-selection') {
     return evaluateSourceSelection(golden, rootDir);
+  }
+  if (golden.kind === 'firm-gate') {
+    return evaluateFirmGate(golden, rootDir);
   }
   return evaluatePipeline(caseId, golden, rootDir);
 }

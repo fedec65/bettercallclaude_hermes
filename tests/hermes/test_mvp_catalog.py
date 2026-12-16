@@ -31,6 +31,8 @@ COMMANDS = {
     "intl-coverage",
     "intl-doctor",
     "intl-privacy",
+    "intl-matter",
+    "intl-supervise",
 }
 
 
