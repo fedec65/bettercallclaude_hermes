@@ -358,15 +358,34 @@ class DocumentPlaceholderTests(unittest.TestCase):
                 source["id"] = source_ids[source["id"]]
         return args
 
+    def _section_result(self, claim_ref, source_ref, heading, status="MATCH"):
+        return {
+            "claim_ref": claim_ref,
+            "source_ref": source_ref,
+            "citation_as_written": "art. 1",
+            "citation_normalised": "Article 1",
+            "exists": "yes",
+            "status": status,
+            "note": "",
+            "section": heading,
+        }
+
+    def _with_section_results(self, args, results):
+        args["citation"]["results"].extend(results)
+        args["citation"]["summary"]["match"] += len(results)
+        return args
+
     def test_source_placeholder_must_match_a_delivered_source_id(self):
         args = self._args_with_sections(
             [{"heading": "S", "body_markdown": "Law per {{source:S-ROM-I-4}} here."}]
         )
+        self._with_section_results(args, [self._section_result("D1:1", "S-ROM-I-4", "S")])
         self.assertTrue(json.loads(delivery_guard(args))["delivery_allowed"])
 
         args = self._args_with_sections(
             [{"heading": "S", "body_markdown": "Law per {{source:S-NOPE-1}} here."}]
         )
+        self._with_section_results(args, [self._section_result("D1:1", "S-NOPE-1", "S")])
         result = json.loads(delivery_guard(args))
         self.assertFalse(result["delivery_allowed"])
         self.assertTrue(
