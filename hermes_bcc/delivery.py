@@ -10,7 +10,7 @@ PRACTICE_CONTRACTS = {
     "EmploymentAnalysis",
 }
 
-SOURCE_PLACEHOLDER = re.compile(r"\{\{source:([^}]+)\}\}")
+SOURCE_PLACEHOLDER = re.compile(r"\{\{source:([^}]*)\}\}")
 FACT_PLACEHOLDER = re.compile(r"\[([A-Z][A-Z0-9_]+)\]")
 
 
@@ -46,13 +46,13 @@ def document_gate_errors(deliverable):
     for section in deliverable.get("sections", []):
         heading = section.get("heading", "<unknown>")
         body = section.get("body_markdown", "")
-        for reference in SOURCE_PLACEHOLDER.findall(body):
+        for reference in dict.fromkeys(SOURCE_PLACEHOLDER.findall(body)):
             if reference not in source_ids:
                 errors.append(
                     f'Section "{heading}": source placeholder {{{{source:{reference}}}}} '
                     "does not match any delivered source id."
                 )
-        for token in FACT_PLACEHOLDER.findall(body):
+        for token in dict.fromkeys(FACT_PLACEHOLDER.findall(body)):
             if token not in declared:
                 errors.append(
                     f'Section "{heading}": placeholder [{token}] is not declared '
@@ -167,10 +167,11 @@ def delivery_guard(args):
             errors.extend(validation_errors(contract_name, payload))
         else:
             errors.append(f"Unknown practice contract {contract_name}")
-    errors.extend(document_gate_errors(deliverable))
-    errors.extend(section_citation_errors(deliverable, citation))
     if errors:
         return json.dumps({"delivery_allowed": False, "errors": errors, "warnings": gatekeeper.get("flags", [])})
+
+    errors.extend(document_gate_errors(deliverable))
+    errors.extend(section_citation_errors(deliverable, citation))
 
     rows_by_jurisdiction = {}
     for row in deliverable["jurisdiction_table"]:

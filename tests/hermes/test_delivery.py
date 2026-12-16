@@ -410,6 +410,25 @@ class DocumentPlaceholderTests(unittest.TestCase):
         result = json.loads(delivery_guard(valid_args()))
         self.assertTrue(result["delivery_allowed"], result["errors"])
 
+    def test_empty_source_placeholder_is_caught(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "Law per {{source:}} here."}]
+        )
+        self._with_section_results(args, [self._section_result("D1:1", "", "S")])
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("{{source:}}" in error for error in result["errors"]), result["errors"])
+
+    def test_duplicate_placeholders_emit_one_error_each(self):
+        args = self._args_with_sections(
+            [{"heading": "S", "body_markdown": "[DUP_TOKEN] and [DUP_TOKEN] per {{source:S-NOPE-1}} and {{source:S-NOPE-1}}."}]
+        )
+        self._with_section_results(args, [self._section_result("D1:1", "S-NOPE-1", "S")])
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertEqual(len([e for e in result["errors"] if "[DUP_TOKEN]" in e]), 1, result["errors"])
+        self.assertEqual(len([e for e in result["errors"] if "S-NOPE-1" in e]), 1, result["errors"])
+
 
 class DocumentSectionCitationTests(unittest.TestCase):
     def _document_args(self):
@@ -506,6 +525,13 @@ class DocumentSectionCitationTests(unittest.TestCase):
         )
         result = json.loads(delivery_guard(args))
         self.assertTrue(result["delivery_allowed"], result["errors"])
+
+    def test_malformed_citation_result_fails_closed_without_exception(self):
+        args = valid_args()
+        del args["citation"]["results"][0]["status"]
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("schema" in error.lower() for error in result["errors"]))
 
 
 if __name__ == "__main__":
