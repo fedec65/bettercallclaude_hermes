@@ -166,5 +166,44 @@ class PrivacyTests(unittest.TestCase):
         self.assertIn("bcc_research_query", result["message"])
 
 
+
+    def test_matter_store_is_invisible_to_the_privacy_hook(self):
+        import json
+        import os
+        import tempfile
+        from unittest.mock import patch
+
+        from hermes_bcc.matter import matter_store
+
+        privileged = {"operation": "record", "matter_id": "m-1", "run_id": "r",
+                      "section": "drafts",
+                      "entry": {"text": "segreto professionale mandant dossier"}}
+        # The tool is not an external call, so the hook never engages with it...
+        self.assertIsNone(privacy_decision("bcc_matter_store", privileged, "strict"))
+        # ...and with a fully registered hook, matter operations succeed while
+        # real egress still gets intercepted.
+        class HookContext:
+            def __init__(self):
+                self.hooks = {}
+
+            def register_hook(self, name, callback):
+                self.hooks[name] = callback
+
+            def get_config(self, key, default=None):
+                return default
+
+        context = HookContext()
+        register_privacy_hook(context)
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
+                json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
+                result = json.loads(matter_store(privileged))
+        self.assertTrue(result["success"])
+        intercepted = context.hooks["pre_tool_call"](
+            "web_search", {"query": "segreto professionale"}
+        )
+        self.assertEqual(intercepted["action"], "approve")  # balanced default: flagged, needs approval
+
+
 if __name__ == "__main__":
     unittest.main()

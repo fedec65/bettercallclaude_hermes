@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+Phase C (Fase 3) firm functions.
+
+- Add the local-only native `bcc_matter_store` tool (open/record/continue/close/read) operating on matter files under the operator's `BCC_MATTER_DIR`; it never makes network calls, so matter content is invisible to the `pre_tool_call` privacy hook (characterization test).
+- Extend the `MatterIntake` contract with `adverse_parties` and `conflict_check` (`clear | potential_conflict | confirmed_conflict | null`); the conflict check is a deterministic local name match (normalisation + legal-form token stripping, no LLM) run at intake and persisted in the matter file.
+- `confirmed_conflict` blocks live retrieval (`bcc_research_query`, `conflict_blocked`) and delivery (delivery guard) before any research spend; missing or corrupt matter files fail closed in both gates.
+- Practice deliverables require a responsible-attorney supervision entry (`deliverable_ref` + `approved|rejected`) recorded in the matter file via the TUI-only `/intl-supervise` command; headless sessions can never self-approve.
+- Add the `/intl-matter` and `/intl-supervise` native commands with their operational skills; catalog 36 shared skills and 15 country packs, 51 registered.
+- Add the `firm-gate` golden evaluator kind and two synthetic goldens (`phase-c-conflict`, `phase-c-supervision`), pending jurist approval.
+
 ## [0.1.8] — 2026-12-16
 
 Phase B (Fase 3) practice groups.
