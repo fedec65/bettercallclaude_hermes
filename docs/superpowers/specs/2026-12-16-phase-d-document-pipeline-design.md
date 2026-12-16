@@ -42,10 +42,10 @@ Today: `/intl-draft` loads `intl-legal-drafter`, which drafts a `Deliverable` fr
 All deterministic, no LLM:
 
 - **Placeholder lint** on every `sections[].body_markdown`:
-  - every `{{source:X}}` must resolve to a `SourceRef` present in `deliverable.sources` (match against `source_ref`/`id` of the source records as represented in the fixture contract);
+  - every `{{source:X}}` must equal the `id` of a source record listed in `deliverable.sources` (SourceRecord identity field, §4);
   - every `[PLACEHOLDER]` token must appear in `deliverable.open_placeholders`;
   - violations are gate errors.
-- **Section citation coverage**: every `{{source:X}}` occurrence in a section requires a `CitationVerification` result with matching `source_ref` **and** `section` equal to that section's `heading`. Sections without `{{source:}}` tokens require no citation results (pure factual/client content is allowed, placeholders permitting).
+- **Section citation coverage**: every `{{source:X}}` occurrence in a section requires a `CitationVerification` result with `source_ref` equal to `X` **and** `section` equal to that section's `heading`. Sections without `{{source:}}` tokens require no citation results (pure factual/client content is allowed, placeholders permitting).
 - A MISMATCH/UNVERIFIED result, a missing result, or a placeholder violation blocks delivery; every such error names the section. Whole-document delivery remains fail-closed (D-5).
 - Existing checks (envelope schema, jurisdiction table, gatekeeper, citation summary, practice claim pairs, matter gates) are unchanged.
 
