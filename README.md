@@ -3,7 +3,7 @@
 ![BetterCallClaude International: the legal plugin for Hermes agents](docs/assets/banner.webp)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.1.8-informational)
+![Version](https://img.shields.io/badge/version-0.1.10-informational)
 ![Status](https://img.shields.io/badge/status-release_candidate-orange)
 
 An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/hermes-agent) agents, built for **international legal work**. A single team of agents answers questions across jurisdictions. For every jurisdiction in an answer, it also reports how well primary sources cover that jurisdiction.
@@ -175,7 +175,7 @@ The bundled MCP catalog lists sources but **never connects to anything by itself
 - Flat installs use the key `bettercallclaude-international`. Categorized installs use the installed plugin's `ctx.plugin_id`, which `hermes plugins show` reports.
 - If a grant is missing or an endpoint can't be reached, the answer falls back to `source_unavailable` with setup guidance. The rest of the answer still goes through.
 - `bcc_source_select` reports which jurisdictions are configured, candidate, limited or unavailable, together with the eligible sources. It makes **no network calls**.
-- Candidate national MCPs, the Lawve method library and the sports-arbitration (CAS) capability are described in [`docs/sources.md`](docs/sources.md).
+- Candidate national MCPs, the Lawve method library and the sports-arbitration (CAS) capability are recorded in the source registry [`mcp/sources.json`](mcp/sources.json); probe verdicts are in [`docs/source-verification.md`](docs/source-verification.md).
 
 ## Commands
 
@@ -271,7 +271,7 @@ BCC_RELEASE=1 npm run validate   # release mode: rejects unreviewed legal conten
 
 ## Status and honest limitations
 
-- The measured metrics come from the approved offline golden set, which has **one cross-border case**. They are a smoke test, not a representative sample.
+- The measured metrics come from the approved offline golden set, which has **12 synthetic cases** (one full cross-border pipeline, practice-group analyses, firm-function gates, and the document pipeline). They are a smoke test, not a representative sample.
 - **MVP success has not been shown.** The pilot-adoption target (10 lawyers across 3 jurisdictions) has no data source in this repository, so it is reported as `not_measured`.
 - The portable artifact only does routing.
 - Coverage tiers describe which sources were available, not whether a legal conclusion is correct.
