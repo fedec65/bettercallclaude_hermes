@@ -5,7 +5,7 @@ review_status: approved
 approval:
   approved_by: fedec65 (jurist)
   approved_at: "2026-12-13"
-  note: "Native MVP catalog fixture; approved by the user as jurist on 2026-12-13 for the M10/M11 pack additions. The M11 Lawve method-library entry was demoted from the packaged endpoint set to registry candidate on 2026-12-13 because Lawve's OAuth metadata fails RFC 8414 issuer validation (provider-side trailing-slash mismatch); no new national legal coverage is claimed. On 2026-12-15 (Phase A gate G1) three jurist-approved candidates were technically promoted to the packaged endpoint set after live verification (evidence in docs/source-verification.md): legifrance-judilibre (community open-data server justicelibre.org over Légifrance/Judilibre), openlaw (community server legalaispace, UK/EU) and gleif (official GLEIF, identity data only); no legal expectation in this golden was changed. On 2026-12-15 (Phase B) four practice-group expert skills (corporate-expert, data-protection-expert, employment-expert, litigation-expert) were added to the native skill catalog; this is a technical registration of new roles with their own contracts — no legal expectation in this golden was changed."
+  note: "Native MVP catalog fixture; approved by the user as jurist on 2026-12-13 for the M10/M11 pack additions. The M11 Lawve method-library entry was demoted from the packaged endpoint set to registry candidate on 2026-12-13 because Lawve's OAuth metadata fails RFC 8414 issuer validation (provider-side trailing-slash mismatch); no new national legal coverage is claimed. On 2026-12-15 (Phase A gate G1) three jurist-approved candidates were technically promoted to the packaged endpoint set after live verification (evidence in docs/source-verification.md): legifrance-judilibre (community open-data server justicelibre.org over Légifrance/Judilibre), openlaw (community server legalaispace, UK/EU) and gleif (official GLEIF, identity data only); no legal expectation in this golden was changed. On 2026-12-15 (Phase B) four practice-group expert skills (corporate-expert, data-protection-expert, employment-expert, litigation-expert) were added to the native skill catalog; this is a technical registration of new roles with their own contracts — no legal expectation in this golden was changed. On 2026-12-16 (Phase C) two operational firm-function command skills (intl-matter, intl-supervise) were added; they wrap the local-only bcc_matter_store tool and carry no legal content — no legal expectation in this golden was changed."
 expected:
   native_skills:
     - adversary
@@ -30,10 +30,12 @@ expected:
     - intl-legal
     - intl-legal-drafter
     - intl-legal-researcher
+    - intl-matter
     - intl-orchestrator
     - intl-privacy
     - intl-research
     - intl-summarizer
+    - intl-supervise
     - islamic-law-influenced-expert
     - judicial-analyst
     - jurisdiction-resolver

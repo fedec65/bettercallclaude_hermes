@@ -88,6 +88,8 @@ class RegistrationTests(unittest.TestCase):
             "intl-coverage",
             "intl-doctor",
             "intl-privacy",
+            "intl-matter",
+            "intl-supervise",
         })
         self.assertTrue({
             "intl-legal",
