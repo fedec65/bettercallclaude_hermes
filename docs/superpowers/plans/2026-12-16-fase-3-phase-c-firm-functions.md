@@ -27,6 +27,7 @@
 ### Task 1: Extend the `MatterIntake` contract with adverse parties and conflict check
 
 **Files:**
+
 - Modify: `docs/agent-contracts.md:89-115` (§1 example block + Required line + description)
 - Modify: `tests/scripts/contracts.test.mjs:68-81` (MatterIntake required assertion)
 - Modify: `tests/hermes/test_contracts.py:126-145` (intake test payload)
@@ -35,6 +36,7 @@
 - Generated: `schemas/matter-intake.schema.json`
 
 **Interfaces:**
+
 - Consumes: contract generator conventions (`scripts/lib/contracts.mjs` — every example property becomes required; `"a | b | c"` splits into an anyOf of consts).
 - Produces: `MatterIntake.required` gains `adverse_parties` and `conflict_check` (appended at the end of the example object → appended at the end of `required`). `conflict_check` is `"clear | potential_conflict | confirmed_conflict | null"` (null = not yet checked at intake). All later tasks and fixtures rely on these exact names.
 
@@ -142,10 +144,12 @@ git commit -m "feat(contracts): extend MatterIntake with adverse_parties and con
 ### Task 2: Matter store core — files, normalization, deterministic conflict check
 
 **Files:**
+
 - Create: `hermes_bcc/matter.py`
 - Test: `tests/hermes/test_matter.py`
 
 **Interfaces:**
+
 - Consumes: nothing (stdlib only).
 - Produces (exact signatures used by Tasks 3-5 and the evaluator harness):
   - `class MatterError(Exception)`
@@ -426,6 +430,7 @@ git commit -m "feat(matter): local matter store core with deterministic conflict
 ### Task 3: `bcc_matter_store` tool and registration
 
 **Files:**
+
 - Modify: `hermes_bcc/matter.py` (add `matter_store(args)` handler + `register_matter_store(ctx)`)
 - Modify: `hermes_bcc/registration.py` (wire registration)
 - Modify: `plugin.yaml` (provides_tools)
@@ -433,6 +438,7 @@ git commit -m "feat(matter): local matter store core with deterministic conflict
 - Test: `tests/hermes/test_matter.py` (extend with `MatterStoreToolTests`)
 
 **Interfaces:**
+
 - Consumes: Task 2 functions; `agent_error` from `hermes_bcc/contracts.py`.
 - Produces:
   - `matter_store(args: dict) -> str` (JSON). `args`: `operation` (`open|record|continue|close|read`), `matter_id`, optional `section` (`intake|research_log|drafts|decisions|supervision`), optional `entry` (dict), optional `run_id`. Success: `{"success": true, "matter": <matter dict>}`. Failure: an `AgentError` envelope (`code: "matter_unavailable"`).
@@ -714,10 +720,12 @@ git commit -m "feat(matter): bcc_matter_store native tool, local-only with zero 
 ### Task 4: Research conflict gate in `bcc_research_query`
 
 **Files:**
+
 - Modify: `hermes_bcc/research.py:43-58` (tool schema + gate)
 - Test: `tests/hermes/test_research.py` (extend)
 
 **Interfaces:**
+
 - Consumes: `matter_path`, `load_matter`, `MatterError` from `hermes_bcc.matter` (Task 2).
 - Produces: `bcc_research_query` accepts optional `matter_id`; on `confirmed_conflict` returns an `AgentError` envelope with `code: "conflict_blocked"` and makes **no** `ctx.call_mcp` call; missing/corrupt matter file fails closed with `code: "privacy_blocked"`.
 
@@ -827,10 +835,12 @@ git commit -m "feat(research): block live retrieval on confirmed-conflict matter
 ### Task 5: Delivery guard — conflict block and supervision gate
 
 **Files:**
+
 - Modify: `hermes_bcc/delivery.py` (tool schema + `matter_gate_errors` + call sites)
 - Test: `tests/hermes/test_delivery.py` (extend)
 
 **Interfaces:**
+
 - Consumes: Task 2/3 functions; `valid_args()` pattern already in the test file.
 - Produces: `bcc_delivery_guard` accepts optional `matter_id` and `deliverable_ref`. With `matter_id`, the guard (in order, before any schema validation):
   1. matter file missing/corrupt → blocked, error mentions `Matter gate failed closed`
@@ -1020,6 +1030,7 @@ git commit -m "feat(delivery): matter gates — confirmed-conflict block and pra
 ### Task 6: Slash commands and skills `/intl-matter`, `/intl-supervise`
 
 **Files:**
+
 - Create: `skills/intl-matter/SKILL.md`
 - Create: `skills/intl-supervise/SKILL.md`
 - Modify: `hermes_bcc/commands.py:4-16` (COMMAND_SKILLS)
@@ -1029,6 +1040,7 @@ git commit -m "feat(delivery): matter gates — confirmed-conflict block and pra
 - Modify: `README.md` (doctor count, tools table, commands table, catalog count)
 
 **Interfaces:**
+
 - Consumes: `skill_invocation` pattern (reads `skills/<command_name>/SKILL.md`); `bcc_matter_store` (Task 3).
 - Produces: command set becomes the 12 existing + `intl-matter` + `intl-supervise`. Native shared skills go 34 → 36 (catalog golden fact update).
 
@@ -1139,6 +1151,7 @@ git commit -m "feat(commands): /intl-matter and /intl-supervise firm-function co
 ### Task 7: Firm-gate evaluator kind + two Phase C goldens
 
 **Files:**
+
 - Modify: `scripts/evaluate.mjs` (new `evaluateFirmGate` + dispatch in `evaluateCase`)
 - Create: `fixtures/phase-c-conflict/scenario.json`
 - Create: `fixtures/phase-c-supervision/scenario.json`
@@ -1147,6 +1160,7 @@ git commit -m "feat(commands): /intl-matter and /intl-supervise firm-function co
 - Modify: `tests/scripts/evaluate.test.mjs:119` (case list)
 
 **Interfaces:**
+
 - Consumes: `matter_store`, `research_query`, `delivery_guard` (Tasks 3-5); `emptySamples` from `scripts/lib/evaluation.mjs`; spawn-python pattern from `evaluateSourceSelection`.
 - Produces:
   - golden `kind: firm-gate` with `fixture: fixtures/<id>/scenario.json` and `expected: {conflict_check, research_success, delivery_allowed: [bool, ...], error_contains?: string}`.
@@ -1480,12 +1494,14 @@ git commit -m "test(golden): firm-gate evaluator kind with conflict-block and su
 ### Task 8: Privacy invisibility proof, spec/CHANGELOG, full verification
 
 **Files:**
+
 - Modify: `tests/hermes/test_privacy.py` (append invisibility test)
 - Modify: `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md` (§4 architecture, §11 guardrail — short Phase C paragraphs)
 - Modify: `CHANGELOG.md`
 - Modify: `.claude/session-state.md`
 
 **Interfaces:**
+
 - Consumes: `is_external_call` and `register_privacy_hook` from `hermes_bcc.privacy` (unchanged); `matter_store` from Task 3.
 
 - [ ] **Step 1: Write the failing privacy test**
@@ -1540,6 +1556,7 @@ Expected: PASS already (this is a characterization test proving the design invar
 - [ ] **Step 3: Update the spec**
 
 In `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md`:
+
 - §4 (architecture): add a short subsection — firm functions live in the native adapter only: `bcc_matter_store` (local matter files under the operator's `BCC_MATTER_DIR`, never synced, zero network), a deterministic intake conflict check (`clear | potential_conflict | confirmed_conflict`, local name matching, no LLM), and a responsible-attorney supervision gate between gatekeeper and delivery for practice deliverables (approval recorded in the matter file via the TUI-only `/intl-supervise`; headless sessions fail closed). The portable Agent Plugins v1 package does not provide any of these.
 - §11 (guardrail): add one bullet — a matter with a confirmed conflict blocks live retrieval and delivery before any research spend; matter content never leaves the machine and is invisible to the privacy hook because the only tool that touches it makes no external calls.
 

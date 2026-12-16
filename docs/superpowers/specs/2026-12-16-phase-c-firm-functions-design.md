@@ -15,7 +15,7 @@ Le tre funzioni che ogni studio reale ha e il plugin non ha:
 
 ## 1. Componenti
 
-```
+```text
 MatterIntake (contratto §1 esteso)
     └─ parties[], adverse_parties[] → conflict_check: clear|potential_conflict|confirmed_conflict
 
