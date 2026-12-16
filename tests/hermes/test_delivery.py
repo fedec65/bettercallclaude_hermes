@@ -193,8 +193,6 @@ class DeliveryTests(unittest.TestCase):
         self.assertTrue(result["delivery_allowed"])
 
 
-
-
 class DeliveryMatterGateTests(unittest.TestCase):
     def _matter_dir(self):
         tmp = tempfile.TemporaryDirectory()
