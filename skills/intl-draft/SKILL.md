@@ -5,7 +5,10 @@ description: Use to draft an international legal document from validated supplie
 
 # International legal drafting
 
-Ask what instrument is needed, which jurisdictions it has to work in, and for whom, then load `skill_view("bettercallclaude-international:intl-legal-drafter")` and follow that skill.
+Ask what instrument is needed (memo, legal opinion, NDA skeleton, or
+governing-law clause), which jurisdictions it has to work in, and for whom,
+then load `skill_view("bettercallclaude-international:intl-legal-drafter")`
+and follow that skill with the matching template.
 
 Draft only from validated inputs: supplied content, retrieved sources, and the installed country packs. Use placeholders for every party, client, and factual element, and never carry client data into a source call. Preserve the source reference and the coverage tier of every legal statement; keep tier C statements to general principles with a local-counsel flag.
 
