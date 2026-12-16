@@ -15,28 +15,6 @@ FORM_TOKENS = {
 
 FUZZY_THRESHOLD = 0.5
 
-_LATIN_ACCENTS = str.maketrans({
-    "à": "a", "á": "a", "â": "a", "ã": "a", "ä": "a", "å": "a", "ā": "a", "ă": "a", "ą": "a",
-    "ç": "c", "ć": "c", "ĉ": "c", "ċ": "c", "č": "c",
-    "ď": "d", "đ": "d",
-    "è": "e", "é": "e", "ê": "e", "ë": "e", "ē": "e", "ĕ": "e", "ė": "e", "ę": "e", "ě": "e",
-    "ĝ": "g", "ğ": "g", "ġ": "g", "ģ": "g",
-    "ĥ": "h", "ħ": "h",
-    "ì": "i", "í": "i", "î": "i", "ï": "i", "ĩ": "i", "ī": "i", "ĭ": "i", "į": "i", "ı": "i",
-    "ĵ": "j",
-    "ķ": "k",
-    "ĺ": "l", "ļ": "l", "ľ": "l", "ŀ": "l", "ł": "l",
-    "ñ": "n", "ń": "n", "ņ": "n", "ň": "n",
-    "ò": "o", "ó": "o", "ô": "o", "õ": "o", "ö": "o", "ø": "o", "ō": "o", "ŏ": "o", "ő": "o",
-    "ŕ": "r", "ŗ": "r", "ř": "r",
-    "ś": "s", "ŝ": "s", "ş": "s", "š": "s",
-    "ţ": "t", "ť": "t", "ŧ": "t",
-    "ù": "u", "ú": "u", "û": "u", "ü": "u", "ũ": "u", "ū": "u", "ŭ": "u", "ů": "u", "ű": "u", "ų": "u",
-    "ŵ": "w",
-    "ý": "y", "ÿ": "y", "ŷ": "y",
-    "ź": "z", "ż": "z", "ž": "z",
-})
-
 
 class MatterError(Exception):
     pass
@@ -118,11 +96,24 @@ def save_matter(path, matter):
 
 
 def _fold_name(name):
-    # NFC keeps canonically equivalent inputs identical; casefold lowercases;
-    # only Latin accents are folded, so Indic and other combining scripts keep
-    # their vowel signs and distinct names stay distinct.
-    folded = unicodedata.normalize("NFC", name or "").casefold()
-    return unicodedata.normalize("NFC", folded).translate(_LATIN_ACCENTS)
+    # NFC unites canonically equivalent inputs; NFKD then separates accents
+    # from their base letters. Combining marks attached to a Latin base letter
+    # are folded away (covers every precomposed accented letter, e.g.
+    # Vietnamese "ễ"), while marks on non-Latin bases (Indic vowel signs,
+    # Arabic harakat) stay attached to their letters. "đ" has no decomposition
+    # and is folded explicitly.
+    decomposed = unicodedata.normalize("NFKD", unicodedata.normalize("NFC", name or "").casefold())
+    kept = []
+    for char in decomposed:
+        if (
+            unicodedata.combining(char)
+            and kept
+            and unicodedata.category(kept[-1])[0] == "L"
+            and ord(kept[-1]) < 0x0250
+        ):
+            continue
+        kept.append(char)
+    return unicodedata.normalize("NFC", "".join(kept)).translate({"đ": "d"})
 
 
 def _name_tokens(text):

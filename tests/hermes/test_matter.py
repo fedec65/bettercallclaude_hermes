@@ -92,6 +92,13 @@ class MatterCoreTests(unittest.TestCase):
         self.assertNotEqual(composed, decomposed)
         self.assertEqual(normalize_party_name(composed), normalize_party_name(decomposed))
 
+    def test_normalization_folds_latin_accents_across_scripts(self):
+        # Accented and unaccented Vietnamese spellings are the same person and
+        # must confirm; Indic marks stay significant (see the Devanagari test).
+        other = {"matter-alpha": {"intake": {"parties": ["Nguyễn Thị Hồng"], "adverse_parties": []}}}
+        result, _ = conflict_check(["NewClient AG"], ["Nguyen Thi Hong"], other)
+        self.assertEqual(result, "confirmed_conflict")
+
     def test_leading_form_like_token_is_flagged_for_review_not_confirmed(self):
         # "SA" is a legal form only in suffix position; as a leading token it may
         # be a genuine name component, so an exact block must not rely on it.
