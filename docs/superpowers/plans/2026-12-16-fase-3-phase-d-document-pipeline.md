@@ -24,6 +24,7 @@
 ### Task 1: Contract extensions + schema regeneration + payload updates
 
 **Files:**
+
 - Modify: `docs/agent-contracts.md` (§8 CitationVerification example ~line 354, §9 Deliverable example ~line 375)
 - Modify: `scripts/lib/contracts.mjs:137-141` (after the MatterIntake required filter)
 - Test: `tests/scripts/contracts.test.mjs:29-45` (extend `generateContractSchemas builds all documented JSON contracts`)
@@ -31,6 +32,7 @@
 - Modify: `skills/intl-legal-drafter/SKILL.md` (example JSON)
 
 **Interfaces:**
+
 - Produces: `Deliverable` schema with required keys `artifact_type` (enum via union string) and `open_placeholders` (array of strings); `CitationVerification` result items with `section` present in properties but NOT in `required` (existing envelope-level results without `section` stay valid).
 
 - [ ] **Step 1: Write the failing schema assertions**
@@ -200,10 +202,12 @@ git commit -m "feat(contracts): Deliverable artifact_type/open_placeholders; opt
 ### Task 2: Placeholder lint gate in the delivery guard
 
 **Files:**
+
 - Modify: `hermes_bcc/delivery.py` (top of file + new function + one call site ~line 91)
 - Test: `tests/hermes/test_delivery.py` (new `DocumentPlaceholderTests` class)
 
 **Interfaces:**
+
 - Consumes: Task 1's `Deliverable` keys (`sections[].body_markdown`, `sources[].id`, `open_placeholders`).
 - Produces: `document_gate_errors(deliverable) -> list[str]`; called inside `delivery_guard` so every violation is a gate error naming the section.
 
@@ -330,10 +334,12 @@ git commit -m "feat(delivery): deterministic placeholder lint for document secti
 ### Task 3: Section-scoped citation coverage in the delivery guard
 
 **Files:**
+
 - Modify: `hermes_bcc/delivery.py` (new function + one call site in `delivery_guard`)
 - Test: `tests/hermes/test_delivery.py` (new `DocumentSectionCitationTests` class)
 
 **Interfaces:**
+
 - Consumes: Task 1 `section` field on citation results; Task 2's `SOURCE_PLACEHOLDER`.
 - Produces: `section_citation_errors(deliverable, citation) -> list[str]`; every error names the section. Whole-document delivery stays fail-closed (spec D-5).
 
@@ -512,6 +518,7 @@ git commit -m "feat(delivery): per-section citation coverage for document source
 ### Task 4: Template library + drafter/draft skill updates
 
 **Files:**
+
 - Create: `skills/intl-legal-drafter/templates/memo.md`
 - Create: `skills/intl-legal-drafter/templates/legal-opinion.md`
 - Create: `skills/intl-legal-drafter/templates/nda-skeleton.md`
@@ -520,6 +527,7 @@ git commit -m "feat(delivery): per-section citation coverage for document source
 - Modify: `skills/intl-draft/SKILL.md`
 
 **Interfaces:**
+
 - Consumes: Task 1 placeholder conventions; Task 2/3 gate behavior (documented in templates so the drafter produces gate-passing output).
 - Produces: four template files loaded via `skill_view` path convention; no code interfaces.
 
@@ -725,11 +733,13 @@ git commit -m "feat(drafter): template library for memo, opinion, NDA skeleton, 
 ### Task 5: Evaluator `document-pipeline` kind + fixture
 
 **Files:**
+
 - Modify: `scripts/evaluate.mjs` (new harness + `evaluateDocumentPipeline` + dispatch after the `firm-gate` branch ~line 412)
 - Create: `fixtures/document-memo/pipeline.json`
 - Test: existing Node tests must stay green; the kind is exercised end-to-end by the golden in Task 6
 
 **Interfaces:**
+
 - Consumes: Task 1 contract keys; Task 2/3 gate checks (via `delivery_guard`); the packaged UC2 fixture (findings + gatekeeper + base citation).
 - Produces:
   - `evaluateDocumentPipeline(golden, rootDir)` in `scripts/evaluate.mjs`, dispatched on `golden.kind === 'document-pipeline'`;
@@ -847,7 +857,7 @@ EOF
 
 Expected output (the checks do not exist yet, so the first run currently also passes — this step only validates the harness wiring; the FAIL-comes-first is covered by the unit tests in Tasks 2/3):
 
-```
+```text
 True []
 True []
 ```
@@ -1001,9 +1011,11 @@ git commit -m "test(evaluate): document-pipeline golden kind with section-verifi
 ### Task 6: Golden `document-memo` + end-to-end eval
 
 **Files:**
+
 - Create: `tests/golden/document-memo.yaml`
 
 **Interfaces:**
+
 - Consumes: everything from Tasks 1-5.
 - Produces: golden `document-memo` (kind `document-pipeline`), `review_status: pending_jurist` (gate GD-1).
 
@@ -1057,6 +1069,7 @@ git commit -m "test(golden): document-memo multi-section pipeline golden, pendin
 ### Task 7: Docs, benchmark check, final verification
 
 **Files:**
+
 - Modify: `docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md` (§6 drafter note + §11 verification note)
 - Modify: `README.md` (golden count and Phase D feature line)
 - Modify: `CHANGELOG.md` (`[Unreleased]` Phase D entry)
@@ -1064,6 +1077,7 @@ git commit -m "test(golden): document-memo multi-section pipeline golden, pendin
 - Modify: `skills/intl-coverage/references/coverage-matrix.md` only if packs changed (they did not — skip)
 
 **Interfaces:**
+
 - Consumes: all prior tasks.
 - Produces: documentation consistent with the shipped behavior.
 
@@ -1115,3 +1129,9 @@ git commit -m "docs(phase-d): spec/README/CHANGELOG for the document pipeline"
 - Spec coverage: D-1 → Task 4; D-2 → Tasks 1/3/5/6; D-3 → Tasks 2/4; D-4 (no files) → enforced by absence of any file-writing step; D-5 → Task 3 (`test_fully_verified...` plus fail-closed semantics in `section_citation_errors`); D-6 → Task 1 Step 6 (payloads) with expected outcomes untouched.
 - Backward compatibility pinned by `test_uc2_document_without_placeholders_still_delivers` and the whole pre-existing delivery test suite.
 - Known by-design state after this plan: `npm run release:check` red until gate GD-1 (jurist approval of `document-memo`) — same lifecycle as GC-2 in Phase C.
+
+## Errata (found during execution, 2026-12-16)
+
+- Task 1 Step 1: the MatterIntake `deepEqual` block lives in the second test (`preserves field requirements and local definitions`); the new assertions were added there, using its existing `deliverable` const.
+- Task 1 Step 7: the plan listed only `skills/intl-legal-drafter/SKILL.md`, but `skills/intl-summarizer/SKILL.md` and `skills/legal-translator/SKILL.md` also embed `Deliverable` examples validated by `test_role_skill_contract_examples_validate` / `test_expanded_roles_register_and_examples_validate`; both were updated the same mechanical way (`artifact_type: "memo"`, `open_placeholders: []`).
+- The plan file itself needed markdownlint fixes (MD032/MD040) so `npm run check` stays green; fixed in a separate docs commit.
