@@ -174,6 +174,18 @@ class MatterStoreToolTests(unittest.TestCase):
         again = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
         self.assertEqual(again["contract"], "AgentError")
 
+    def test_filesystem_errors_fail_closed_with_envelope(self):
+        import stat
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
+                read_only = Path(directory) / "read-only"
+                read_only.mkdir()
+                read_only.chmod(stat.S_IRUSR | stat.S_IXUSR)
+                with patch.dict(os.environ, {"BCC_MATTER_DIR": str(read_only)}):
+                    result = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
+                self.assertEqual(result["contract"], "AgentError")
+                self.assertEqual(result["code"], "matter_unavailable")
+
     def test_tool_registration(self):
         class Context:
             def register_tool(self, name, toolset, schema, handler, **kwargs):

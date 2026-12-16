@@ -225,7 +225,7 @@ def matter_store(args):
                 save_matter(path, matter)
         else:
             raise MatterError(f"Unknown operation {operation!r}.")
-    except MatterError as error:
+    except (MatterError, OSError) as error:
         return json.dumps(_matter_error(run_id, error), ensure_ascii=False)
     return json.dumps({"success": True, "matter": matter}, ensure_ascii=False)
 
