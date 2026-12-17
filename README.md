@@ -23,6 +23,8 @@ An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/herm
 - [Configure your legal sources](#configure-your-legal-sources)
 - [Commands](#commands)
 - [Privacy and guardrails](#privacy-and-guardrails)
+- [Operator environment variables](#operator-environment-variables)
+- [Disclosure](#disclosure)
 - [Troubleshooting](#troubleshooting)
 - [Upgrade and uninstall](#upgrade-and-uninstall)
 - [Development](#development)
@@ -31,19 +33,22 @@ An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/herm
 
 ## What an answer looks like
 
-<!-- TODO: replace with a real, abbreviated output from the golden set (uc2). -->
+The bundled UC2 fixture replays a jurist-approved golden run — a cross-border distribution contract with a Swiss seller, a French distributor and no choice of law or forum:
 
 ```text
-/intl-legal A Swiss supplier and an Italian buyer have no choice-of-law clause.
-            Which law governs the sale and where can the buyer sue?
+/intl-legal --fixture uc2
 
-Jurisdiction  Coverage  Basis                                   Local counsel
-CH            A         Retrieved: Fedlex (CISG, PILA)           recommended
-IT            B         Retrieved: Normattiva; case law partial  recommended
-EU            …         …                                        …
+Jurisdiction  Coverage  Basis                                  Local counsel
+CH            B         LDIP, Rome I, Lugano Convention        recommended
+FR            B         LDIP, Rome I, Lugano Convention        recommended
+
+Conflict analysis (FR): applicable law, forum, recognition and enforcement.
+Sources: S-LDIP-117, S-ROM-I-4, S-LUGANO-JURISDICTION, S-LUGANO-ENFORCEMENT
 
 [analysis, verified citations, open questions]
 ```
+
+The coverage letters, source identifiers and conflict result are the actual values asserted by the UC2 golden (`tests/golden/uc2.yaml`), abbreviated.
 
 ## Coverage at a glance
 
@@ -82,6 +87,17 @@ The plugin never chooses a model. The main session uses the model the operator c
 The choice of model affects only how well the agents are orchestrated. Contract enforcement, the privacy hook, the delivery gates and the coverage tiers work the same whatever the model. In the [per-model benchmark](docs/model-benchmark.md), the strong model ran the full delegated pipeline. The weaker local model produced a valid deliverable without delegating any stage. When a weak model returns delegated output that doesn't satisfy the contract, the bridge turns it into an `AgentError` instead of inventing a contract. Benchmark a model before you use it for multi-agent work.
 
 ## Install
+
+### From the Hermes plugin catalog
+
+Once the plugin is listed in the Hermes plugin catalog (submission in progress), install and enable it by name:
+
+```bash
+hermes plugins install bettercallclaude-international
+hermes plugins enable bettercallclaude-international
+```
+
+Catalog installs are pinned to a reviewed commit and update with `hermes plugins update bettercallclaude-international`.
 
 ### Native Hermes plugin: from a release archive (recommended)
 
@@ -195,9 +211,9 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 | `/intl-doctor` | Reports MCP source configuration. It doesn't run health checks against your endpoints | `/intl-doctor` |
 | `/intl-privacy` | The privilege and privacy profile that applies | `/intl-privacy` |
 | `/intl-matter` | Open, continue, or close a local matter (conflict check runs at intake) | `/intl-matter open acme-vs-beta` |
-| `/intl-supervise` | Responsible-attorney approval/rejection of a practice deliverable | `/intl-supervise acme-vs-beta approve 2026-12-06-uc2-alfa-beta` |
+| `/intl-supervise` | Responsible-attorney approval/rejection of a practice deliverable | `/intl-supervise acme-vs-beta approved 2026-12-06-uc2-alfa-beta` |
 
-<!-- TODO: check every example against the golden set before publishing. -->
+Every example above matches a registered command (`hermes_bcc/commands.py`) and the argument shapes documented in the corresponding skill under `skills/`.
 
 ## Privacy and guardrails
 
@@ -214,13 +230,13 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 - **No client data goes to third-party sources.** Queries carry legal concepts only. The `pre_tool_call` hook enforces this to protect professional secrecy. Don't weaken or disable it.
 - **Privacy modes** are set under `plugins.entries.bettercallclaude-international.settings.privacy_mode`. The default is `balanced`.
 
-  <!-- TODO: confirm the exact behaviour of each mode. -->
+  Exact behaviour, from the fail-closed hook in `hermes_bcc/privacy.py`:
 
   | Mode | External calls |
   |---|---|
-  | `strict` | Blocked unless explicitly approved |
-  | `balanced` | Allowed for anonymized legal concepts; flagged content needs approval |
-  | `cloud` | Allowed, subject to the client-data filter |
+  | `strict` | Any call with flagged (privileged or confidential) content is **blocked** |
+  | `balanced` | Unflagged calls pass; flagged calls require operator approval before they run |
+  | `cloud` | Only strong privilege markers (for example *attorney-client privilege*) require approval; weaker confidentiality signals pass |
 
   When several jurisdictions are involved, the most restrictive profile applies. `jurisdiction_modes` can only make the level stricter. Ollama is exempt only with `local_ollama: true` and no remote endpoint in the payload.
 - Live retrieval runs only through `bcc_research_query`. The hook blocks direct calls to configured MCP servers. Candidate and pending sources can never be used for live retrieval.
@@ -238,6 +254,27 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 
 Catalog: 36 shared skills and 15 country packs, so 51 registered skills.
 
+## Operator environment variables
+
+The plugin reads two environment variables. Both are operator-side knobs, not credentials; without them the corresponding firm functions fail closed rather than degrading silently.
+
+| Variable | Effect |
+|---|---|
+| `BCC_MATTER_DIR` | Directory that holds the local matter files (`<matter-id>.matter.json`). Required for `/intl-matter` and `/intl-supervise`; unset or missing directory makes matter operations raise an error. Point it at a directory that never syncs anywhere |
+| `BCC_ATTORNEYS` | Comma-separated allowlist of attorney ids allowed to record supervision decisions. Without it, `/intl-supervise` record operations fail closed, so a headless session cannot self-approve |
+
+## Disclosure
+
+What leaves the machine, and what does not:
+
+- **No direct network calls.** The plugin code never opens a network connection, runs shell commands or spawns background processes. It extends Hermes only through registered tools, one hook and slash commands.
+- **Live retrieval goes through one guarded tool.** `bcc_research_query` sends anonymised legal concepts — no client names, matter data or file paths — to MCP sources the operator explicitly configured and granted. The fail-closed `pre_tool_call` hook blocks every other egress path, including direct calls to the configured MCP servers.
+- **Packaged endpoints (operator-configured).** The 21 reviewed sources resolve to 6 hosts: `mcp.bettercallclaude.ch`, `mcp-italia.bettercallclaude.ch` and `mcp.bettercallclaude.es` (project-run MCP servers), `mcp.gleif.org` (official GLEIF; receives entity identifiers only), `justicelibre.org` and `openlawmcp.legalaispace.com` (community servers over official open data, not the official APIs). A host is contacted only after the operator configures the endpoint and grants it in `mcp_allowlist`.
+- **Candidate sources are inert.** Registry candidates (for example Lawstronaut, global-law, Lawve) ship as metadata only and are never activated automatically.
+- **No stored credentials.** The plugin reads no `.env` files, token stores, browser profiles or other tools' logins. Where a source uses OAuth, Hermes stores and refreshes the token; the plugin never holds it.
+- **No telemetry.** The plugin collects no analytics and reports usage nowhere.
+- **Matter files stay local.** Matter data is written only to `BCC_MATTER_DIR`, a directory the operator chooses; it is never read into research queries or contracts (placeholders are used instead).
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
@@ -250,9 +287,13 @@ Catalog: 36 shared skills and 15 country packs, so 51 registered skills.
 
 ## Upgrade and uninstall
 
-<!-- TODO: confirm the Hermes commands. -->
+To upgrade, unpack the new release archive and reinstall with `--force` — Hermes replaces the plugin with the same key. Use an absolute `file://` path: restricted shells don't expand `$PWD` inside quotes.
 
-To upgrade, install the new release archive the same way. It replaces the plugin that has the same key. To uninstall, run `hermes plugins remove bettercallclaude-international`.
+```bash
+hermes plugins install "file:///absolute/path/to/bcc-plugin" --enable --yes-deps --force
+```
+
+Don't use `hermes plugins update` for upgrades: it re-pulls from the original install source instead of the new archive. To uninstall, run `hermes plugins remove bettercallclaude-international`.
 
 ## Development
 
@@ -283,7 +324,7 @@ What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 - Architecture and contribution rules: [`docs/AGENTS.md`](docs/AGENTS.md)
 - Product specification: [`docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md`](docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md)
 - Agent contracts: [`docs/agent-contracts.md`](docs/agent-contracts.md)
-- Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md) <!-- TODO: create -->
+- Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md)
 
 Licensed under the **GNU Affero General Public License v3.0**. See [`LICENSE`](LICENSE). If you offer a modified version to users over a network, for example as an internal firm service, the AGPL may require you to make its source available to those users. Check what this means for your deployment. Paid sources are optional and are configured by the operator.
 

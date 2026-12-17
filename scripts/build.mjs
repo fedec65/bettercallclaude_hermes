@@ -40,7 +40,7 @@ export async function buildPackages({
     'skills/jurisdiction-resolver',
   ]);
   for (const artifact of [native, portable]) {
-    await copyEntries(rootDir, artifact, ['mcp.json', 'LICENSE']);
+    await copyEntries(rootDir, artifact, ['mcp.json', 'LICENSE', 'README.md']);
     await copyEntries(rootDir, artifact, ['packs', 'schemas'], { optional: true });
   }
   await writeFile(join(portable, 'mcp.json'), `${JSON.stringify({
