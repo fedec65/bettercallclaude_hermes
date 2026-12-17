@@ -31,19 +31,22 @@ An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/herm
 
 ## What an answer looks like
 
-<!-- TODO: replace with a real, abbreviated output from the golden set (uc2). -->
+The bundled UC2 fixture replays a jurist-approved golden run — a cross-border distribution contract with a Swiss seller, a French distributor and no choice of law or forum:
 
 ```text
-/intl-legal A Swiss supplier and an Italian buyer have no choice-of-law clause.
-            Which law governs the sale and where can the buyer sue?
+/intl-legal --fixture uc2
 
-Jurisdiction  Coverage  Basis                                   Local counsel
-CH            A         Retrieved: Fedlex (CISG, PILA)           recommended
-IT            B         Retrieved: Normattiva; case law partial  recommended
-EU            …         …                                        …
+Jurisdiction  Coverage  Basis                                  Local counsel
+CH            B         LDIP, Rome I, Lugano Convention        recommended
+FR            B         LDIP, Rome I, Lugano Convention        recommended
+
+Conflict analysis (FR): applicable law, forum, recognition and enforcement.
+Sources: S-LDIP-117, S-ROM-I-4, S-LUGANO-JURISDICTION, S-LUGANO-ENFORCEMENT
 
 [analysis, verified citations, open questions]
 ```
+
+The coverage letters, source identifiers and conflict result are the actual values asserted by the UC2 golden (`tests/golden/uc2.yaml`), abbreviated.
 
 ## Coverage at a glance
 
@@ -195,9 +198,9 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 | `/intl-doctor` | Reports MCP source configuration. It doesn't run health checks against your endpoints | `/intl-doctor` |
 | `/intl-privacy` | The privilege and privacy profile that applies | `/intl-privacy` |
 | `/intl-matter` | Open, continue, or close a local matter (conflict check runs at intake) | `/intl-matter open acme-vs-beta` |
-| `/intl-supervise` | Responsible-attorney approval/rejection of a practice deliverable | `/intl-supervise acme-vs-beta approve 2026-12-06-uc2-alfa-beta` |
+| `/intl-supervise` | Responsible-attorney approval/rejection of a practice deliverable | `/intl-supervise acme-vs-beta approved 2026-12-06-uc2-alfa-beta` |
 
-<!-- TODO: check every example against the golden set before publishing. -->
+Every example above matches a registered command (`hermes_bcc/commands.py`) and the argument shapes documented in the corresponding skill under `skills/`.
 
 ## Privacy and guardrails
 
@@ -214,13 +217,13 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 - **No client data goes to third-party sources.** Queries carry legal concepts only. The `pre_tool_call` hook enforces this to protect professional secrecy. Don't weaken or disable it.
 - **Privacy modes** are set under `plugins.entries.bettercallclaude-international.settings.privacy_mode`. The default is `balanced`.
 
-  <!-- TODO: confirm the exact behaviour of each mode. -->
+  Exact behaviour, from the fail-closed hook in `hermes_bcc/privacy.py`:
 
   | Mode | External calls |
   |---|---|
-  | `strict` | Blocked unless explicitly approved |
-  | `balanced` | Allowed for anonymized legal concepts; flagged content needs approval |
-  | `cloud` | Allowed, subject to the client-data filter |
+  | `strict` | Any call with flagged (privileged or confidential) content is **blocked** |
+  | `balanced` | Unflagged calls pass; flagged calls require operator approval before they run |
+  | `cloud` | Only strong privilege markers (for example *attorney-client privilege*) require approval; weaker confidentiality signals pass |
 
   When several jurisdictions are involved, the most restrictive profile applies. `jurisdiction_modes` can only make the level stricter. Ollama is exempt only with `local_ollama: true` and no remote endpoint in the payload.
 - Live retrieval runs only through `bcc_research_query`. The hook blocks direct calls to configured MCP servers. Candidate and pending sources can never be used for live retrieval.
@@ -250,9 +253,13 @@ Catalog: 36 shared skills and 15 country packs, so 51 registered skills.
 
 ## Upgrade and uninstall
 
-<!-- TODO: confirm the Hermes commands. -->
+To upgrade, unpack the new release archive and reinstall with `--force` — Hermes replaces the plugin with the same key. Use an absolute `file://` path: restricted shells don't expand `$PWD` inside quotes.
 
-To upgrade, install the new release archive the same way. It replaces the plugin that has the same key. To uninstall, run `hermes plugins remove bettercallclaude-international`.
+```bash
+hermes plugins install "file:///absolute/path/to/bcc-plugin" --enable --yes-deps --force
+```
+
+Don't use `hermes plugins update` for upgrades: it re-pulls from the original install source instead of the new archive. To uninstall, run `hermes plugins remove bettercallclaude-international`.
 
 ## Development
 
@@ -283,7 +290,7 @@ What changed in each release is in [`CHANGELOG.md`](CHANGELOG.md).
 - Architecture and contribution rules: [`docs/AGENTS.md`](docs/AGENTS.md)
 - Product specification: [`docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md`](docs/BCC-SPEC-INTL-001_BetterCallClaude_International.md)
 - Agent contracts: [`docs/agent-contracts.md`](docs/agent-contracts.md)
-- Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md) <!-- TODO: create -->
+- Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md)
 
 Licensed under the **GNU Affero General Public License v3.0**. See [`LICENSE`](LICENSE). If you offer a modified version to users over a network, for example as an internal firm service, the AGPL may require you to make its source available to those users. Check what this means for your deployment. Paid sources are optional and are configured by the operator.
 
