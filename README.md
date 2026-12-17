@@ -23,6 +23,8 @@ An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/herm
 - [Configure your legal sources](#configure-your-legal-sources)
 - [Commands](#commands)
 - [Privacy and guardrails](#privacy-and-guardrails)
+- [Operator environment variables](#operator-environment-variables)
+- [Disclosure](#disclosure)
 - [Troubleshooting](#troubleshooting)
 - [Upgrade and uninstall](#upgrade-and-uninstall)
 - [Development](#development)
@@ -85,6 +87,17 @@ The plugin never chooses a model. The main session uses the model the operator c
 The choice of model affects only how well the agents are orchestrated. Contract enforcement, the privacy hook, the delivery gates and the coverage tiers work the same whatever the model. In the [per-model benchmark](docs/model-benchmark.md), the strong model ran the full delegated pipeline. The weaker local model produced a valid deliverable without delegating any stage. When a weak model returns delegated output that doesn't satisfy the contract, the bridge turns it into an `AgentError` instead of inventing a contract. Benchmark a model before you use it for multi-agent work.
 
 ## Install
+
+### From the Hermes plugin catalog
+
+Once the plugin is listed in the Hermes plugin catalog (submission in progress), install and enable it by name:
+
+```bash
+hermes plugins install bettercallclaude-international
+hermes plugins enable bettercallclaude-international
+```
+
+Catalog installs are pinned to a reviewed commit and update with `hermes plugins update bettercallclaude-international`.
 
 ### Native Hermes plugin: from a release archive (recommended)
 
@@ -249,6 +262,18 @@ The plugin reads two environment variables. Both are operator-side knobs, not cr
 |---|---|
 | `BCC_MATTER_DIR` | Directory that holds the local matter files (`<matter-id>.matter.json`). Required for `/intl-matter` and `/intl-supervise`; unset or missing directory makes matter operations raise an error. Point it at a directory that never syncs anywhere |
 | `BCC_ATTORNEYS` | Comma-separated allowlist of attorney ids allowed to record supervision decisions. Without it, `/intl-supervise` record operations fail closed, so a headless session cannot self-approve |
+
+## Disclosure
+
+What leaves the machine, and what does not:
+
+- **No direct network calls.** The plugin code never opens a network connection, runs shell commands or spawns background processes. It extends Hermes only through registered tools, one hook and slash commands.
+- **Live retrieval goes through one guarded tool.** `bcc_research_query` sends anonymised legal concepts — no client names, matter data or file paths — to MCP sources the operator explicitly configured and granted. The fail-closed `pre_tool_call` hook blocks every other egress path, including direct calls to the configured MCP servers.
+- **Packaged endpoints (operator-configured).** The 21 reviewed sources resolve to 6 hosts: `mcp.bettercallclaude.ch`, `mcp-italia.bettercallclaude.ch` and `mcp.bettercallclaude.es` (project-run MCP servers), `mcp.gleif.org` (official GLEIF; receives entity identifiers only), `justicelibre.org` and `openlawmcp.legalaispace.com` (community servers over official open data, not the official APIs). A host is contacted only after the operator configures the endpoint and grants it in `mcp_allowlist`.
+- **Candidate sources are inert.** Registry candidates (for example Lawstronaut, global-law, Lawve) ship as metadata only and are never activated automatically.
+- **No stored credentials.** The plugin reads no `.env` files, token stores, browser profiles or other tools' logins. Where a source uses OAuth, Hermes stores and refreshes the token; the plugin never holds it.
+- **No telemetry.** The plugin collects no analytics and reports usage nowhere.
+- **Matter files stay local.** Matter data is written only to `BCC_MATTER_DIR`, a directory the operator chooses; it is never read into research queries or contracts (placeholders are used instead).
 
 ## Troubleshooting
 
