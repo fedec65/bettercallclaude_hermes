@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CorporateAnalysis",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "contract",
+    "version",
+    "run_id",
+    "agent",
+    "created_at",
+    "entity_and_form",
+    "transactions",
+    "regulatory_filings",
+    "open_issues",
+    "confidence",
+    "sources"
+  ],
+  "properties": {
+    "contract": {
+      "const": "CorporateAnalysis"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "agent": {
+      "const": "corporate-expert"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "entity_and_form": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "jurisdiction",
+          "form",
+          "capital",
+          "governance",
+          "source"
+        ],
+        "properties": {
+          "jurisdiction": {
+            "$ref": "#/$defs/JurisdictionCode"
+          },
+          "form": {
+            "type": "string"
+          },
+          "capital": {
+            "type": "string"
+          },
+          "governance": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "transactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "step",
+          "requirement",
+          "source"
+        ],
+        "properties": {
+          "step": {
+            "type": "string"
+          },
+          "requirement": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "regulatory_filings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "filing",
+          "authority",
+          "deadline",
+          "source"
+        ],
+        "properties": {
+          "filing": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "string"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "const": "uncertain"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/SourceRef"
+          }
+        }
+      }
+    },
+    "open_issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceRef"
+      }
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
+    }
+  }
+}

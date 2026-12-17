@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SourceRecord",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "jurisdiction",
+    "type",
+    "title",
+    "citation",
+    "issuing_authority",
+    "date",
+    "in_force",
+    "language",
+    "official_url",
+    "retrieved_via",
+    "retrieved_at",
+    "source_document_id",
+    "excerpt",
+    "excerpt_locator",
+    "licence",
+    "is_primary"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "jurisdiction": {
+      "$ref": "#/$defs/JurisdictionCode"
+    },
+    "type": {
+      "anyOf": [
+        {
+          "const": "legislation"
+        },
+        {
+          "const": "case_law"
+        },
+        {
+          "const": "regulation"
+        },
+        {
+          "const": "guidance"
+        },
+        {
+          "const": "treaty"
+        },
+        {
+          "const": "gazette"
+        },
+        {
+          "const": "commentary"
+        },
+        {
+          "const": "secondary"
+        }
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "citation": {
+      "type": "string"
+    },
+    "issuing_authority": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsoDate"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "in_force": {
+      "anyOf": [
+        {
+          "const": "yes"
+        },
+        {
+          "const": "no"
+        },
+        {
+          "const": "partially"
+        },
+        {
+          "const": "unknown"
+        }
+      ]
+    },
+    "language": {
+      "$ref": "#/$defs/LanguageCode"
+    },
+    "official_url": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uri"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retrieved_via": {
+      "type": "string"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_document_id": {
+      "type": "string"
+    },
+    "excerpt": {
+      "type": "string"
+    },
+    "excerpt_locator": {
+      "type": "string"
+    },
+    "licence": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "is_primary": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "JurisdictionCode": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 lowercase, optional sub-state suffix, or a supranational code.",
+      "pattern": "^([a-z]{2}(-[a-z0-9]{1,3})?|eu|intl)$",
+      "examples": [
+        "ch",
+        "de",
+        "us-de",
+        "us-ny",
+        "de-by",
+        "ae-ad",
+        "eu",
+        "intl"
+      ]
+    },
+    "LegalFamily": {
+      "enum": [
+        "common_law",
+        "civil_law",
+        "mixed",
+        "islamic_influenced",
+        "eu_supranational",
+        "public_international"
+      ]
+    },
+    "CoverageTier": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ],
+      "description": "A = primary sources retrieved and verified; B = partial (legislation only, metadata only, or secondary sources); C = general principles only, no primary source retrieved."
+    },
+    "Confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "LanguageCode": {
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "SourceRef": {
+      "type": "string",
+      "description": "Id of a SourceRecord in the same run (see §4)."
+    },
+    "FactRef": {
+      "type": "string",
+      "pattern": "^F[1-9][0-9]*$"
+    },
+    "DocumentRef": {
+      "type": "string",
+      "pattern": "^D[1-9][0-9]*$"
+    }
+  }
+}

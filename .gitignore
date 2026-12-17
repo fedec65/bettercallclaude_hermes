@@ -5,6 +5,7 @@
 __pycache__/
 *.py[cod]
 *.bak
-dist/
+dist/*
+!dist/hermes-native/
 node_modules/
 .superpowers/

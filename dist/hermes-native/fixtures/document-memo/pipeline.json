@@ -1,0 +1,53 @@
+{
+  "run_id": "2026-12-16-document-memo",
+  "deliverable_overrides": {
+    "artifact_type": "memo",
+    "open_placeholders": ["CLIENT_NAME"],
+    "sections": [
+      {
+        "heading": "Executive summary",
+        "body_markdown": "Cross-border distribution claim for [CLIENT_NAME]. Applicable law per {{source:S-ROM-I-4}}; jurisdiction and enforcement rest on the Lugano Convention {{source:S-LUGANO-JURISDICTION}}."
+      },
+      {
+        "heading": "Enforcement outlook",
+        "body_markdown": "Swiss enforcement of a French judgment follows {{source:S-LUGANO-ENFORCEMENT}}."
+      }
+    ]
+  },
+  "extra_citation_results": [
+    {
+      "claim_ref": "D1:1",
+      "source_ref": "S-ROM-I-4",
+      "citation_as_written": "Rome I art. 4(1)(f)",
+      "citation_normalised": "Rome I Article 4(1)(f)",
+      "exists": "yes",
+      "status": "MATCH",
+      "note": "Section-level verification of the governing-law assertion.",
+      "section": "Executive summary"
+    },
+    {
+      "claim_ref": "D1:2",
+      "source_ref": "S-LUGANO-JURISDICTION",
+      "citation_as_written": "Lugano art. 2(1)",
+      "citation_normalised": "Lugano Convention Article 2(1)",
+      "exists": "yes",
+      "status": "MATCH",
+      "note": "Section-level verification of the jurisdiction assertion.",
+      "section": "Executive summary"
+    },
+    {
+      "claim_ref": "D2:1",
+      "source_ref": "S-LUGANO-ENFORCEMENT",
+      "citation_as_written": "Lugano art. 38",
+      "citation_normalised": "Lugano Convention Article 38",
+      "exists": "yes",
+      "status": "MATCH",
+      "note": "Section-level verification of the enforcement assertion.",
+      "section": "Enforcement outlook"
+    }
+  ],
+  "delivery_runs": [
+    { "flips": [{ "claim_ref": "D1:1", "status": "MISMATCH" }] },
+    { "flips": [] }
+  ]
+}
