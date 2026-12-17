@@ -241,6 +241,15 @@ Every example above matches a registered command (`hermes_bcc/commands.py`) and 
 
 Catalog: 36 shared skills and 15 country packs, so 51 registered skills.
 
+## Operator environment variables
+
+The plugin reads two environment variables. Both are operator-side knobs, not credentials; without them the corresponding firm functions fail closed rather than degrading silently.
+
+| Variable | Effect |
+|---|---|
+| `BCC_MATTER_DIR` | Directory that holds the local matter files (`<matter-id>.matter.json`). Required for `/intl-matter` and `/intl-supervise`; unset or missing directory makes matter operations raise an error. Point it at a directory that never syncs anywhere |
+| `BCC_ATTORNEYS` | Comma-separated allowlist of attorney ids allowed to record supervision decisions. Without it, `/intl-supervise` record operations fail closed, so a headless session cannot self-approve |
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
