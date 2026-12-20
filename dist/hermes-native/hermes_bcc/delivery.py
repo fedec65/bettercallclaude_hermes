@@ -127,11 +127,17 @@ def matter_gate_errors(args):
     except MatterError as error:
         return [f"Matter gate failed closed: {error}"]
     errors = []
-    if matter["intake"].get("conflict_check") == "confirmed_conflict":
+    conflict = matter["intake"].get("conflict_check")
+    if conflict == "confirmed_conflict":
         errors.append(
             f"Matter {matter_id} has a confirmed conflict; delivery is blocked until the conflict is cleared."
         )
+    sign_off_reasons = []
+    if conflict == "potential_conflict":
+        sign_off_reasons.append(f"matter {matter_id} has a potential conflict")
     if args.get("practice"):
+        sign_off_reasons.append("practice deliverable")
+    if sign_off_reasons:
         run_id = args["deliverable"].get("run_id")
         deliverable_ref = args.get("deliverable_ref")
         if deliverable_ref and run_id and deliverable_ref != run_id:
@@ -144,8 +150,9 @@ def matter_gate_errors(args):
             state = supervision_decision(matter, ref)
             if state != "approved":
                 errors.append(
-                    f"Practice deliverable {ref} requires responsible-attorney approval "
-                    f"(current state: {state or 'pending'}); approve or reject with /intl-supervise."
+                    f"Deliverable {ref} requires responsible-attorney approval "
+                    f"({'; '.join(sign_off_reasons)}; current state: {state or 'pending'}); "
+                    "approve or reject with /intl-supervise."
                 )
     return errors
 
