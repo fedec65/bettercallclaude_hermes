@@ -36,7 +36,7 @@ When resolution succeeds without blocking questions, present the successful Juri
 
 ## Matter binding (recorded matters)
 
-When the user references a recorded matter (a matter file in the operator's local matter directory), resolve it once with `bcc_matter_store` (`operation: read`) and carry only the `matter_id` through the workflow: pass it to every `bcc_research_query` call and to `bcc_delivery_guard`. The gates re-read the recorded conflict result locally and never send party names or intake content to external sources. If the recorded result is `confirmed_conflict`, present the `conflict_blocked` error and stop the workflow for that matter. Matters the user has not recorded carry no `matter_id` and follow the unmanaged path unchanged.
+When the user references a recorded matter (a matter file in the operator's local matter directory), resolve it once with `bcc_matter_store` (`operation: read`) and carry only the `matter_id` through the workflow: pass it to every `bcc_research_query` call and to `bcc_delivery_guard`. The gates re-read the recorded conflict result locally and never send party names or intake content to external sources. If the recorded result is `confirmed_conflict`, present the `conflict_blocked` error and stop the workflow for that matter. If it is `potential_conflict`, research may continue, but `bcc_delivery_guard` blocks delivery until the responsible attorney records an `approved` supervision entry for the deliverable's `run_id` (`/intl-supervise`); present that requirement instead of retrying. Matters the user has not recorded carry no `matter_id` and follow the unmanaged path unchanged.
 
 ## Expanded matter routing
 
