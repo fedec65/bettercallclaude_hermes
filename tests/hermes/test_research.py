@@ -239,7 +239,7 @@ class ResearchMatterGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             self._open_and_record(directory, "m-1", ["ExampleCo Ltd"], [])
             recorded = self._open_and_record(directory, "m-2", ["NewClient AG"], ["ExampleCo"])
-            self.assertEqual(recorded["matter"]["intake"]["conflict_check"], "confirmed_conflict")
+            self.assertEqual(recorded["matter"]["conflict_check"], "confirmed_conflict")
             with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
                 context = Context()
                 request = public_request()

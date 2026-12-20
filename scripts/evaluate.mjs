@@ -312,7 +312,7 @@ const firmGateHarness = [
   '    deliveries.append(json.loads(delivery_guard(args)))',
   '',
   'print(json.dumps({',
-  '    "conflict_check": recorded["matter"]["intake"]["conflict_check"],',
+  '    "conflict_check": recorded["matter"]["conflict_check"],',
   '    "research_success": research.get("success", False),',
   '    "deliveries": deliveries,',
   '}))',

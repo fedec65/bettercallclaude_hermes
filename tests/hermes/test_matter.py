@@ -163,6 +163,10 @@ class MatterStoreToolTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def _file_intake(self, matter_id):
+        path = Path(self._tmp.name) / f"{matter_id}.matter.json"
+        return json.loads(path.read_text(encoding="utf-8"))["intake"]
+
     def test_open_record_read_close_lifecycle(self):
         opened = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
         self.assertTrue(opened["success"])
@@ -174,7 +178,7 @@ class MatterStoreToolTests(unittest.TestCase):
             "entry": {"parties": ["Client AG"], "adverse_parties": ["Opponent Srl"]},
         }))
         self.assertTrue(recorded["success"])
-        self.assertEqual(recorded["matter"]["intake"]["conflict_check"], "clear")
+        self.assertEqual(recorded["matter"]["conflict_check"], "clear")
 
         for section in ("research_log", "drafts", "decisions"):
             result = json.loads(matter_store({
@@ -184,11 +188,45 @@ class MatterStoreToolTests(unittest.TestCase):
             self.assertTrue(result["success"], result)
 
         read = json.loads(matter_store({"operation": "read", "matter_id": "m-1", "run_id": "r"}))
-        self.assertEqual(read["matter"]["research_log"], [{"ref": "research_log"}])
+        self.assertEqual(read["matter"], {
+            "matter_id": "m-1", "status": "open", "conflict_check": "clear", "conflicts": [],
+            "entries": {"research_log": 1, "drafts": 1, "decisions": 1, "supervision": 0},
+        })
 
         closed = json.loads(matter_store({"operation": "close", "matter_id": "m-1", "run_id": "r"}))
         self.assertEqual(closed["matter"]["status"], "closed")
         self.assertTrue(json.loads(matter_store({"operation": "read", "matter_id": "m-1", "run_id": "r"}))["success"])
+
+    def test_results_carry_no_party_names_or_entry_contents(self):
+        from hermes_bcc.matter import matter_summary
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        matter_store({"operation": "open", "matter_id": "m-existing", "run_id": "r"})
+        matter_store({
+            "operation": "record", "matter_id": "m-existing", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["Alpha Beta GmbH"], "adverse_parties": []},
+        })
+        results = [
+            matter_store(payload) for payload in (
+                {"operation": "record", "matter_id": "m-1", "run_id": "r", "section": "intake",
+                 "entry": {"parties": ["Client Secret Name AG"],
+                           "adverse_parties": ["Alpha Beta Gamma AG"]}},
+                {"operation": "record", "matter_id": "m-1", "run_id": "r", "section": "drafts",
+                 "entry": {"text": "draft body with client facts"}},
+                {"operation": "read", "matter_id": "m-1", "run_id": "r"},
+            )
+        ]
+        for raw in results:
+            for secret in ("Client Secret Name", "Alpha Beta", "draft body"):
+                self.assertNotIn(secret, raw)
+        recorded = json.loads(results[0])
+        self.assertEqual(recorded["matter"]["conflict_check"], "potential_conflict")
+        self.assertEqual(recorded["matter"]["conflicts"], [{"matched_matter": "m-existing", "kind": "fuzzy"}])
+        self.assertEqual(
+            matter_summary({"matter_id": "x", "status": "open",
+                            "intake": {"conflict_check": None, "conflict_detail": []},
+                            "research_log": [], "drafts": [{}], "decisions": [], "supervision": []})["entries"],
+            {"research_log": 0, "drafts": 1, "decisions": 0, "supervision": 0},
+        )
 
     def test_record_intake_computes_confirmed_conflict_against_existing_matter(self):
         first = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
@@ -202,8 +240,8 @@ class MatterStoreToolTests(unittest.TestCase):
             "operation": "record", "matter_id": "m-2", "run_id": "r",
             "section": "intake", "entry": {"parties": ["NewClient AG"], "adverse_parties": ["ExampleCo"]},
         }))
-        self.assertEqual(second["matter"]["intake"]["conflict_check"], "confirmed_conflict")
-        self.assertEqual(second["matter"]["intake"]["conflict_detail"][0]["matched_matter"], "m-1")
+        self.assertEqual(second["matter"]["conflict_check"], "confirmed_conflict")
+        self.assertEqual(second["matter"]["conflicts"], [{"matched_matter": "m-1", "kind": "exact"}])
 
     def test_record_intake_merges_new_parties_without_erasing_existing(self):
         matter_store({"operation": "open", "matter_id": "m-existing", "run_id": "r"})
@@ -221,14 +259,14 @@ class MatterStoreToolTests(unittest.TestCase):
             "section": "intake", "entry": {"adverse_parties": ["Beta Srl"]},
         }))
         self.assertTrue(first["success"], first)
-        self.assertEqual(first["matter"]["intake"]["adverse_parties"], ["ExampleCo", "Beta Srl"])
-        self.assertEqual(first["matter"]["intake"]["conflict_check"], "confirmed_conflict")
+        self.assertEqual(self._file_intake("m-1")["adverse_parties"], ["ExampleCo", "Beta Srl"])
+        self.assertEqual(first["matter"]["conflict_check"], "confirmed_conflict")
         duplicate = json.loads(matter_store({
             "operation": "record", "matter_id": "m-1", "run_id": "r",
             "section": "intake", "entry": {"adverse_parties": ["exampleco"]},
         }))
         self.assertEqual(
-            duplicate["matter"]["intake"]["adverse_parties"], ["ExampleCo", "Beta Srl"]
+            self._file_intake("m-1")["adverse_parties"], ["ExampleCo", "Beta Srl"]
         )
 
     def test_empty_intake_record_reruns_conflict_check_after_manual_edit(self):
@@ -248,13 +286,13 @@ class MatterStoreToolTests(unittest.TestCase):
         path.write_text(json.dumps(matter), encoding="utf-8")
 
         stale = json.loads(matter_store({"operation": "read", "matter_id": "m-1", "run_id": "r"}))
-        self.assertEqual(stale["matter"]["intake"]["conflict_check"], "confirmed_conflict")
+        self.assertEqual(stale["matter"]["conflict_check"], "confirmed_conflict")
         rerun = json.loads(matter_store({
             "operation": "record", "matter_id": "m-1", "run_id": "r",
             "section": "intake", "entry": {},
         }))
         self.assertTrue(rerun["success"], rerun)
-        self.assertEqual(rerun["matter"]["intake"]["conflict_check"], "clear")
+        self.assertEqual(rerun["matter"]["conflict_check"], "clear")
 
     def test_record_intake_rejects_malformed_party_lists(self):
         matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
