@@ -308,6 +308,23 @@ class DeliveryMatterGateTests(unittest.TestCase):
         allowed = json.loads(delivery_guard(args))
         self.assertTrue(allowed["delivery_allowed"], allowed["errors"])
 
+    def test_pending_sign_off_reports_every_other_blocker_too(self):
+        self._matter_dir()
+        matter_store({"operation": "open", "matter_id": "m-existing", "run_id": "r"})
+        matter_store({
+            "operation": "record", "matter_id": "m-existing", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["Alpha Beta GmbH"], "adverse_parties": []},
+        })
+        self._open_matter("m-1", ["NewClient AG"], ["Alpha Beta Gamma AG"])
+        args = valid_args()
+        args["matter_id"] = "m-1"
+        args["deliverable"]["jurisdiction_table"][0]["coverage_tier"] = "A"
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("/intl-supervise" in error for error in result["errors"]))
+        self.assertTrue(any("does not match finding tier" in error for error in result["errors"]), result["errors"])
+
     def test_supervision_approval_binds_to_the_deliverable_run_id(self):
         self._matter_dir()
         self._open_matter("m-1", ["Client AG"], ["Opponent Srl"])

@@ -158,9 +158,11 @@ def matter_gate_errors(args):
 
 
 def delivery_guard(args):
+    # The matter gate never short-circuits the draft checks: the attorney is
+    # asked to sign off only when the response shows sign-off as the sole
+    # blocker, so every other reason the draft cannot be released must be
+    # reported alongside it.
     gate_errors = matter_gate_errors(args)
-    if gate_errors:
-        return json.dumps({"delivery_allowed": False, "errors": gate_errors, "warnings": []})
     deliverable = args["deliverable"]
     findings = args["findings"]
     gatekeeper = args["gatekeeper"]
@@ -182,8 +184,9 @@ def delivery_guard(args):
         else:
             errors.append(f"Unknown practice contract {contract_name}")
     if errors:
-        return json.dumps({"delivery_allowed": False, "errors": errors, "warnings": gatekeeper.get("flags", [])})
+        return json.dumps({"delivery_allowed": False, "errors": gate_errors + errors, "warnings": gatekeeper.get("flags", [])})
 
+    errors.extend(gate_errors)
     errors.extend(document_gate_errors(deliverable))
     errors.extend(section_citation_errors(deliverable, citation))
 

@@ -12,6 +12,7 @@ Catalog review follow-up (NousResearch/hermes-agent#171782).
 - Delivery on a `potential_conflict` matter now requires an `approved` supervision entry for the deliverable (previously documented, not enforced); new synthetic `phase-c-potential-conflict` golden, pending jurist approval.
 - README states the privacy defaults out of the box (`balanced`, empty `jurisdiction_modes`, no Ollama exemption, matter and supervision functions fail closed until configured) and that the `BCC_ATTORNEYS` gate checks the recorded attorney id, not who supplied it; the "headless sessions cannot self-approve" wording is removed.
 - Devin review round 1 (PR #29): when the delivery guard blocks only for responsible-attorney sign-off, the orchestrator now presents the exact pending draft (marked as pending attorney approval, not delivered) with its `run_id` before `/intl-supervise` records a decision, and reruns the guard on the same unchanged draft after approval; `/intl-supervise` requires reviewing the pending draft first.
+- Devin review round 2 (PR #29): the matter gate no longer short-circuits the delivery guard. A pending sign-off is reported together with every other blocker (tier mismatches, document and citation gates), so an approval is requested only when sign-off is the sole reason the draft cannot be released; regression test with a missing approval and a coverage-tier mismatch.
 
 ## [0.1.10] — 2026-12-16
 
