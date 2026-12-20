@@ -138,8 +138,8 @@ Required: envelope, `user_language`, `privacy_mode`, `intent`, `question`, `adve
         { "factor": "seat | residence | place_of_performance | place_of_harm | situs | choice_of_law_clause | choice_of_forum_clause | nationality | market_targeted | other", "fact_ref": "FactRef | DocumentRef", "note": "string" }
       ],
       "coverage_tier_expected": "CoverageTier",
-      "pack": { "id": "de", "level": "deep | light | base | none" },
-      "mcp_sources": ["lawstronaut", "swiss-caselaw", "courtlistener"]
+      "pack": { "id": "ch", "level": "deep | light | base | none" },
+      "mcp_sources": ["fedlex-sparql", "bge-search", "entscheidsuche", "onlinekommentar"]
     }
   ],
   "supranational_frameworks": [
@@ -159,6 +159,7 @@ Rules:
 - `coverage_tier_expected` is a forecast from pack level + available sources. The final tier is set by the researcher (§5).
 - If any `missing_information[].blocking` is `true`, the orchestrator asks the user before continuing.
 - `needs_conflict_analysis` is `true` whenever more than one jurisdiction has role `applicable_law_candidate` or `forum_candidate`.
+- `mcp_sources` lists packaged source ids from the registry `mcp/sources.json` (the server names in `mcp.json`). The generated schema enumerates them, so a candidate source is never a forecast source; after changing the packaged set, run `npm run generate:contracts`.
 
 ---
 

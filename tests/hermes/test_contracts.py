@@ -120,6 +120,12 @@ class ContractSchemaTests(unittest.TestCase):
             },
         ]
         self.assertTrue(validator.is_valid(resolution))
+        resolution["jurisdictions"][0]["mcp_sources"] = ["fedlex-sparql", "openlaw"]
+        self.assertTrue(validator.is_valid(resolution))
+        for legacy_or_candidate in (["lawstronaut"], ["swiss-caselaw"], ["courtlistener"]):
+            resolution["jurisdictions"][0]["mcp_sources"] = legacy_or_candidate
+            self.assertFalse(validator.is_valid(resolution), legacy_or_candidate)
+        resolution["jurisdictions"][0]["mcp_sources"] = []
         resolution["jurisdictions"][0]["pack"]["level"] = "unknown"
         self.assertFalse(validator.is_valid(resolution))
 
