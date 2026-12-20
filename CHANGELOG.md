@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.1.11] — 2026-12-20
+
+Catalog review follow-up (NousResearch/hermes-agent#171782).
+
+- `JurisdictionResolution.mcp_sources` is generated from the packaged source registry (`mcp/sources.json`). The previous enum listed three legacy ids that matched none of the 21 configured servers, so every real resolution naming a configured source failed delegation validation against the `output_schema`.
+- Declare `jsonschema>=4.0,<5` as the adapter's runtime dependency in `pyproject.toml`: it is the validator the contract bridge and the delivery guard run, and Hermes relies on it for `output_schema` validation.
+- `bcc_matter_store` returns a state summary (matter id, status, conflict result without party names, entry counts) instead of the full matter record; the tool description and the README state that the summary reaches the model provider as tool output, while matter content is never sent to legal MCP sources, research queries or contracts.
+- Delivery on a `potential_conflict` matter now requires an `approved` supervision entry for the deliverable (previously documented, not enforced); new synthetic `phase-c-potential-conflict` golden, pending jurist approval.
+- README states the privacy defaults out of the box (`balanced`, empty `jurisdiction_modes`, no Ollama exemption, matter and supervision functions fail closed until configured) and that the `BCC_ATTORNEYS` gate checks the recorded attorney id, not who supplied it; the "headless sessions cannot self-approve" wording is removed.
+- Devin review round 1 (PR #29): when the delivery guard blocks only for responsible-attorney sign-off, the orchestrator now presents the exact pending draft (marked as pending attorney approval, not delivered) with its `run_id` before `/intl-supervise` records a decision, and reruns the guard on the same unchanged draft after approval; `/intl-supervise` requires reviewing the pending draft first.
+- Devin review round 2 (PR #29): the matter gate no longer short-circuits the delivery guard. A pending sign-off is reported together with every other blocker (tier mismatches, document and citation gates), so an approval is requested only when sign-off is the sole reason the draft cannot be released; regression test with a missing approval and a coverage-tier mismatch.
+
 ## [0.1.10] — 2026-12-16
 
 Phase D (Fase 3) document pipeline.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -63,6 +64,15 @@ test('generateContractSchemas builds all documented JSON contracts', () => {
     ),
     ['deep', 'light', 'base', 'none'],
   );
+  const registry = JSON.parse(readFileSync(join(projectRoot, 'mcp', 'sources.json'), 'utf8'));
+  assert.deepEqual(
+    resolution.properties.jurisdictions.items.properties.mcp_sources.items.enum,
+    registry.sources
+      .filter((source) => source.bundle_status === 'packaged')
+      .map((source) => source.id)
+      .sort(),
+    'mcp_sources must enumerate exactly the packaged registry ids',
+  );
 });
 
 test('generateContractSchemas preserves field requirements and local definitions', () => {
@@ -115,6 +125,9 @@ test('validateContractSchemas detects drift from the contract document', async (
     join(directory, 'docs', 'agent-contracts.md'),
     { recursive: true },
   );
+  await cp(join(projectRoot, 'mcp', 'sources.json'), join(directory, 'mcp', 'sources.json'), {
+    recursive: true,
+  });
 
   await writeContractSchemas(directory);
   assert.deepEqual(await validateContractSchemas(directory), []);

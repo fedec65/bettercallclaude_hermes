@@ -260,6 +260,29 @@ def supervision_decision(matter, deliverable_ref):
     return None
 
 
+def matter_summary(matter):
+    # Returned to the agent (and so to the model provider) like any tool
+    # output: no party names, no entry contents. Conflicts name the matched
+    # matter and kind only; the party names stay in the local file.
+    conflicts = list(dict.fromkeys(
+        (item.get("matched_matter"), item.get("kind"))
+        for item in matter["intake"]["conflict_detail"]
+    ))
+    return {
+        "matter_id": matter["matter_id"],
+        "status": matter["status"],
+        "conflict_check": matter["intake"]["conflict_check"],
+        "conflicts": [
+            {"matched_matter": matched_matter, "kind": kind}
+            for matched_matter, kind in conflicts
+        ],
+        "entries": {
+            section: len(matter[section])
+            for section in ("research_log", "drafts", "decisions", "supervision")
+        },
+    }
+
+
 def _matter_error(run_id, error):
     return {
         "contract": "AgentError",
@@ -366,7 +389,7 @@ def matter_store(args):
             raise MatterError(f"Unknown operation {operation!r}.")
     except (MatterError, OSError) as error:
         return json.dumps(_matter_error(run_id, error), ensure_ascii=False)
-    return json.dumps({"success": True, "matter": matter}, ensure_ascii=False)
+    return json.dumps({"success": True, "matter": matter_summary(matter)}, ensure_ascii=False)
 
 
 def register_matter_store(ctx):
@@ -377,7 +400,8 @@ def register_matter_store(ctx):
             "name": "bcc_matter_store",
             "description": (
                 "Open, record, continue, close, or read a local matter file. "
-                "Local filesystem only: this tool never makes network calls."
+                "Makes no network calls; returns only a state summary (id, status, "
+                "conflict result, entry counts), which reaches the model like any tool output."
             ),
             "parameters": {
                 "type": "object",
@@ -393,5 +417,5 @@ def register_matter_store(ctx):
             },
         },
         handler=matter_store,
-        description="Local-only matter management; never touches the network.",
+        description="Local matter file management; returns a state summary without party names or entry contents.",
     )

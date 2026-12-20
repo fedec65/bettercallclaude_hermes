@@ -3,7 +3,7 @@
 ![BetterCallClaude International: the legal plugin for Hermes agents](docs/assets/banner.webp)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.1.10-informational)
+![Version](https://img.shields.io/badge/version-0.1.11-informational)
 ![Status](https://img.shields.io/badge/status-release_candidate-orange)
 
 An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/hermes-agent) agents, built for **international legal work**. A single team of agents answers questions across jurisdictions. For every jurisdiction in an answer, it also reports how well primary sources cover that jurisdiction.
@@ -211,7 +211,7 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 | `/intl-doctor` | Reports MCP source configuration. It doesn't run health checks against your endpoints | `/intl-doctor` |
 | `/intl-privacy` | The privilege and privacy profile that applies | `/intl-privacy` |
 | `/intl-matter` | Open, continue, or close a local matter (conflict check runs at intake) | `/intl-matter open acme-vs-beta` |
-| `/intl-supervise` | Responsible-attorney approval/rejection of a practice deliverable | `/intl-supervise acme-vs-beta approved 2026-12-06-uc2-alfa-beta` |
+| `/intl-supervise` | Responsible-attorney review of the pending draft, then approval/rejection of a deliverable that needs sign-off (every practice deliverable; any deliverable on a matter with a potential conflict) | `/intl-supervise acme-vs-beta approved 2026-12-06-uc2-alfa-beta` |
 
 Every example above matches a registered command (`hermes_bcc/commands.py`) and the argument shapes documented in the corresponding skill under `skills/`.
 
@@ -239,6 +239,8 @@ Every example above matches a registered command (`hermes_bcc/commands.py`) and 
   | `cloud` | Only strong privilege markers (for example *attorney-client privilege*) require approval; weaker confidentiality signals pass |
 
   When several jurisdictions are involved, the most restrictive profile applies. `jurisdiction_modes` can only make the level stricter. Ollama is exempt only with `local_ollama: true` and no remote endpoint in the payload.
+
+  Defaults, out of the box: `privacy_mode` is `balanced`, `jurisdiction_modes` is empty and `local_ollama` is `false`, so the hook applies `balanced` to every external call; no legal MCP source is contacted until the operator configures its endpoint and grants it in `mcp_allowlist`; `BCC_MATTER_DIR` and `BCC_ATTORNEYS` are unset, so matter operations and supervision recording fail closed until the operator sets them. `MatterIntake.privacy_mode` is the per-run label the orchestrator records (it defaults to `strict`); the gates enforce the Hermes setting above and do not read that label.
 - Live retrieval runs only through `bcc_research_query`. The hook blocks direct calls to configured MCP servers. Candidate and pending sources can never be used for live retrieval.
 
 ### Tools and hook
@@ -247,7 +249,7 @@ Every example above matches a registered command (`hermes_bcc/commands.py`) and 
 |---|---|---|
 | `bcc_delegate_contract` | tool | Schema-enforced hand-off between agents |
 | `bcc_delivery_guard` | tool | Final delivery gate |
-| `bcc_matter_store` | tool | Local-only matter file management (open/record/continue/close); never touches the network |
+| `bcc_matter_store` | tool | Local matter file management (open/record/continue/close/read). Makes no network calls; returns a state summary to the agent (id, status, conflict result, entry counts — no party names or entry contents) |
 | `bcc_research_query` | tool | Live retrieval after a privacy review |
 | `bcc_source_select` | tool | Read-only selection of sources and methods (no network) |
 | `pre_tool_call` | hook | Privacy routing: blocks external calls or asks for approval |
@@ -261,7 +263,7 @@ The plugin reads two environment variables. Both are operator-side knobs, not cr
 | Variable | Effect |
 |---|---|
 | `BCC_MATTER_DIR` | Directory that holds the local matter files (`<matter-id>.matter.json`). Required for `/intl-matter` and `/intl-supervise`; unset or missing directory makes matter operations raise an error. Point it at a directory that never syncs anywhere |
-| `BCC_ATTORNEYS` | Comma-separated allowlist of attorney ids allowed to record supervision decisions. Without it, `/intl-supervise` record operations fail closed, so a headless session cannot self-approve |
+| `BCC_ATTORNEYS` | Comma-separated allowlist of attorney ids accepted in supervision entries. Without it, `/intl-supervise` record operations fail closed. The gate checks that `approved_by` is in this list; it cannot verify who supplied the id, so record decisions through `/intl-supervise` in an operator-attended session and keep the allowlist out of the agent's context |
 
 ## Disclosure
 
@@ -273,7 +275,7 @@ What leaves the machine, and what does not:
 - **Candidate sources are inert.** Registry candidates (for example Lawstronaut, global-law, Lawve) ship as metadata only and are never activated automatically.
 - **No stored credentials.** The plugin reads no `.env` files, token stores, browser profiles or other tools' logins. Where a source uses OAuth, Hermes stores and refreshes the token; the plugin never holds it.
 - **No telemetry.** The plugin collects no analytics and reports usage nowhere.
-- **Matter files stay local.** Matter data is written only to `BCC_MATTER_DIR`, a directory the operator chooses; it is never read into research queries or contracts (placeholders are used instead).
+- **Matter files stay on disk; a minimal summary reaches the model.** Matter data is written only to `BCC_MATTER_DIR`, a directory the operator chooses. `bcc_matter_store` makes no network calls and never sends matter content to legal MCP sources, research queries or contracts (placeholders are used instead). It returns only a state summary to the agent — matter id, status, conflict result with the matched matter id and match kind, and entry counts; never party names or the contents of research, draft, decision or supervision entries. That summary is tool output, so the configured model provider processes it like any other tool result. Party names reach the model only as input, when the operator records them through `/intl-matter`.
 
 ## Troubleshooting
 
@@ -299,7 +301,7 @@ Don't use `hermes plugins update` for upgrades: it re-pulls from the original in
 
 ```bash
 npm install
-pip install PyYAML jsonschema   # Python deps for the Hermes unit tests and aggregate evaluation
+pip install jsonschema PyYAML   # jsonschema is the runtime dependency declared in pyproject.toml; PyYAML is for the unit tests
 npm run check          # lint + validation + Node and Python unit tests
 npm run eval           # evaluate every golden case, write dist/evaluation-report.json
 npm run eval -- --case uc2
@@ -312,7 +314,7 @@ BCC_RELEASE=1 npm run validate   # release mode: rejects unreviewed legal conten
 
 ## Status and honest limitations
 
-- The measured metrics come from the approved offline golden set, which has **12 synthetic cases** (one full cross-border pipeline, practice-group analyses, firm-function gates, and the document pipeline). They are a smoke test, not a representative sample.
+- The measured metrics come from the offline golden set, which has **13 synthetic cases** (one full cross-border pipeline, practice-group analyses, firm-function gates, and the document pipeline); every golden is jurist-approved before a release. They are a smoke test, not a representative sample.
 - **MVP success has not been shown.** The pilot-adoption target (10 lawyers across 3 jurisdictions) has no data source in this repository, so it is reported as `not_measured`.
 - The portable artifact only does routing.
 - Coverage tiers describe which sources were available, not whether a legal conclusion is correct.

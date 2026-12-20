@@ -3,7 +3,7 @@ name = "bettercallclaude-international-hermes"
 version = "0.1.0"
 description = "Native Hermes adapter for BetterCallClaude International"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["jsonschema>=4.0,<5"]
 
 [project.optional-dependencies]
-test = ["PyYAML>=6.0,<7", "jsonschema>=4.24,<5"]
+test = ["PyYAML>=6.0,<7"]

@@ -121,9 +121,18 @@ function extractExamples(source) {
   return { sharedDefs: JSON.parse(sharedMatch[1]).$defs, examples };
 }
 
+function packagedSourceIds(rootDir) {
+  const registry = JSON.parse(readFileSync(join(rootDir, 'mcp', 'sources.json'), 'utf8'));
+  return registry.sources
+    .filter((entry) => entry.bundle_status === 'packaged')
+    .map((entry) => entry.id)
+    .sort();
+}
+
 export function generateContractSchemas(rootDir) {
   const source = readFileSync(join(rootDir, 'docs', 'agent-contracts.md'), 'utf8');
   const { sharedDefs, examples } = extractExamples(source);
+  const packagedIds = packagedSourceIds(rootDir);
   const contractNames = new Set(examples.map(({ name }) => name));
   const schemas = new Map();
 
@@ -136,6 +145,14 @@ export function generateContractSchemas(rootDir) {
     };
     if (name === 'MatterIntake') {
       schema.required = schema.required.filter((key) => matterIntakeRequired.has(key));
+    }
+    if (name === 'JurisdictionResolution') {
+      // The contract example cannot enumerate the packaged servers without
+      // going stale; the enum is the registry (the mcp.json server names).
+      schema.properties.jurisdictions.items.properties.mcp_sources = {
+        type: 'array',
+        items: { type: 'string', enum: packagedIds },
+      };
     }
     if (name === 'CitationVerification') {
       // Result-level "section" stays optional: envelope-level results without

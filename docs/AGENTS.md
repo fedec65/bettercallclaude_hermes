@@ -64,7 +64,7 @@ User-facing commands are skills (Skills 2.0 style). The namespace prefix is appl
 plugin.yaml                  # native Hermes manifest
 __init__.py                  # registers shared skills, commands and hooks
 hermes_bcc/                  # Hermes-only adapter; legal content stays shared
-pyproject.toml               # bounded Python dependencies for the adapter
+pyproject.toml               # bounded Python dependencies for the adapter: jsonschema (the contract-schema validator Hermes and the delivery guard run at runtime)
 ```
 
 The native adapter registers the shared skills, hyphenated slash commands, the `bcc_delegate_contract` bridge, the `bcc_delivery_guard` tool and the blocking `pre_tool_call` privacy hook. Multi-agent workflows run from the main session through `bcc_delegate_contract`, which calls synchronous `delegate_task` with contract JSON Schemas as `output_schema`; an invalid delegated result is an `AgentError`, never a contract.
@@ -90,7 +90,7 @@ skills/                  Commands and cross-cutting skills (spec §6)
 packs/<iso-code>/        Country packs (spec §7) — e.g. packs/de/, packs/us-de/ (Delaware)
 mcp/                     MCP source registry: sources.json + schema, candidate/packaged lifecycle (M11)
 docs/                    Product spec, agent contracts and architecture
-schemas/                 GENERATED — JSON Schema copies of docs/agent-contracts.md
+schemas/                 GENERATED — JSON Schema copies of docs/agent-contracts.md; JurisdictionResolution.mcp_sources enumerates the packaged ids from mcp/sources.json
 docs/coverage-matrix.md  GENERATED — do not edit by hand
 dist/hermes-native/     GENERATED — native Hermes artifact, committed at each release (the Hermes plugin catalog pins a commit and installs this subtree via subdir)
 dist/agent-plugins-v1/  GENERATED — portable Agent Plugins v1 artifact
@@ -124,7 +124,7 @@ npm run build                    # recreate dist/hermes-native and dist/agent-pl
 npm run lint                     # markdownlint + frontmatter validation
 npm run validate                 # validate manifests, skills and an isolated package build
 npm run sync:mcp                 # regenerate root mcp.json from .mcp.json
-npm run generate:contracts       # regenerate schemas/ from docs/agent-contracts.md
+npm run generate:contracts       # regenerate schemas/ from docs/agent-contracts.md and the packaged registry (mcp/sources.json)
 npm test                         # Node unit tests for build and validation scripts
 npm run test:hermes              # Python unit tests for native registration and contracts
 npm run check                    # lint + validation + all unit tests

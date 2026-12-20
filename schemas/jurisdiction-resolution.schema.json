@@ -162,10 +162,29 @@
           "mcp_sources": {
             "type": "array",
             "items": {
+              "type": "string",
               "enum": [
-                "lawstronaut",
-                "swiss-caselaw",
-                "courtlistener"
+                "bge-search",
+                "boe-legislacion",
+                "cassazione",
+                "cendoj-jurisprudencia",
+                "citation-verify-ita",
+                "corte-costituzionale",
+                "entscheidsuche",
+                "eu-law-esp",
+                "eur-lex-ita",
+                "fedlex-sparql",
+                "giustizia-amministrativa",
+                "gleif",
+                "legal-citations",
+                "legal-citations-esp",
+                "legal-citations-ita",
+                "legifrance-judilibre",
+                "normattiva",
+                "onlinekommentar",
+                "openlaw",
+                "tas-jurisprudence",
+                "tribunal-constitucional"
               ]
             }
           }
