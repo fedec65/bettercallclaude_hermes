@@ -186,6 +186,13 @@ class Uc2PipelineTests(unittest.TestCase):
         self.assertIn("bcc_matter_store", source)
         self.assertIn("conflict_blocked", source)
         self.assertIn("unmanaged path unchanged", source)
+        # A sign-off block must show the attorney the draft, not only the report.
+        self.assertIn("pending attorney approval", source)
+        self.assertIn("rerun `bcc_delivery_guard` on the same unchanged draft", source)
+        supervise = (PROJECT_ROOT / "skills" / "intl-supervise" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Review the pending draft", supervise)
 
     def test_portable_entries_remain_routing_only(self):
         for skill_name in ("intl-legal", "intl-jurisdiction"):

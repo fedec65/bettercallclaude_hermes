@@ -11,6 +11,7 @@ Catalog review follow-up (NousResearch/hermes-agent#171782).
 - `bcc_matter_store` returns a state summary (matter id, status, conflict result without party names, entry counts) instead of the full matter record; the tool description and the README state that the summary reaches the model provider as tool output, while matter content is never sent to legal MCP sources, research queries or contracts.
 - Delivery on a `potential_conflict` matter now requires an `approved` supervision entry for the deliverable (previously documented, not enforced); new synthetic `phase-c-potential-conflict` golden, pending jurist approval.
 - README states the privacy defaults out of the box (`balanced`, empty `jurisdiction_modes`, no Ollama exemption, matter and supervision functions fail closed until configured) and that the `BCC_ATTORNEYS` gate checks the recorded attorney id, not who supplied it; the "headless sessions cannot self-approve" wording is removed.
+- Devin review round 1 (PR #29): when the delivery guard blocks only for responsible-attorney sign-off, the orchestrator now presents the exact pending draft (marked as pending attorney approval, not delivered) with its `run_id` before `/intl-supervise` records a decision, and reruns the guard on the same unchanged draft after approval; `/intl-supervise` requires reviewing the pending draft first.
 
 ## [0.1.10] — 2026-12-16
 

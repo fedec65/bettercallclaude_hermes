@@ -211,7 +211,7 @@ Native Hermes commands use hyphens. Messaging gateways such as Telegram show the
 | `/intl-doctor` | Reports MCP source configuration. It doesn't run health checks against your endpoints | `/intl-doctor` |
 | `/intl-privacy` | The privilege and privacy profile that applies | `/intl-privacy` |
 | `/intl-matter` | Open, continue, or close a local matter (conflict check runs at intake) | `/intl-matter open acme-vs-beta` |
-| `/intl-supervise` | Responsible-attorney approval/rejection of a deliverable that needs sign-off (every practice deliverable; any deliverable on a matter with a potential conflict) | `/intl-supervise acme-vs-beta approved 2026-12-06-uc2-alfa-beta` |
+| `/intl-supervise` | Responsible-attorney review of the pending draft, then approval/rejection of a deliverable that needs sign-off (every practice deliverable; any deliverable on a matter with a potential conflict) | `/intl-supervise acme-vs-beta approved 2026-12-06-uc2-alfa-beta` |
 
 Every example above matches a registered command (`hermes_bcc/commands.py`) and the argument shapes documented in the corresponding skill under `skills/`.
 

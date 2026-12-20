@@ -7,7 +7,7 @@ description: Use for responsible-attorney approval or rejection of a deliverable
 
 The responsible attorney approves or rejects a deliverable explicitly:
 
-1. Identify the matter (`matter-id`) and the deliverable reference (the `run_id` of the `Deliverable` contract).
+1. Identify the matter (`matter-id`) and the deliverable reference (the `run_id` of the `Deliverable` contract). Review the pending draft for that `run_id` — the orchestrator presents it with the sign-off requirement; ask for it if it is not in the conversation — and never record a decision for a draft the attorney has not seen.
 2. Record the decision with `bcc_matter_store` (`operation: record`, `section: supervision`) and entry `{"deliverable_ref": "<run_id>", "decision": "approved" | "rejected", "approved_by": "<attorney id>", "approved_at": "<ISO-8601 UTC>"}`. The recording attorney must be listed in the operator-configured `BCC_ATTORNEYS` allowlist; without a configured allowlist the record operation fails closed.
 3. The delivery guard refuses the deliverable until an `approved` entry exists for its `run_id`; `rejected` blocks it.
 
