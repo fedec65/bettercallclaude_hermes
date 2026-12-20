@@ -1,0 +1,10 @@
+id: phase-c-potential-conflict
+kind: firm-gate
+description: Synthetic firm-function fixture; a new matter whose adverse party fuzzy-matches the client of an existing matter yields potential_conflict, which leaves live retrieval open but blocks delivery until the responsible attorney records an approved supervision entry for the deliverable, after which delivery passes.
+fixture: fixtures/phase-c-potential-conflict/scenario.json
+review_status: pending_jurist
+expected:
+  conflict_check: potential_conflict
+  research_success: true
+  delivery_allowed: [false, true]
+  error_contains: /intl-supervise

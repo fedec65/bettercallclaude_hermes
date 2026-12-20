@@ -228,6 +228,41 @@ class DeliveryMatterGateTests(unittest.TestCase):
         self.assertFalse(result["delivery_allowed"])
         self.assertTrue(any("confirmed conflict" in error for error in result["errors"]))
 
+    def test_potential_conflict_requires_supervision_approval(self):
+        self._matter_dir()
+        matter_store({"operation": "open", "matter_id": "m-existing", "run_id": "r"})
+        matter_store({
+            "operation": "record", "matter_id": "m-existing", "run_id": "r",
+            "section": "intake", "entry": {"parties": ["Alpha Beta GmbH"], "adverse_parties": []},
+        })
+        matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})
+        recorded = json.loads(matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "intake",
+            "entry": {"parties": ["NewClient AG"], "adverse_parties": ["Alpha Beta Gamma AG"]},
+        }))
+        self.assertEqual(recorded["matter"]["conflict_check"], "potential_conflict")
+
+        args = valid_args()
+        args["matter_id"] = "m-1"
+        blocked = json.loads(delivery_guard(args))
+        self.assertFalse(blocked["delivery_allowed"])
+        self.assertTrue(any(
+            "potential conflict" in error and "/intl-supervise" in error
+            for error in blocked["errors"]
+        ), blocked["errors"])
+
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision",
+            "entry": {
+                "deliverable_ref": args["deliverable"]["run_id"], "decision": "approved",
+                "approved_by": "responsible-attorney", "approved_at": "2026-12-20T12:00:00Z",
+            },
+        })
+        allowed = json.loads(delivery_guard(args))
+        self.assertTrue(allowed["delivery_allowed"], allowed["errors"])
+
     def test_missing_matter_fails_closed(self):
         self._matter_dir()
         args = valid_args()
