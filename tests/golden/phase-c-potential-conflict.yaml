@@ -2,7 +2,11 @@ id: phase-c-potential-conflict
 kind: firm-gate
 description: Synthetic firm-function fixture; a new matter whose adverse party fuzzy-matches the client of an existing matter yields potential_conflict, which leaves live retrieval open but blocks delivery until the responsible attorney records an approved supervision entry for the deliverable, after which delivery passes.
 fixture: fixtures/phase-c-potential-conflict/scenario.json
-review_status: pending_jurist
+review_status: approved
+approval:
+  approved_by: fedec65 (jurist)
+  approved_at: "2026-12-20"
+  note: Synthetic firm-gate fixture exercising the potential-conflict sign-off gate end-to-end (catalog review NousResearch/hermes-agent#171782). All parties are fictitious and the source is fixture-only (S-FIX-1); no real law is applied. Approved by the maintainer as jurist on 2026-12-20 (gate GC-3).
 expected:
   conflict_check: potential_conflict
   research_success: true
