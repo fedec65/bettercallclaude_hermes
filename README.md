@@ -299,7 +299,7 @@ Don't use `hermes plugins update` for upgrades: it re-pulls from the original in
 
 ```bash
 npm install
-pip install PyYAML jsonschema   # Python deps for the Hermes unit tests and aggregate evaluation
+pip install jsonschema PyYAML   # jsonschema is the runtime dependency declared in pyproject.toml; PyYAML is for the unit tests
 npm run check          # lint + validation + Node and Python unit tests
 npm run eval           # evaluate every golden case, write dist/evaluation-report.json
 npm run eval -- --case uc2

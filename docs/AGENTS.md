@@ -64,7 +64,7 @@ User-facing commands are skills (Skills 2.0 style). The namespace prefix is appl
 plugin.yaml                  # native Hermes manifest
 __init__.py                  # registers shared skills, commands and hooks
 hermes_bcc/                  # Hermes-only adapter; legal content stays shared
-pyproject.toml               # bounded Python dependencies for the adapter
+pyproject.toml               # bounded Python dependencies for the adapter: jsonschema (the contract-schema validator Hermes and the delivery guard run at runtime)
 ```
 
 The native adapter registers the shared skills, hyphenated slash commands, the `bcc_delegate_contract` bridge, the `bcc_delivery_guard` tool and the blocking `pre_tool_call` privacy hook. Multi-agent workflows run from the main session through `bcc_delegate_contract`, which calls synchronous `delegate_task` with contract JSON Schemas as `output_schema`; an invalid delegated result is an `AgentError`, never a contract.
