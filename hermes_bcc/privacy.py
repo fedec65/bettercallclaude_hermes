@@ -102,7 +102,7 @@ def is_external_call(tool_name, args, allow_ollama_exemption=False):
             and is_ollama_tool(normalized)
             and not has_remote_endpoint(args)
         )
-    if normalized in {"web_search", "web_fetch"}:
+    if normalized in {"web_search", "web_fetch", "web_extract", "browser_exec", "execute_code"}:
         return True
     if normalized in {"terminal", "bash"}:
         return bool(NETWORK_COMMAND.search(str(args.get("command", ""))))
