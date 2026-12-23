@@ -185,7 +185,7 @@ class Uc2PipelineTests(unittest.TestCase):
         self.assertIn("Matter binding (recorded matters)", source)
         self.assertIn("bcc_matter_store", source)
         self.assertIn("conflict_blocked", source)
-        self.assertIn("unmanaged path unchanged", source)
+        self.assertIn("the unmanaged path applies only while the deliverable carries no practice analyses", source)
         # A sign-off block must show the attorney the draft, not only the report.
         self.assertIn("pending attorney approval", source)
         self.assertIn("rerun `bcc_delivery_guard` on the same unchanged draft", source)
