@@ -119,6 +119,9 @@ def validation_errors(contract_name, payload):
 
 def matter_gate_errors(args):
     matter_id = args.get("matter_id")
+    if args.get("practice") and not matter_id:
+        return ["A deliverable carrying practice analyses requires a recorded matter: "
+                "pass matter_id (open one with /intl-matter)."]
     if not matter_id:
         return []
     from .matter import MatterError, load_matter, matter_path, supervision_decision

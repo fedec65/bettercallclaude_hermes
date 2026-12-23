@@ -142,31 +142,6 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse(result["delivery_allowed"])
         self.assertTrue(any("schema" in error.lower() for error in result["errors"]))
 
-    def test_sourced_practice_entries_require_citation_results(self):
-        practice = [{
-            "contract": "CorporateAnalysis", "version": "0.1",
-            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
-            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
-                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
-            "transactions": [], "regulatory_filings": [],
-            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
-        }]
-        args = valid_args()
-        args["practice"] = practice
-
-        result = json.loads(delivery_guard(args))
-        self.assertFalse(result["delivery_allowed"])
-        self.assertTrue(any("P:CorporateAnalysis:entity_and_form:1" in error for error in result["errors"]))
-
-        args["citation"]["results"].append({
-            "claim_ref": "P:CorporateAnalysis:entity_and_form:1", "source_ref": "S-FIX-1",
-            "citation_as_written": "x", "citation_normalised": "x",
-            "exists": "yes", "status": "MATCH", "note": "",
-        })
-        args["citation"]["summary"]["match"] += 1
-        result = json.loads(delivery_guard(args))
-        self.assertTrue(result["delivery_allowed"], result["errors"])
-
     def test_unknown_practice_contract_fails_delivery(self):
         args = valid_args()
         args["practice"] = [{"contract": "SomethingElse"}]
@@ -218,6 +193,56 @@ class DeliveryMatterGateTests(unittest.TestCase):
             "operation": "record", "matter_id": matter_id, "run_id": "r",
             "section": "intake", "entry": {"parties": parties, "adverse_parties": adverse},
         })
+
+    def test_sourced_practice_entries_require_citation_results(self):
+        self._matter_dir()
+        self._open_matter("m-1", ["Client AG"], ["Opponent Srl"])
+        practice = [{
+            "contract": "CorporateAnalysis", "version": "0.1",
+            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
+            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
+                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
+            "transactions": [], "regulatory_filings": [],
+            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
+        }]
+        args = valid_args()
+        args["practice"] = practice
+        args["matter_id"] = "m-1"
+
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("P:CorporateAnalysis:entity_and_form:1" in error for error in result["errors"]))
+
+        args["citation"]["results"].append({
+            "claim_ref": "P:CorporateAnalysis:entity_and_form:1", "source_ref": "S-FIX-1",
+            "citation_as_written": "x", "citation_normalised": "x",
+            "exists": "yes", "status": "MATCH", "note": "",
+        })
+        args["citation"]["summary"]["match"] += 1
+        matter_store({
+            "operation": "record", "matter_id": "m-1", "run_id": "r",
+            "section": "supervision",
+            "entry": {
+                "deliverable_ref": args["deliverable"]["run_id"], "decision": "approved",
+                "approved_by": "responsible-attorney", "approved_at": "2026-12-16T12:00:00Z",
+            },
+        })
+        result = json.loads(delivery_guard(args))
+        self.assertTrue(result["delivery_allowed"], result["errors"])
+
+    def test_practice_without_matter_fails_delivery(self):
+        args = valid_args()
+        args["practice"] = [{
+            "contract": "CorporateAnalysis", "version": "0.1",
+            "run_id": "r", "agent": "corporate-expert", "created_at": "2026-12-15T12:00:00Z",
+            "entity_and_form": [{"jurisdiction": "ch", "form": "Fixture",
+                                 "capital": "uncertain", "governance": [], "source": "S-FIX-1"}],
+            "transactions": [], "regulatory_filings": [],
+            "open_issues": [], "confidence": 0.4, "sources": ["S-FIX-1"],
+        }]
+        result = json.loads(delivery_guard(args))
+        self.assertFalse(result["delivery_allowed"])
+        self.assertTrue(any("requires a recorded matter" in error for error in result["errors"]))
 
     def test_confirmed_conflict_matter_blocks_delivery(self):
         self._matter_dir()

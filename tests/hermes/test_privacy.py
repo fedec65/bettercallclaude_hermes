@@ -1,13 +1,22 @@
 import unittest
 from unittest.mock import patch
 
-from hermes_bcc.privacy import privacy_decision, register_privacy_hook
+from hermes_bcc.privacy import is_external_call, privacy_decision, register_privacy_hook
 
 
 class PrivacyTests(unittest.TestCase):
     def test_public_content_and_local_reads_are_allowed(self):
         self.assertIsNone(privacy_decision("web_search", {"query": "Rome I Article 4"}, "balanced"))
         self.assertIsNone(privacy_decision("read_file", {"path": "/tmp/public.txt"}, "strict"))
+
+    def test_web_extract_browser_exec_execute_code_are_wording_checked(self):
+        for tool in ("web_extract", "browser_exec", "execute_code"):
+            self.assertTrue(is_external_call(tool, {}))
+            self.assertIsNone(privacy_decision(tool, {"prompt": "print(1)"}, "balanced"))
+            self.assertEqual(
+                privacy_decision(tool, {"prompt": "attorney-client privilege"}, "strict")["action"],
+                "block",
+            )
 
     def test_strong_markers_follow_privacy_mode(self):
         query = {"query": "segreto professionale"}

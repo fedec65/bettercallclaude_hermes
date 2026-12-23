@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.1.12] — 2026-12-23
+
+Catalog review round 2 fixes (NousResearch/hermes-agent#171782).
+
+- The `pre_tool_call` privacy hook now wording-checks `web_extract`, `browser_exec` and `execute_code` in addition to `mcp__` tools, `web_search`, `web_fetch` and network commands in `terminal`/`bash`; the README states the hook is a wording check on those tools, not a guarantee.
+- A deliverable carrying practice analyses requires a recorded matter: `bcc_delivery_guard` fails closed when `practice` is set without `matter_id` (previously the attorney sign-off gate was silently skipped), and the orchestrator skill instructs opening a matter before running practice experts.
+
 ## [0.1.11] — 2026-12-20
 
 Catalog review follow-up (NousResearch/hermes-agent#171782).

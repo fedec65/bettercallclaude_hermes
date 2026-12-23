@@ -3,7 +3,7 @@
 ![BetterCallClaude International: the legal plugin for Hermes agents](docs/assets/banner.webp)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.1.11-informational)
+![Version](https://img.shields.io/badge/version-0.1.12-informational)
 ![Status](https://img.shields.io/badge/status-release_candidate-orange)
 
 An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/hermes-agent) agents, built for **international legal work**. A single team of agents answers questions across jurisdictions. For every jurisdiction in an answer, it also reports how well primary sources cover that jurisdiction.
@@ -227,7 +227,7 @@ Every example above matches a registered command (`hermes_bcc/commands.py`) and 
 
 - **Citations must be verified.** A mismatched or unverified citation stops delivery.
 - **Documents are verified section by section.** Drafted instruments (memo, legal opinion, NDA skeleton, governing-law clause) come from a structure-only template library; every `{{source:...}}` assertion in a section needs a matching section-scoped citation result and every remaining `[PLACEHOLDER]` must be declared — the delivery guard enforces this deterministically, and one blocked section blocks the whole document.
-- **No client data goes to third-party sources.** Queries carry legal concepts only. The `pre_tool_call` hook enforces this to protect professional secrecy. Don't weaken or disable it.
+- **Client data stays out of third-party sources by wording check.** Queries should carry legal concepts only. The `pre_tool_call` hook wording-checks `mcp__` tools, `web_search`, `web_fetch`, `web_extract`, `browser_exec`, `execute_code` and network commands in `terminal`/`bash` to protect professional secrecy; it is a wording check, not a guarantee. Don't weaken or disable it.
 - **Privacy modes** are set under `plugins.entries.bettercallclaude-international.settings.privacy_mode`. The default is `balanced`.
 
   Exact behaviour, from the fail-closed hook in `hermes_bcc/privacy.py`:
@@ -270,7 +270,7 @@ The plugin reads two environment variables. Both are operator-side knobs, not cr
 What leaves the machine, and what does not:
 
 - **No direct network calls.** The plugin code never opens a network connection, runs shell commands or spawns background processes. It extends Hermes only through registered tools, one hook and slash commands.
-- **Live retrieval goes through one guarded tool.** `bcc_research_query` sends anonymised legal concepts — no client names, matter data or file paths — to MCP sources the operator explicitly configured and granted. The fail-closed `pre_tool_call` hook blocks every other egress path, including direct calls to the configured MCP servers.
+- **Live retrieval goes through one guarded tool.** `bcc_research_query` sends anonymised legal concepts — no client names, matter data or file paths — to MCP sources the operator explicitly configured and granted. The fail-closed `pre_tool_call` hook wording-checks every covered egress path (`web_search`, `web_fetch`, `web_extract`, `browser_exec`, `execute_code`, network commands in `terminal`/`bash`) and always blocks direct calls to the configured MCP servers; the check matches privilege and confidentiality wording, it is not a guarantee.
 - **Packaged endpoints (operator-configured).** The 21 reviewed sources resolve to 6 hosts: `mcp.bettercallclaude.ch`, `mcp-italia.bettercallclaude.ch` and `mcp.bettercallclaude.es` (project-run MCP servers), `mcp.gleif.org` (official GLEIF; receives entity identifiers only), `justicelibre.org` and `openlawmcp.legalaispace.com` (community servers over official open data, not the official APIs). A host is contacted only after the operator configures the endpoint and grants it in `mcp_allowlist`.
 - **Candidate sources are inert.** Registry candidates (for example Lawstronaut, global-law, Lawve) ship as metadata only and are never activated automatically.
 - **No stored credentials.** The plugin reads no `.env` files, token stores, browser profiles or other tools' logins. Where a source uses OAuth, Hermes stores and refreshes the token; the plugin never holds it.
