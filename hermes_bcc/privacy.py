@@ -159,27 +159,32 @@ def privacy_decision(tool_name, args, mode, jurisdiction_modes=None, allow_ollam
         return {"action": "block", "message": f"Privacy check failed closed: {error}"}
 
 
+def hermes_server_prefix(server):
+    # Hermes sanitize_mcp_name_component replaces [^A-Za-z0-9_] with "_", so a
+    # hyphenated server id like fedlex-sparql registers as mcp__fedlex_sparql__.
+    return f"mcp__{re.sub(r'[^A-Za-z0-9_]', '_', str(server))}__"
+
+
 def is_native_legal_call(tool_name):
+    if not isinstance(tool_name, str):
+        return False
     try:
         servers = configured_native_servers()
     except (OSError, json.JSONDecodeError):
         return tool_name.startswith("mcp__")
-    return any(
-        tool_name.startswith(f"mcp__{server}__") or f"__{server}__" in tool_name
-        for server in servers
-    )
+    return tool_name.startswith(tuple(hermes_server_prefix(server) for server in servers))
 
 
 def register_privacy_hook(ctx):
     def callback(tool_name, args, **kwargs):
-        if not is_external_call(tool_name, args):
-            return None
-        if is_native_legal_call(tool_name):
-            return {
-                "action": "block",
-                "message": "Direct native legal MCP calls are disabled; use bcc_research_query with a privacy review.",
-            }
         try:
+            if not is_external_call(tool_name, args):
+                return None
+            if is_native_legal_call(tool_name):
+                return {
+                    "action": "block",
+                    "message": "Direct tool calls to packaged legal MCP servers are disabled; use bcc_research_query with a privacy review.",
+                }
             mode = ctx.get_config("privacy_mode", "balanced")
             jurisdiction_modes = ctx.get_config("jurisdiction_modes", {})
             allow_ollama_exemption = ctx.get_config("local_ollama", False) is True
@@ -191,6 +196,6 @@ def register_privacy_hook(ctx):
                 allow_ollama_exemption,
             )
         except Exception as error:
-            return {"action": "block", "message": f"Privacy configuration unavailable: {error}"}
+            return {"action": "block", "message": f"Privacy configuration unavailable or check failed closed: {error}"}
 
     ctx.register_hook("pre_tool_call", callback)

@@ -20,22 +20,37 @@ class MatterError(Exception):
     pass
 
 
-def matter_dir():
+def _profile_data_dir(ctx):
+    if ctx is not None:
+        try:
+            data_dir = ctx.state.data_dir
+        except Exception:
+            data_dir = None
+        if data_dir is not None:
+            return Path(data_dir)
+    home = os.environ.get("HERMES_HOME") or str(Path.home() / ".hermes")
+    return Path(home).expanduser() / "plugin-data" / "bettercallclaude-international"
+
+
+def matter_dir(ctx=None):
     configured = os.environ.get("BCC_MATTER_DIR")
-    if not configured:
-        raise MatterError(
-            "BCC_MATTER_DIR is not configured; set it to the operator's local matter directory."
-        )
-    path = Path(configured).expanduser()
-    if not path.is_dir():
-        raise MatterError(f"Matter directory {path} does not exist or is not a directory.")
+    if configured and configured.strip():
+        path = Path(configured).expanduser()
+        if not path.is_dir():
+            raise MatterError(f"Matter directory {path} does not exist or is not a directory.")
+        return path
+    path = _profile_data_dir(ctx) / "matters"
+    try:
+        path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    except OSError as error:
+        raise MatterError(f"Profile matter directory {path} is unavailable: {error}.") from error
     return path
 
 
-def matter_path(matter_id):
+def matter_path(matter_id, ctx=None):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", matter_id or ""):
         raise MatterError(f"Invalid matter_id {matter_id!r}.")
-    return matter_dir() / f"{matter_id}.matter.json"
+    return matter_dir(ctx) / f"{matter_id}.matter.json"
 
 
 def new_matter(matter_id):
@@ -294,15 +309,15 @@ def _matter_error(run_id, error):
         "message": str(error),
         "recoverable": True,
         "suggested_next_step": (
-            "Correct the matter operation or configure BCC_MATTER_DIR; "
-            "do not retry against a corrupt matter file."
+            "Correct the matter operation or check the profile matter directory "
+            "or BCC_MATTER_DIR override; do not retry against a corrupt matter file."
         ),
     }
 
 
-def _other_matters(current_id):
+def _other_matters(current_id, ctx=None):
     others = {}
-    for path in sorted(matter_dir().glob("*.matter.json")):
+    for path in sorted(matter_dir(ctx).glob("*.matter.json")):
         if path.stem.removesuffix(".matter") == current_id:
             continue
         other = load_matter(path)
@@ -310,7 +325,33 @@ def _other_matters(current_id):
     return others
 
 
-def _record(matter, section, entry):
+def attorney_allowlist(ctx=None):
+    shared = os.environ.get("BCC_ATTORNEYS", "")
+    if shared.strip():
+        items = shared.split(",")
+    else:
+        raw = []
+        if ctx is not None and hasattr(ctx, "get_config"):
+            try:
+                raw = ctx.get_config("reviewers", [])
+            except Exception as error:
+                raise MatterError(f"Cannot read profile reviewers configuration: {error}.") from error
+        if isinstance(raw, str):
+            items = raw.split(",")
+        elif isinstance(raw, (list, tuple)):
+            items = raw
+        else:
+            raise MatterError("The profile reviewers setting must be a list of attorney ids.")
+    attorneys = set()
+    for item in items:
+        if not isinstance(item, str):
+            raise MatterError("Reviewer allowlist entries must be strings.")
+        if item.strip():
+            attorneys.add(item.strip())
+    return attorneys
+
+
+def _record(matter, section, entry, ctx=None):
     if section is None:
         raise MatterError("record requires a section (intake, research_log, drafts, decisions, supervision).")
     if section == "intake":
@@ -332,7 +373,7 @@ def _record(matter, section, entry):
         result, detail = conflict_check(
             matter["intake"]["parties"],
             matter["intake"]["adverse_parties"],
-            _other_matters(matter["matter_id"]),
+            _other_matters(matter["matter_id"], ctx),
         )
         matter["intake"]["conflict_check"] = result
         matter["intake"]["conflict_detail"] = detail
@@ -346,41 +387,38 @@ def _record(matter, section, entry):
             raise MatterError(f"supervision entry requires {sorted(required)}.")
         if entry["decision"] not in {"approved", "rejected"}:
             raise MatterError("supervision decision must be approved or rejected.")
-        attorneys = {
-            item.strip()
-            for item in os.environ.get("BCC_ATTORNEYS", "").split(",")
-            if item.strip()
-        }
+        attorneys = attorney_allowlist(ctx)
         if not attorneys:
             raise MatterError(
-                "Supervision recording is disabled: set BCC_ATTORNEYS to the "
-                "operator-configured responsible-attorney allowlist."
+                "Supervision recording is disabled: configure reviewers in the profile-local "
+                "plugin setting settings.reviewers, or set BCC_ATTORNEYS for an explicitly "
+                "shared allowlist."
             )
         if entry["approved_by"] not in attorneys:
             raise MatterError(
-                f"Attorney {entry['approved_by']!r} is not in the BCC_ATTORNEYS allowlist."
+                f"Attorney {entry['approved_by']!r} is not in the configured reviewer allowlist."
             )
         matter["supervision"].append(entry)
         return
     raise MatterError(f"Unknown record section {section!r}.")
 
 
-def matter_store(args):
+def matter_store(args, ctx=None):
     run_id = args.get("run_id")
     operation = args.get("operation")
     matter_id = args.get("matter_id")
     try:
         if operation == "open":
-            path = matter_path(matter_id)
+            path = matter_path(matter_id, ctx)
             if path.exists():
                 raise MatterError(f"Matter {matter_id} already exists.")
             matter = new_matter(matter_id)
             save_matter(path, matter)
         elif operation in {"record", "continue", "close", "read"}:
-            path = matter_path(matter_id)
+            path = matter_path(matter_id, ctx)
             matter = load_matter(path)
             if operation == "record":
-                _record(matter, args.get("section"), args.get("entry"))
+                _record(matter, args.get("section"), args.get("entry"), ctx)
                 save_matter(path, matter)
             elif operation == "close":
                 matter["status"] = "closed"
@@ -416,6 +454,6 @@ def register_matter_store(ctx):
                 "required": ["operation", "matter_id"],
             },
         },
-        handler=matter_store,
+        handler=lambda args: matter_store(args, ctx=ctx),
         description="Local matter file management; returns a state summary without party names or entry contents.",
     )

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.1.13] — 2026-12-28
+
+Catalog review round 3 fixes (NousResearch/hermes-agent#171782).
+
+- Legal tool guard: direct-call blocking now matches Hermes-normalized `mcp__<server>__` prefixes (`[^A-Za-z0-9_]` folded to `_`, as in Hermes `sanitize_mcp_name_component`) for every packaged server in `mcp.json`, tested individually across all 21 servers (including 64-character hash-clamped tool names). The hook callback now fails closed on unexpected internal errors too.
+- Matter storage defaults to a profile-local `matters` directory under the active profile's plugin data directory (`0700`); the reviewer allowlist defaults to the profile-local plugin setting `settings.reviewers` (list of attorney ids). `BCC_MATTER_DIR` and `BCC_ATTORNEYS` become optional explicit cross-profile shared overrides (`BCC_MATTER_DIR` must still point to an existing directory; neither variable is required).
+- Direct-call protection claims in the README, spec, `AGENTS.md` and skills are qualified: the block covers only packaged server prefixes, not operator-chosen aliases or non-MCP egress (wording-checked only), and applies only where the plugin hook is loaded.
+
 ## [0.1.12] — 2026-12-23
 
 Catalog review round 2 fixes (NousResearch/hermes-agent#171782).

@@ -136,7 +136,20 @@ class PrivacyTests(unittest.TestCase):
         self.assertIn("unavailable", result["message"])
         self.assertIsNone(context.hooks["pre_tool_call"]("read_file", {"path": "/tmp/public"}))
 
-    def test_direct_packaged_source_call_is_blocked(self):
+    def test_every_packaged_registry_server_blocks_hermes_normalized_prefix(self):
+        import json
+        import re
+        from pathlib import Path
+
+        from hermes_bcc.privacy import is_native_legal_call
+
+        root = Path(__file__).resolve().parents[2]
+        mcp_servers = json.loads((root / "mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        sources = json.loads((root / "mcp/sources.json").read_text(encoding="utf-8"))["sources"]
+        packaged_ids = {s["id"] for s in sources if s.get("bundle_status") == "packaged"}
+        self.assertEqual(set(mcp_servers), packaged_ids)
+        self.assertTrue(mcp_servers)
+
         class HookContext:
             def __init__(self):
                 self.hooks = {}
@@ -146,12 +159,38 @@ class PrivacyTests(unittest.TestCase):
 
         context = HookContext()
         register_privacy_hook(context)
-        result = context.hooks["pre_tool_call"](
-            "mcp__fedlex-sparql__query",
-            {"query": "data processing agreement"},
-        )
+        for server in sorted(mcp_servers):
+            normalized = re.sub(r"[^A-Za-z0-9_]", "_", server)
+            prefix = f"mcp__{normalized}__"
+            natural = f"{prefix}{'x' * 80}"
+            for tool_name in (f"{prefix}lookup", natural[:55] + "_01234567"):
+                self.assertLessEqual(len(tool_name), 64)
+                self.assertTrue(is_native_legal_call(tool_name), (server, tool_name))
+                result = context.hooks["pre_tool_call"](
+                    tool_name, {"query": "data processing agreement"}
+                )
+                self.assertIsNotNone(result, (server, tool_name))
+                self.assertEqual(result["action"], "block", (server, tool_name))
+                self.assertIn("bcc_research_query", result["message"])
+
+        for non_match in ("mcp__unrelated_server__lookup", "web_search", "bcc_research_query"):
+            self.assertFalse(is_native_legal_call(non_match), non_match)
+
+    def test_registered_hook_fails_closed_on_unexpected_guard_error(self):
+        class HookContext:
+            def __init__(self):
+                self.hooks = {}
+
+            def register_hook(self, name, callback):
+                self.hooks[name] = callback
+
+        context = HookContext()
+        register_privacy_hook(context)
+        with patch("hermes_bcc.privacy.is_native_legal_call", side_effect=RuntimeError("boom")):
+            result = context.hooks["pre_tool_call"](
+                "mcp__fedlex_sparql__lookup", {"query": "data processing agreement"}
+            )
         self.assertEqual(result["action"], "block")
-        self.assertIn("bcc_research_query", result["message"])
 
     def test_config_read_failure_fails_closed_for_mcp_tools(self):
         class HookContext:

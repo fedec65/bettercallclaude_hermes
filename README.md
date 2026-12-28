@@ -3,7 +3,7 @@
 ![BetterCallClaude International: the legal plugin for Hermes agents](docs/assets/banner.webp)
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.1.12-informational)
+![Version](https://img.shields.io/badge/version-0.1.13-informational)
 ![Status](https://img.shields.io/badge/status-release_candidate-orange)
 
 An open-source legal AI plugin for [Hermes](https://github.com/NousResearch/hermes-agent) agents, built for **international legal work**. A single team of agents answers questions across jurisdictions. For every jurisdiction in an answer, it also reports how well primary sources cover that jurisdiction.
@@ -240,8 +240,8 @@ Every example above matches a registered command (`hermes_bcc/commands.py`) and 
 
   When several jurisdictions are involved, the most restrictive profile applies. `jurisdiction_modes` can only make the level stricter. Ollama is exempt only with `local_ollama: true` and no remote endpoint in the payload.
 
-  Defaults, out of the box: `privacy_mode` is `balanced`, `jurisdiction_modes` is empty and `local_ollama` is `false`, so the hook applies `balanced` to every external call; no legal MCP source is contacted until the operator configures its endpoint and grants it in `mcp_allowlist`; `BCC_MATTER_DIR` and `BCC_ATTORNEYS` are unset, so matter operations and supervision recording fail closed until the operator sets them. `MatterIntake.privacy_mode` is the per-run label the orchestrator records (it defaults to `strict`); the gates enforce the Hermes setting above and do not read that label.
-- Live retrieval runs only through `bcc_research_query`. The hook blocks direct calls to configured MCP servers. Candidate and pending sources can never be used for live retrieval.
+  Defaults, out of the box: `privacy_mode` is `balanced`, `jurisdiction_modes` is empty and `local_ollama` is `false`, so the hook applies `balanced` to every external call; no legal MCP source is contacted until the operator configures its endpoint and grants it in `mcp_allowlist`. Matter files default to a `matters` folder inside the active profile's plugin data directory, isolated per profile; the reviewer allowlist `settings.reviewers` is profile-local and empty by default, so supervision recording fails closed until reviewers are configured. `BCC_MATTER_DIR` and `BCC_ATTORNEYS` are unset by default and act only as explicit cross-profile shared overrides. `MatterIntake.privacy_mode` is the per-run label the orchestrator records (it defaults to `strict`); the gates enforce the Hermes setting above and do not read that label.
+- Live retrieval runs through `bcc_research_query`, which only queries eligible packaged sources (candidate and pending sources can never be used for live retrieval). As a defence-in-depth guardrail, the hook also blocks direct tool calls whose names start with the Hermes-normalized `mcp__<server>__` prefix of a packaged `mcp.json` server — scoped to those exact prefixes: MCP servers configured under a different alias and non-MCP egress tools are outside that block (non-MCP egress is only wording-checked), so the block reduces direct-call mistakes rather than guaranteeing no other egress path exists.
 
 ### Tools and hook
 
@@ -258,24 +258,24 @@ Catalog: 36 shared skills and 15 country packs, so 51 registered skills.
 
 ## Operator environment variables
 
-The plugin reads two environment variables. Both are operator-side knobs, not credentials; without them the corresponding firm functions fail closed rather than degrading silently.
+Matter storage and reviewer configuration are profile-local by default. The reviewer allowlist is read from the plugin setting `plugins.entries.bettercallclaude-international.settings.reviewers` (a list of attorney id strings; a comma-separated string is also accepted) in the active profile's `config.yaml` — an empty or unset list makes supervision recording fail closed. Two environment variables exist only as **explicit shared overrides** when you deliberately want several profiles to share the same matter directory or reviewer allowlist:
 
 | Variable | Effect |
 |---|---|
-| `BCC_MATTER_DIR` | Directory that holds the local matter files (`<matter-id>.matter.json`). Required for `/intl-matter` and `/intl-supervise`; unset or missing directory makes matter operations raise an error. Point it at a directory that never syncs anywhere |
-| `BCC_ATTORNEYS` | Comma-separated allowlist of attorney ids accepted in supervision entries. Without it, `/intl-supervise` record operations fail closed. The gate checks that `approved_by` is in this list; it cannot verify who supplied the id, so record decisions through `/intl-supervise` in an operator-attended session and keep the allowlist out of the agent's context |
+| `BCC_MATTER_DIR` | Optional shared override for the matter directory. Unset: matter files live in `<active profile data dir>/matters` (created on demand with mode `0700`, isolated per profile). Set: every process with this variable reads and writes that directory (which must already exist — a missing directory fails closed); point it at a local directory that never syncs anywhere |
+| `BCC_ATTORNEYS` | Optional shared override for the reviewer allowlist (comma-separated attorney ids). When set non-empty it replaces `settings.reviewers` in that environment; when unset or empty the profile-local `settings.reviewers` list applies. Both gates check that `approved_by` is in the allowlist; they cannot verify who supplied the id, so record decisions through `/intl-supervise` in an operator-attended session and keep the allowlist out of the agent's context |
 
 ## Disclosure
 
 What leaves the machine, and what does not:
 
 - **No direct network calls.** The plugin code never opens a network connection, runs shell commands or spawns background processes. It extends Hermes only through registered tools, one hook and slash commands.
-- **Live retrieval goes through one guarded tool.** `bcc_research_query` sends anonymised legal concepts — no client names, matter data or file paths — to MCP sources the operator explicitly configured and granted. The fail-closed `pre_tool_call` hook wording-checks every covered egress path (`web_search`, `web_fetch`, `web_extract`, `browser_exec`, `execute_code`, network commands in `terminal`/`bash`) and always blocks direct calls to the configured MCP servers; the check matches privilege and confidentiality wording, it is not a guarantee.
+- **Live retrieval goes through one guarded tool.** `bcc_research_query` sends anonymised legal concepts — no client names, matter data or file paths — to MCP sources the operator explicitly configured and granted. The `pre_tool_call` hook (which fails closed on its own internal errors) wording-checks every covered egress path (`web_search`, `web_fetch`, `web_extract`, `browser_exec`, `execute_code`, network commands in `terminal`/`bash`); that wording check is not a guarantee. It also blocks direct tool calls under the Hermes-normalized `mcp__<server>__` prefix of the 21 packaged `mcp.json` servers, but only those prefixes: MCP aliases chosen by the operator under other names, non-MCP egress tools (wording-checked only), or sessions where the plugin hook is not loaded are outside that protection.
 - **Packaged endpoints (operator-configured).** The 21 reviewed sources resolve to 6 hosts: `mcp.bettercallclaude.ch`, `mcp-italia.bettercallclaude.ch` and `mcp.bettercallclaude.es` (project-run MCP servers), `mcp.gleif.org` (official GLEIF; receives entity identifiers only), `justicelibre.org` and `openlawmcp.legalaispace.com` (community servers over official open data, not the official APIs). A host is contacted only after the operator configures the endpoint and grants it in `mcp_allowlist`.
 - **Candidate sources are inert.** Registry candidates (for example Lawstronaut, global-law, Lawve) ship as metadata only and are never activated automatically.
 - **No stored credentials.** The plugin reads no `.env` files, token stores, browser profiles or other tools' logins. Where a source uses OAuth, Hermes stores and refreshes the token; the plugin never holds it.
 - **No telemetry.** The plugin collects no analytics and reports usage nowhere.
-- **Matter files stay on disk; a minimal summary reaches the model.** Matter data is written only to `BCC_MATTER_DIR`, a directory the operator chooses. `bcc_matter_store` makes no network calls and never sends matter content to legal MCP sources, research queries or contracts (placeholders are used instead). It returns only a state summary to the agent — matter id, status, conflict result with the matched matter id and match kind, and entry counts; never party names or the contents of research, draft, decision or supervision entries. That summary is tool output, so the configured model provider processes it like any other tool result. Party names reach the model only as input, when the operator records them through `/intl-matter`.
+- **Matter files stay on disk; a minimal summary reaches the model.** Matter data is written only to local files in the active profile's own matter directory by default, or to `BCC_MATTER_DIR` when the operator explicitly shares a directory across profiles. `bcc_matter_store` makes no network calls and never sends matter content to legal MCP sources, research queries or contracts (placeholders are used instead). It returns only a state summary to the agent — matter id, status, conflict result with the matched matter id and match kind, and entry counts; never party names or the contents of research, draft, decision or supervision entries. That summary is tool output, so the configured model provider processes it like any other tool result. Party names reach the model only as input, when the operator records them through `/intl-matter`.
 
 ## Troubleshooting
 
