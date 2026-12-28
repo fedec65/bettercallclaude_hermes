@@ -3,6 +3,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from hermes_bcc.matter import (
@@ -20,17 +21,38 @@ from hermes_bcc.matter import (
 )
 
 
+def _profile_ctx(root, settings=None):
+    values = dict(settings or {})
+    return SimpleNamespace(
+        state=SimpleNamespace(data_dir=Path(root) / "plugin-data" / "bcc"),
+        get_config=lambda key, default=None: values.get(key, default),
+    )
+
+
 class MatterCoreTests(unittest.TestCase):
-    def test_matter_dir_requires_configured_existing_directory(self):
-        with patch.dict(os.environ, {}, clear=True):
-            with self.assertRaises(MatterError):
-                matter_dir()
-        with tempfile.TemporaryDirectory() as directory:
-            with patch.dict(os.environ, {"BCC_MATTER_DIR": directory}):
-                self.assertEqual(matter_dir(), Path(directory))
-            with patch.dict(os.environ, {"BCC_MATTER_DIR": str(Path(directory) / "missing")}):
+    def test_matter_dir_defaults_to_profile_local_directory(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=True):
+            ctx_a = _profile_ctx(Path(tmp) / "a")
+            ctx_b = _profile_ctx(Path(tmp) / "b")
+            dir_a = matter_dir(ctx_a)
+            dir_b = matter_dir(ctx_b)
+            self.assertEqual(dir_a, ctx_a.state.data_dir / "matters")
+            self.assertTrue(dir_a.is_dir())
+            self.assertEqual(dir_a.stat().st_mode & 0o777, 0o700)
+            self.assertNotEqual(dir_a, dir_b)
+            (dir_a / "m-1.matter.json").write_text("{}", encoding="utf-8")
+            self.assertFalse((dir_b / "m-1.matter.json").exists())
+
+    def test_matter_dir_explicit_shared_override_requires_existing_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx_a = _profile_ctx(Path(tmp) / "a")
+            shared = Path(tmp) / "shared"
+            shared.mkdir()
+            with patch.dict(os.environ, {"BCC_MATTER_DIR": str(shared)}):
+                self.assertEqual(matter_dir(ctx_a), shared)
+            with patch.dict(os.environ, {"BCC_MATTER_DIR": str(Path(tmp) / "missing")}):
                 with self.assertRaises(MatterError):
-                    matter_dir()
+                    matter_dir(ctx_a)
 
     def test_matter_path_rejects_unsafe_ids(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -347,13 +369,108 @@ class MatterStoreToolTests(unittest.TestCase):
         self.assertEqual(unlisted["contract"], "AgentError")
         self.assertTrue(record()["success"])
 
-    def test_unknown_operation_and_unconfigured_dir_fail_closed(self):
-        bad_op = json.loads(matter_store({"operation": "delete", "matter_id": "m-1", "run_id": "r"}))
+    def test_unknown_operation_fails_closed(self):
+        with patch.dict(os.environ, {"BCC_MATTER_DIR": self._tmp.name}):
+            bad_op = json.loads(matter_store({"operation": "delete", "matter_id": "m-1", "run_id": "r"}))
         self.assertEqual(bad_op["contract"], "AgentError")
+
+    def test_open_without_env_uses_profile_local_storage(self):
         with patch.dict(os.environ, {}, clear=True):
-            result = json.loads(matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}))
-        self.assertEqual(result["contract"], "AgentError")
-        self.assertIn("BCC_MATTER_DIR", result["message"])
+            ctx_a = _profile_ctx(self._tmp.name)
+            opened = json.loads(matter_store(
+                {"operation": "open", "matter_id": "m-profile", "run_id": "r"}, ctx=ctx_a
+            ))
+            self.assertTrue(opened["success"], opened)
+            self.assertTrue(
+                (ctx_a.state.data_dir / "matters" / "m-profile.matter.json").is_file()
+            )
+            # Direct callers without ctx fall back to HERMES_HOME, never a shared global path.
+            fallback_home = Path(self._tmp.name) / "hermes-home"
+            with patch.dict(os.environ, {"HERMES_HOME": str(fallback_home)}):
+                default_dir = matter_dir(None)
+            self.assertTrue(str(default_dir).startswith(str(fallback_home)))
+            self.assertNotEqual(default_dir, ctx_a.state.data_dir / "matters")
+
+    def test_supervision_allowlist_is_profile_local_unless_explicitly_shared(self):
+        with patch.dict(os.environ, {}, clear=True):
+            ctx1 = _profile_ctx(Path(self._tmp.name) / "p1", {"reviewers": ["attorney-one"]})
+            ctx2 = _profile_ctx(Path(self._tmp.name) / "p2", {"reviewers": ["attorney-two"]})
+            ctx_none = _profile_ctx(Path(self._tmp.name) / "p3")
+
+            def supervise(ctx, attorney):
+                matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"}, ctx=ctx)
+                return json.loads(matter_store({
+                    "operation": "record", "matter_id": "m-1", "run_id": "r",
+                    "section": "supervision",
+                    "entry": {
+                        "deliverable_ref": "d1", "decision": "approved",
+                        "approved_by": attorney, "approved_at": "2026-12-28T12:00:00Z",
+                    },
+                }, ctx=ctx))
+
+            self.assertTrue(supervise(ctx1, "attorney-one")["success"])
+            self.assertEqual(supervise(ctx2, "attorney-one")["code"], "matter_unavailable")
+            self.assertTrue(supervise(ctx2, "attorney-two")["success"])
+            unconfigured = supervise(ctx_none, "attorney-one")
+            self.assertEqual(unconfigured["code"], "matter_unavailable")
+            self.assertIn("reviewers", unconfigured["message"])
+
+            # Cross-profile reviewer settings: p2's allowlist cannot be used in p1.
+            self.assertEqual(supervise(ctx1, "attorney-two")["code"], "matter_unavailable")
+
+            # Explicit shared env override wins over profile-local settings.
+            with patch.dict(os.environ, {"BCC_ATTORNEYS": "shared-attorney"}):
+                self.assertTrue(supervise(ctx1, "shared-attorney")["success"])
+                self.assertEqual(supervise(ctx1, "attorney-one")["code"], "matter_unavailable")
+
+            for bad in (42, [123], {"a": 1}):
+                bad_ctx = _profile_ctx(Path(self._tmp.name) / "bad", {"reviewers": bad})
+                self.assertEqual(supervise(bad_ctx, "attorney-one")["code"], "matter_unavailable")
+
+    def test_gates_and_registered_handlers_receive_profile_context(self):
+        from hermes_bcc.delivery import delivery_guard, matter_gate_errors, register_delivery_guard
+        from hermes_bcc.research import research_query
+
+        class Context:
+            def __init__(self, inner):
+                self.state = inner.state
+                self._get_config = inner.get_config
+                self.handlers = {}
+
+            def get_config(self, key, default=None):
+                return self._get_config(key, default)
+
+            def register_tool(self, name, toolset, schema, handler, **kwargs):
+                self.handlers[name] = handler
+
+        with patch.dict(os.environ, {}, clear=True):
+            ctx = Context(_profile_ctx(Path(self._tmp.name), {"reviewers": ["atty"]}))
+            register_matter_store(ctx)
+            opened = json.loads(ctx.handlers["bcc_matter_store"](
+                {"operation": "open", "matter_id": "m-gate", "run_id": "r"}
+            ))
+            self.assertTrue(opened["success"], opened)
+            self.assertEqual(matter_gate_errors({"matter_id": "m-gate"}, ctx=ctx), [])
+
+            register_delivery_guard(ctx)
+            delivered = json.loads(ctx.handlers["bcc_delivery_guard"]({
+                "deliverable": {"run_id": "r"}, "findings": [],
+                "gatekeeper": {}, "citation": {}, "matter_id": "m-gate",
+            }))
+            self.assertFalse(any("Matter gate failed closed" in e for e in delivered["errors"]))
+            missing_delivery = json.loads(delivery_guard({
+                "deliverable": {"run_id": "r"}, "findings": [],
+                "gatekeeper": {}, "citation": {}, "matter_id": "m-missing",
+            }, ctx=ctx))
+            self.assertTrue(any("Matter gate failed closed" in e for e in missing_delivery["errors"]))
+
+            missing_research = json.loads(research_query(ctx, {
+                "source": "fedlex-sparql", "tool": "get_article",
+                "arguments": {"query": "characteristic performance"},
+                "privacy_review": {"status": "public", "confirmed_no_client_data": True},
+                "run_id": "r", "matter_id": "m-missing",
+            }))
+            self.assertIn("Matter gate failed closed", missing_research["message"])
 
     def test_duplicate_open_fails(self):
         matter_store({"operation": "open", "matter_id": "m-1", "run_id": "r"})

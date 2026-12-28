@@ -97,7 +97,7 @@ class ResearchTests(unittest.TestCase):
         context = HookContext()
         register_privacy_hook(context)
         result = context.callback(
-            "mcp__fedlex-sparql__get_article",
+            "mcp__fedlex_sparql__get_article",
             {"query": "characteristic performance"},
         )
         self.assertEqual(result["action"], "block")

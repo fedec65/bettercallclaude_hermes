@@ -117,7 +117,7 @@ def validation_errors(contract_name, payload):
     ]
 
 
-def matter_gate_errors(args):
+def matter_gate_errors(args, ctx=None):
     matter_id = args.get("matter_id")
     if args.get("practice") and not matter_id:
         return ["A deliverable carrying practice analyses requires a recorded matter: "
@@ -126,7 +126,7 @@ def matter_gate_errors(args):
         return []
     from .matter import MatterError, load_matter, matter_path, supervision_decision
     try:
-        matter = load_matter(matter_path(matter_id))
+        matter = load_matter(matter_path(matter_id, ctx))
     except MatterError as error:
         return [f"Matter gate failed closed: {error}"]
     errors = []
@@ -160,12 +160,12 @@ def matter_gate_errors(args):
     return errors
 
 
-def delivery_guard(args):
+def delivery_guard(args, ctx=None):
     # The matter gate never short-circuits the draft checks: the attorney is
     # asked to sign off only when the response shows sign-off as the sole
     # blocker, so every other reason the draft cannot be released must be
     # reported alongside it.
-    gate_errors = matter_gate_errors(args)
+    gate_errors = matter_gate_errors(args, ctx)
     deliverable = args["deliverable"]
     findings = args["findings"]
     gatekeeper = args["gatekeeper"]
@@ -284,6 +284,6 @@ def register_delivery_guard(ctx):
                 "required": ["deliverable", "findings", "gatekeeper", "citation"],
             },
         },
-        handler=delivery_guard,
+        handler=lambda args: delivery_guard(args, ctx=ctx),
         description="Validate delivery gates and return warnings without modifying the memo.",
     )
